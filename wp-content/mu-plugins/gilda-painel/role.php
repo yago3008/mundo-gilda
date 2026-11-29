@@ -4,7 +4,7 @@
  * com um menu só com o que as donas usam (docs/development/painel-conteudo.md §14):
  *
  *   Painel GILDA; · Pedidos (e Clientes) · Peças · Capítulos · Categorias, Cores e Tamanhos · Cupons ·
- *   Dados da loja · Páginas
+ *   Dados da loja · Páginas · Registro (o que aconteceu)
  *
  * Plugins, temas, configurações técnicas e o editor do site ficam escondidos (sem a permissão, ou com
  * a tela bloqueada para esse perfil). O administrador continua vendo tudo.
@@ -170,6 +170,7 @@ add_action(
 			'edit.php?post_type=shop_coupon',
 			'gilda-dados-da-loja',
 			'edit.php?post_type=page',
+			'gilda-registro',
 		);
 		$by_slug = array();
 		foreach ( (array) $menu as $item ) {
@@ -178,7 +179,7 @@ add_action(
 			}
 		}
 		// Ícones do protótipo (assets/owner.css desenha pela classe).
-		$icons = array( 'inicio', 'pedidos', 'pecas', 'capitulos', 'catalogo', 'cupons', 'dados', 'paginas' );
+		$icons = array( 'inicio', 'pedidos', 'pecas', 'capitulos', 'catalogo', 'cupons', 'dados', 'paginas', 'registro' );
 		$new   = array();
 		foreach ( $order as $i => $slug ) {
 			if ( isset( $by_slug[ $slug ] ) ) {

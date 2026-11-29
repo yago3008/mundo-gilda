@@ -183,8 +183,25 @@ O logo, o WhatsApp, o e-mail, o Instagram, a razão social e o CNPJ também vão
 
 O visual (logo, cores, letras, rodapé) é o mesmo em todos e segue os Dados da loja.
 
+## O que aconteceu (Registro)
+
+**Registro** (último item do menu) mostra, em ordem e em português simples, tudo o que aconteceu na loja: pedidos, pagamentos, estoque, e-mails, as mudanças feitas no painel e os problemas. Serve para responder "eu paguei e o pedido não entrou" sem adivinhar.
+
+- **Pedidos:** criado (valor, pagamento, peças), cada troca de status com **quem fez** (a cliente, vocês, o meio de pagamento ou o sistema), **cancelado por falta de pagamento** (o pagamento não chegou em 60 min e as peças ficaram livres de novo), reembolso, lixeira.
+- **Pagamentos:** aprovado (meio, valor e número da transação), não aprovado e os avisos que o meio de pagamento manda.
+- **Checkout:** quando a cliente tentou finalizar e não deu, o que **ela viu na tela** (ex.: "não há unidades suficientes"), com o carrinho e o pedido da sessão.
+- **Estoque:** cada mudança, de quanto para quanto, e por quê (venda, pedido cancelado, edição no painel).
+- **E-mails:** enviado ou com falha (confirmação do pedido, avise-me…).
+- **Painel:** preço, estoque, peça ou capítulo publicado/tirado do site, cupom, promoção em destaque, Dados da loja.
+- **Erros do site e frete:** erro grave do site, CEP sem nenhuma opção de entrega, erros do plugin dos Correios. Aparecem com etiqueta vermelha/amarela.
+
+**Filtros:** tipo, datas, número do pedido, **e-mail da cliente** (digite o e-mail completo) e **Só problemas** (só avisos e erros). Na tela de cada pedido, a caixa **O que aconteceu** mostra a linha do tempo daquele pedido.
+
+**Privacidade:** o registro guarda só o número do pedido e o e-mail **mascarado** (ex.: `ma***@gmail.com`); nada de endereço, CPF, telefone, senha ou cartão. Cada linha é apagada sozinha depois de **180 dias**. Só vocês (Dona da loja) e o administrador veem.
+
 ## Se algo der errado
 
+- **"Paguei e o pedido não entrou"** ou qualquer dúvida sobre um pedido: abra **Registro** e filtre pelo e-mail da cliente ou pelo número do pedido.
 - **Uma foto não aparece no capítulo**: confira se ela está na lista certa (abertura, narrativa ou galeria) e se o capítulo foi atualizado.
 - **O capítulo não aparece no site**: veja na lista **Capítulos** se ele está **Publicado**. Se estiver como rascunho, a coluna "No site" diz o que falta.
 - **A peça não aparece no filtro do capítulo**: confira, na tela da peça, a caixa **Capítulo**, e se a peça está publicada.

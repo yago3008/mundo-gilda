@@ -292,3 +292,44 @@ a.gilda-kpi--accent:hover { background: var(--g-terra-900); color: var(--g-cream
 .gilda-field .description { color: var(--g-graphite); font-size: 13px; margin: 6px 0 0; }
 @media (max-width: 782px) { .gilda-store-form { grid-template-columns: 1fr; } }
 button.gilda-link { background: none; border: 0; cursor: pointer; padding: 0; }
+
+/* O que aconteceu (registro da loja) */
+.gilda-log-filters { align-items: flex-end; display: grid; gap: 16px 18px; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 24px; }
+.gilda-log-filters .gilda-label { display: flex; flex-direction: column; gap: 6px; }
+.gilda-panel .gilda-log-filters input[type="date"].gilda-input { border: 1px solid var(--g-ink); border-radius: 2px; color: var(--g-ink); box-sizing: border-box; font: 400 15px var(--g-sans); height: 48px; padding: 0 12px; width: 100%; }
+.gilda-log-filters__email { grid-column: span 2; }
+.gilda-log-filters__problems { align-self: center; }
+.gilda-log-filters__actions { align-items: center; display: flex; gap: 16px; justify-content: flex-end; }
+.gilda-log-card { gap: 0; padding-bottom: 8px; }
+.gilda-log-card .gilda-card__head { flex-wrap: wrap; gap: 4px 16px; }
+.gilda-log { list-style: none; margin: 0; padding: 0; }
+.gilda-log__day { background: var(--g-cream); border-bottom: 1px solid var(--g-linen); margin: 0 -28px; padding: 10px 28px; }
+.gilda-log__row { align-items: flex-start; border-bottom: 1px solid var(--g-linen); display: grid; gap: 4px 14px; grid-template-columns: 52px 118px minmax(0, 1fr); margin: 0; padding: 14px 0; }
+.gilda-log__row:last-child { border-bottom: 0; }
+.gilda-log__row time { color: var(--g-graphite); font-size: 14px; letter-spacing: 1px; padding-top: 4px; white-space: nowrap; }
+.gilda-log__row .gilda-tag { justify-self: start; overflow: hidden; text-overflow: ellipsis; }
+.gilda-tag--info { background: var(--g-linen); color: var(--g-ink); }
+.gilda-tag--aviso { background: #F6E7C8; color: #6B4A08; }
+.gilda-tag--erro { background: #F8E1E1; color: var(--g-err); }
+.gilda-log__row.is-erro .gilda-log__msg { color: var(--g-err); }
+.gilda-log__body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.gilda-panel .gilda-log__msg { color: var(--g-ink); font: 400 18px/1.4 var(--g-text); margin: 0; overflow-wrap: anywhere; }
+.gilda-panel .gilda-log__meta { color: var(--g-graphite); font-size: 13px; margin: 0; }
+.gilda-log__details summary { color: var(--g-terra); cursor: pointer; font-size: 13px; letter-spacing: 1px; }
+.gilda-log__details dl { display: grid; font-size: 14px; gap: 4px 16px; grid-template-columns: max-content minmax(0, 1fr); margin: 8px 0 0; }
+.gilda-log__details dt { color: var(--g-graphite); }
+.gilda-log__details dd { margin: 0; overflow-wrap: anywhere; }
+.gilda-log-pages { align-items: center; border-top: 1px solid var(--g-linen); display: flex; gap: 16px; justify-content: center; margin: 0 -28px; padding: 16px 28px 8px; }
+.gilda-registro--order { max-width: none; }
+.gilda-registro--order .gilda-log__row { grid-template-columns: 92px 110px minmax(0, 1fr); padding: 10px 0; }
+.gilda-registro--order .gilda-log__msg { font-size: 16px; }
+.gilda-log__more { margin: 12px 0 0; }
+@media (max-width: 900px) { .gilda-log-filters { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 600px) {
+	.gilda-log-filters { grid-template-columns: 1fr 1fr; }
+	.gilda-log-filters > .gilda-label:first-of-type, .gilda-log-filters__order, .gilda-log-filters__email, .gilda-log-filters__problems, .gilda-log-filters__actions { grid-column: 1 / -1; }
+	.gilda-log__details dl { grid-template-columns: minmax(0, 1fr); }
+	.gilda-log__details dd { margin-bottom: 6px; }
+	.gilda-log__row, .gilda-registro--order .gilda-log__row { grid-template-columns: auto minmax(0, 1fr); }
+	.gilda-log__body { grid-column: 1 / -1; }
+}
