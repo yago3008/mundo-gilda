@@ -120,6 +120,29 @@ export class AdminApi {
     await this.call('DELETE', `/wc/v3/products/${id}?force=true`);
   }
 
+  /** Pedido feito "como se fosse pela loja": nasce pendente e depois é pago (dispara o e-mail de nova venda). */
+  async createPaidOrder(data: { productId: number; email: string; firstName: string }) {
+    const order = await this.call<{ id: number; number: string }>('POST', '/wc/v3/orders', {
+      status: 'pending',
+      payment_method: 'cheque',
+      payment_method_title: 'Pagamento de teste',
+      billing: { first_name: data.firstName, last_name: 'Teste', email: data.email, phone: '41984662066', address_1: 'Rua Lothario Boutin, 171', city: 'Curitiba', state: 'PR', postcode: '81110-522', country: 'BR' },
+      shipping: { first_name: data.firstName, last_name: 'Teste', address_1: 'Rua Lothario Boutin, 171', city: 'Curitiba', state: 'PR', postcode: '81110-522', country: 'BR' },
+      line_items: [{ product_id: data.productId, quantity: 1 }],
+    });
+    await this.call('PUT', `/wc/v3/orders/${order.id}`, { status: 'processing', set_paid: true });
+    return order;
+  }
+
+  /** Um campo das configurações de um e-mail do WooCommerce (ex.: email_new_order / recipient). */
+  async emailSetting(email: string, field: string): Promise<string> {
+    return (await this.call<{ value: string }>('GET', `/wc/v3/settings/${email}/${field}`)).value;
+  }
+
+  async setEmailSetting(email: string, field: string, value: string) {
+    await this.call('PUT', `/wc/v3/settings/${email}/${field}`, { value });
+  }
+
   /** Quantos pedidos com estes status (cabeçalho X-WP-Total). */
   async ordersCount(status: string, after?: Date): Promise<number> {
     const query = `status=${encodeURIComponent(status)}&per_page=1${after ? `&after=${encodeURIComponent(after.toISOString())}` : ''}`;

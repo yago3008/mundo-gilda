@@ -171,7 +171,7 @@ O logo, o WhatsApp, o e-mail, o Instagram, a razão social e o CNPJ também vão
 
 ## E-mails
 
-**E-mails** mostra tudo o que o site manda por e-mail, separado em **Para a cliente** (pedido confirmado, envio pelos Correios, reembolso, avise-me, boas-vindas, senha…) e **Para vocês** (novo pedido, pedido cancelado, pagamento não aprovado).
+**E-mails** mostra tudo o que o site manda por e-mail, separado em **Para a cliente** (pedido confirmado, envio pelos Correios, reembolso, avise-me, boas-vindas, senha…) e **Para vocês** (nova venda, pedido cancelado, pagamento não aprovado).
 
 - Clique em um e-mail para mudar o **assunto**, o **título** (o texto grande no topo) e o **texto**. Nos e-mails de pedido, o resumo (peças, valores, endereço) entra sozinho; o texto é o recado de vocês.
 - **Prévia:** à direita, com um pedido de exemplo, muda enquanto você digita.
@@ -179,7 +179,16 @@ O logo, o WhatsApp, o e-mail, o Instagram, a razão social e o CNPJ também vão
 - Os códigos entre chaves, como `{order_number}` (número do pedido) e `{site_title}` (nome da loja), são trocados na hora do envio. Dá para usá-los nos textos.
 - Campo vazio = volta ao texto padrão. **Voltar aos textos padrão** desfaz tudo daquele e-mail.
 - Dá para **desligar** um e-mail (desmarque "Ligado"). Os de **senha** ficam sempre ligados: sem eles a cliente não consegue entrar na conta.
-- Nos e-mails **para vocês**, o campo **Quem recebe** aceita mais de um endereço, separado por vírgula.
+- Nos e-mails **para vocês**, o campo **Quem recebe** aceita mais de um endereço: um por linha (ou separados por vírgula). Todos recebem. Vazio: vai para o e-mail de administrador do site.
+- **Nova venda** chega a cada pedido, com o total em destaque, se já foi pago ou ainda espera o pagamento, as peças (cor, tamanho e código), para quem enviar (endereço, WhatsApp, e-mail e o recado da cliente) e o botão **Abrir no painel**, que leva direto ao pedido.
+
+## Aviso de venda no painel
+
+Com o painel aberto (em qualquer tela, até com a aba em segundo plano), cada venda nova aparece em um aviso no canto: **nova venda;**, o número do pedido, o total, o nome da cliente e se já foi pago. **Abrir pedido** leva direto a ele; o **×** fecha o aviso.
+
+- Junto com o aviso, o número ao lado de **Pedidos** e o "Para separar e enviar" do Início se atualizam, a aba do navegador mostra "(1) nova venda;" e toca um som curto (o navegador só deixa tocar depois de você clicar uma vez na página).
+- Pedido que entra esperando pagamento (ex.: Pix ainda não pago) aparece como **novo pedido;**. Quando o pagamento cair, vem outro aviso: **pagamento confirmado;**.
+- O painel confere a cada 30 segundos.
 
 O visual (logo, cores, letras, rodapé) é o mesmo em todos e segue os Dados da loja.
 
