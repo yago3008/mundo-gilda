@@ -144,3 +144,36 @@ test('Minha conta: o CEP preenche o endereço e, trocado, substitui rua, bairro 
     await api2.dispose();
   }
 });
+
+test('você também vai gostar: várias peças, as mais próximas antes, e a cor escolhida vai para a frente', async ({ page }) => {
+  await page.goto('/product-page/camisa-grao/');
+  const cards = page.locator('.gilda-related .wc-block-product-template > li');
+  await expect(cards.first()).toBeVisible();
+  expect(await cards.count(), 'mais de uma peça relacionada').toBeGreaterThanOrEqual(4);
+  const read = () =>
+    cards.evaluateAll((lis) =>
+      lis.map((li) => ({
+        title: li.querySelector('.wp-block-post-title')?.textContent?.trim() ?? '',
+        why: li.querySelector('.gilda-related__why')?.textContent?.trim() ?? '',
+        href: li.querySelector('a')?.getAttribute('href') ?? '',
+        src: li.querySelector('img')?.getAttribute('src') ?? '',
+      })),
+    );
+  // Mesmo capítulo (3) e mesma cor: a Calça Torra vem primeiro.
+  await expect.poll(async () => (await read())[0]?.title).toBe('Calça Torra');
+
+  const before = await read();
+  await page.evaluate(() => {
+    const select = document.querySelector<HTMLSelectElement>('select[name="attribute_pa_cor"]')!;
+    (window as unknown as { jQuery: (el: Element) => { val: (v: string) => { trigger: (e: string) => void } } }).jQuery(select).val('off-white').trigger('change');
+  });
+  await expect.poll(async () => (await read()).filter((c) => c.why === 'também em Off White').length).toBeGreaterThanOrEqual(2);
+  const after = await read();
+  const tagged = after.filter((c) => c.why === 'também em Off White');
+  // As peças nessa cor ficam na frente, abrem já nela e mostram a foto dessa cor.
+  expect(after.slice(0, tagged.length).every((c) => c.why === 'também em Off White')).toBe(true);
+  expect(tagged.map((c) => c.title)).toContain('Bermuda Envolto');
+  expect(tagged.every((c) => c.href.includes('attribute_pa_cor=off-white'))).toBe(true);
+  const bermuda = (list: typeof after) => list.find((c) => c.title === 'Bermuda Envolto')!;
+  await expect.poll(async () => bermuda(await read()).src).not.toBe(bermuda(before).src);
+});

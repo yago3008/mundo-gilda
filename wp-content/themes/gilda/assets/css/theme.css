@@ -3162,3 +3162,10 @@ body.tax-product_tag main > .wp-block-query-title::after {
 	.gilda-view-order .woocommerce-table--order-details tbody td.product-name a { font-size: 16px; }
 	.gilda-view-order .woocommerce-table--order-details .order-actions-button { margin: 0 0 6px; width: 100%; }
 }
+
+/* "você também vai gostar": etiqueta sobre a foto dizendo por que a peça aparece (related.js) — "também em Marrom", "do mesmo capítulo". */
+.gilda-related .gilda-related__why { background: var(--gilda-cream); bottom: 12px; color: var(--gilda-terracotta); font: 600 10px/1 var(--gilda-sans); left: 12px; letter-spacing: .16em; max-width: calc(100% - 24px); overflow: hidden; padding: 7px 9px; pointer-events: none; position: absolute; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; z-index: 2; }
+.gilda-related .gilda-card-media { position: relative; }
+/* Com o mouse em cima o card mostra o botão de compra no pé da foto: a etiqueta sai da frente. */
+.gilda-related .gilda-related__why { transition: opacity .2s ease; }
+.gilda-related .wc-block-product:is(:hover, :focus-within) .gilda-related__why { opacity: 0; }

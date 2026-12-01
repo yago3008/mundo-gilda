@@ -353,6 +353,131 @@ function gilda_hide_empty_related( $content, $block ) {
 	if ( false === strpos( (string) ( $block['attrs']['className'] ?? '' ), 'gilda-related' ) ) {
 		return $content;
 	}
-	return false === strpos( (string) $content, 'wc-block-product ' ) ? '' : $content;
+	if ( false === strpos( (string) $content, 'wc-block-product ' ) ) {
+		return '';
+	}
+	// Dados para o related.js reordenar pela cor escolhida (fotos por cor, nome da cor, mesmo capítulo).
+	$data = gilda_related_client_data( (int) get_queried_object_id() );
+	return $data ? $content . '<script type="application/json" class="gilda-related-data">' . wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ) . '</script>' : $content;
 }
 add_filter( 'render_block_core/group', 'gilda_hide_empty_related', 10, 2 );
+
+/*
+ * "você também vai gostar": em vez do padrão do WooCommerce (mesma categoria ou tag, em ordem aleatória,
+ * que com poucas peças mostrava uma só), todas as outras peças do catálogo, das mais próximas para as mais
+ * distantes. Pontos: mesmo capítulo 3, alguma cor em comum 2, mesmo tipo (categoria) 1, em estoque 1.
+ * Empate: a ordem do catálogo. Na página, ao escolher a cor, o related.js põe na frente as peças que
+ * existem naquela cor, já com a foto dessa cor.
+ */
+
+/** Cores (slugs de pa_cor) de uma peça, das variações ou do atributo. */
+function gilda_related_colors( WC_Product $product ): array {
+	if ( function_exists( 'gilda_color_gallery_colors' ) && $product->is_type( 'variable' ) ) {
+		return array_keys( gilda_color_gallery_colors( $product ) );
+	}
+	return array_values( array_filter( array_map( 'strval', wc_get_product_terms( $product->get_id(), 'pa_cor', array( 'fields' => 'slugs' ) ) ) ) );
+}
+
+/** Capítulo da peça (id do post), ou 0. */
+function gilda_related_chapter_id( int $product_id ): int {
+	$chapter = function_exists( 'gilda_product_chapter' ) ? gilda_product_chapter( $product_id ) : null;
+	return $chapter ? (int) $chapter['id'] : 0;
+}
+
+/**
+ * Ids das peças relacionadas, das mais próximas para as mais distantes (no máximo 8).
+ *
+ * @param int $product_id Peça da página.
+ * @return int[]
+ */
+function gilda_related_ranked( int $product_id ): array {
+	static $memo = array();
+	if ( isset( $memo[ $product_id ] ) ) {
+		return $memo[ $product_id ];
+	}
+	$product = wc_get_product( $product_id );
+	if ( ! $product ) {
+		return array();
+	}
+	$colors  = gilda_related_colors( $product );
+	$cats    = wc_get_product_term_ids( $product_id, 'product_cat' );
+	$chapter = gilda_related_chapter_id( $product_id );
+	$ids     = wc_get_products(
+		array(
+			'limit'      => 60,
+			'status'     => 'publish',
+			'visibility' => 'catalog',
+			'exclude'    => array( $product_id ),
+			'orderby'    => array(
+				'menu_order' => 'ASC',
+				'date'       => 'DESC',
+			),
+			'return'     => 'ids',
+		)
+	);
+	$scored = array();
+	foreach ( array_values( $ids ) as $position => $id ) {
+		$other = wc_get_product( $id );
+		if ( ! $other ) {
+			continue;
+		}
+		$score  = ( $chapter && gilda_related_chapter_id( $id ) === $chapter ) ? 3 : 0;
+		$score += array_intersect( $colors, gilda_related_colors( $other ) ) ? 2 : 0;
+		$score += array_intersect( $cats, wc_get_product_term_ids( $id, 'product_cat' ) ) ? 1 : 0;
+		$score += $other->is_in_stock() ? 1 : 0;
+		$scored[] = array( $id, $score, $position );
+	}
+	usort( $scored, static fn( $a, $b ) => array( $b[1], $a[2] ) <=> array( $a[1], $b[2] ) );
+	$memo[ $product_id ] = array_slice( array_map( 'intval', array_column( $scored, 0 ) ), 0, 8 );
+	return $memo[ $product_id ];
+}
+
+add_filter(
+	'woocommerce_related_products',
+	static function ( $related, $product_id ) {
+		$ranked = gilda_related_ranked( (int) $product_id );
+		return $ranked ? $ranked : $related;
+	},
+	20,
+	2
+);
+// A ordem importa (das mais próximas para as mais distantes): sem embaralhar.
+add_filter( 'woocommerce_product_related_posts_shuffle', '__return_false' );
+
+/**
+ * Dados das peças relacionadas para o related.js: por peça, as cores (nome + 1ª foto daquela cor) e se é
+ * do mesmo capítulo.
+ *
+ * @param int $product_id Peça da página.
+ * @return array
+ */
+function gilda_related_client_data( int $product_id ): array {
+	if ( ! $product_id || 'product' !== get_post_type( $product_id ) ) {
+		return array();
+	}
+	$chapter = gilda_related_chapter_id( $product_id );
+	$out     = array();
+	foreach ( gilda_related_ranked( $product_id ) as $id ) {
+		$product = wc_get_product( $id );
+		if ( ! $product ) {
+			continue;
+		}
+		$names  = function_exists( 'gilda_color_gallery_colors' ) ? gilda_color_gallery_colors( $product ) : array();
+		$photos = function_exists( 'gilda_color_gallery_get' ) ? gilda_color_gallery_get( $product ) : array();
+		$colors = array();
+		foreach ( $names as $slug => $name ) {
+			$image = ! empty( $photos[ $slug ][0] ) ? (int) $photos[ $slug ][0] : 0;
+			$src   = $image ? wp_get_attachment_image_src( $image, 'large' ) : false;
+			$colors[ $slug ] = array(
+				'name'   => $name,
+				'src'    => $src ? $src[0] : '',
+				'srcset' => $image ? (string) wp_get_attachment_image_srcset( $image, 'large' ) : '',
+			);
+		}
+		$out[ (string) $id ] = array(
+			'chapter' => $chapter && gilda_related_chapter_id( $id ) === $chapter,
+			'colors'  => (object) $colors,
+		);
+	}
+	return $out;
+}

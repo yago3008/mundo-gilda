@@ -71,6 +71,20 @@ function gilda_enqueue_assets() {
 		);
 	}
 
+	// Página da peça: "você também vai gostar" acompanha a cor escolhida (inc/woocommerce.php).
+	if ( function_exists( 'is_product' ) && is_product() ) {
+		wp_enqueue_script(
+			'gilda-related',
+			GILDA_URI . '/assets/js/related.js',
+			array(),
+			GILDA_VERSION . '.' . filemtime( GILDA_DIR . '/assets/js/related.js' ),
+			array(
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			)
+		);
+	}
+
 	$wc = function_exists( 'WC' );
 	$account_images = array();
 	// Fotos do carrossel do login/cadastro: as versões em alta de data/site-images.json (account_carousel).
