@@ -106,8 +106,8 @@ $gilda_me     = wp_get_current_user()->user_email;
 				<?php if ( $gilda_store ) : ?>
 					<div class="gilda-field">
 						<label for="gilda-email-recipient">Quem recebe</label>
-						<input type="text" id="gilda-email-recipient" name="recipient" value="<?php echo esc_attr( $gilda_v['recipient'] ?? '' ); ?>" placeholder="<?php echo esc_attr( get_option( 'admin_email' ) ); ?>" data-live>
-						<p class="gilda-muted">Mais de um e-mail: separe com vírgula.</p>
+						<textarea id="gilda-email-recipient" name="recipient" rows="3" placeholder="<?php echo esc_attr( get_option( 'admin_email' ) ); ?>" spellcheck="false" autocomplete="off"><?php echo esc_textarea( str_replace( ', ', "\n", $gilda_v['recipient'] ?? '' ) ); ?></textarea>
+						<p class="gilda-muted">Um e-mail por linha (ou separados por vírgula). Todos recebem. Vazio: vai para o e-mail de administrador do site.</p>
 					</div>
 				<?php endif; ?>
 

@@ -1,0 +1,79 @@
+/* Aviso de venda no painel (vendas.js). Cores da GILDA; (as mesmas de painel.css, repetidas para o admin também). */
+.gilda-sale-toasts {
+	position: fixed;
+	top: 48px;
+	right: 24px;
+	z-index: 100000;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	width: min(360px, calc(100vw - 32px));
+	pointer-events: none;
+}
+.gilda-sale-toast {
+	position: relative;
+	pointer-events: auto;
+	padding: 18px 44px 18px 20px;
+	background: #F7F5E9;
+	color: #241A16;
+	border-top: 4px solid #77270C;
+	box-shadow: 0 12px 32px rgba(36, 26, 22, 0.18);
+	font-family: Jost, "Helvetica Neue", Arial, sans-serif;
+	animation: gilda-sale-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.gilda-sale-toast.is-leaving { opacity: 0; transform: translateX(16px); transition: opacity 0.25s, transform 0.25s; }
+.gilda-sale-toast p { margin: 0; }
+.gilda-sale-toast__title {
+	font-family: Fraunces, Georgia, serif;
+	font-style: italic;
+	font-size: 26px;
+	line-height: 1.1;
+	text-transform: lowercase;
+	color: #241A16;
+}
+.gilda-sale-toast__title span { color: #77270C; font-style: normal; margin-left: 1px; }
+.gilda-sale-toast__line { margin-top: 8px !important; font-size: 15px; font-weight: 600; letter-spacing: 0.02em; }
+.gilda-sale-toast__detail { margin-top: 2px !important; font-size: 13px; color: #676767; }
+.gilda-sale-toast__open {
+	display: inline-block;
+	margin-top: 14px;
+	padding: 8px 16px;
+	background: #77270C;
+	color: #F7F5E9 !important;
+	font-size: 13px;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-decoration: none;
+}
+.gilda-sale-toast__open:hover,
+.gilda-sale-toast__open:focus { background: #4E1A08; color: #F7F5E9; }
+.gilda-sale-toast__close {
+	position: absolute;
+	top: 8px;
+	right: 8px;
+	width: 32px;
+	height: 32px;
+	border: 0;
+	background: transparent;
+	color: #676767;
+	font-size: 22px;
+	line-height: 1;
+	cursor: pointer;
+}
+.gilda-sale-toast__close:hover,
+.gilda-sale-toast__close:focus { color: #77270C; }
+
+@keyframes gilda-sale-in {
+	from { opacity: 0; transform: translateY(-12px); }
+	to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.gilda-sale-toast { animation: none; }
+}
+@media screen and (max-width: 782px) {
+	.gilda-sale-toasts { top: 58px; right: 16px; }
+}
+/* Sem a barra de cima (donas no computador): cola no topo. */
+@media screen and (min-width: 783px) {
+	body.gilda-owner .gilda-sale-toasts { top: 24px; }
+}

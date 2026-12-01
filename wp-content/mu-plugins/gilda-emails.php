@@ -48,7 +48,7 @@ function gilda_emails_catalog(): array {
 		'customer_verify_email'                       => array( $c, 'Confirmar e-mail', 'Quando é preciso confirmar o e-mail da cliente.', true ),
 		'wp_password_change'                          => array( $c, 'Senha alterada', 'Quando a senha da conta é trocada (aviso de segurança).' ),
 		'wp_email_change'                             => array( $c, 'E-mail da conta alterado', 'Quando o e-mail da conta é trocado (vai para o e-mail antigo).' ),
-		'new_order'                                   => array( $l, 'Novo pedido', 'Para vocês, a cada pedido novo.' ),
+		'new_order'                                   => array( $l, 'Nova venda', 'Para vocês, a cada pedido novo: total, se já foi pago, o que foi vendido, para quem enviar e o botão para abrir o pedido no painel.' ),
 		'cancelled_order'                             => array( $l, 'Pedido cancelado', 'Para vocês, quando um pedido é cancelado.' ),
 		'failed_order'                                => array( $l, 'Pagamento não aprovado', 'Para vocês, quando um pagamento é recusado.' ),
 	);
@@ -239,8 +239,59 @@ a { color: #77270C !important; }
 .td, table.td, .td th, .td td { border-color: #D9D3C2 !important; }
 #template_footer #credit, #template_footer #credit p { font-size: 12px !important; line-height: 1.7 !important; color: #676767 !important; }
 #template_footer #credit a { color: #77270C !important; }
+a.gilda-btn, #body_content a.gilda-btn { color: #F7F5E9 !important; text-decoration: none !important; }
 ';
 	}
+);
+
+/* -------------------------------------------------------------------------
+ * "Nova venda" (e-mail das donas a cada pedido): modelo próprio em gilda-emails/nova-venda.php
+ * ---------------------------------------------------------------------- */
+
+// Modelo HTML próprio (o de texto puro continua o do WooCommerce) e sem a propaganda do aplicativo do WooCommerce.
+add_filter(
+	'wc_get_template',
+	static function ( $template, $template_name ) {
+		$own = array(
+			'emails/admin-new-order.php'       => 'nova-venda.php',
+			'emails/email-mobile-messaging.php' => 'sem-aplicativo.php',
+		);
+		return isset( $own[ $template_name ] ) ? __DIR__ . '/gilda-emails/' . $own[ $template_name ] : $template;
+	},
+	10,
+	2
+);
+
+/** Assunto/título que as donas salvaram na tela "E-mails" para a nova venda ('' = o padrão). */
+function gilda_emails_new_order_saved( WC_Email $email, string $key ): string {
+	// Lê do banco: $email->settings já vem preenchido com o padrão do WooCommerce quando o campo está vazio.
+	$saved = get_option( $email->get_option_key(), array() );
+	return is_array( $saved ) ? trim( (string) ( $saved[ $key ] ?? '' ) ) : '';
+}
+
+// Padrões: "nova venda; #470 · R$ 574,80" e o título "nova venda;". O que as donas escreverem na tela vale mais.
+add_filter(
+	'woocommerce_email_subject_new_order',
+	static function ( $subject, $order, $email = null ) {
+		if ( ! $order instanceof WC_Order || ! $email instanceof WC_Email || '' !== gilda_emails_new_order_saved( $email, 'subject' ) ) {
+			return $subject;
+		}
+		$total = function_exists( 'gilda_plain_price' ) ? gilda_plain_price( $order ) : wp_strip_all_tags( wc_price( $order->get_total() ) );
+		return sprintf( 'nova venda; #%s · %s', $order->get_order_number(), $total );
+	},
+	10,
+	3
+);
+add_filter(
+	'woocommerce_email_heading_new_order',
+	static function ( $heading, $order, $email = null ) {
+		if ( ! $email instanceof WC_Email || '' !== gilda_emails_new_order_saved( $email, 'heading' ) ) {
+			return $heading;
+		}
+		return 'nova venda;';
+	},
+	10,
+	3
 );
 
 /* -------------------------------------------------------------------------
@@ -282,6 +333,15 @@ function gilda_emails_screen(): void {
 	include __DIR__ . '/gilda-emails/screen.php';
 }
 
+/**
+ * Lista de e-mails de "Quem recebe": aceita vírgula, ponto e vírgula, espaço ou um por linha; tira os
+ * inválidos e os repetidos. Volta separada por vírgula (o formato que o WooCommerce entende).
+ */
+function gilda_emails_clean_recipients( string $raw ): string {
+	$list = array_map( 'sanitize_email', preg_split( '/[\s,;]+/', $raw, -1, PREG_SPLIT_NO_EMPTY ) );
+	return implode( ', ', array_values( array_unique( array_filter( $list, 'is_email' ) ) ) );
+}
+
 /** Valores atuais de um e-mail para a tela: enabled, subject, heading, content, recipient (+ padrões). */
 function gilda_emails_values( string $id ): array {
 	if ( gilda_emails_is_wp( $id ) ) {
@@ -300,8 +360,8 @@ function gilda_emails_values( string $id ): array {
 		'content'   => (string) $email->get_option( 'additional_content', $email->get_default_additional_content() ),
 		'recipient' => $email->is_customer_email() ? '' : (string) $email->get_option( 'recipient', get_option( 'admin_email' ) ),
 		'defaults'  => array(
-			'subject' => (string) $email->get_default_subject(),
-			'heading' => (string) $email->get_default_heading(),
+			'subject' => 'new_order' === $id ? 'nova venda; #{order_number} · total do pedido' : (string) $email->get_default_subject(),
+			'heading' => 'new_order' === $id ? 'nova venda;' : (string) $email->get_default_heading(),
 			'content' => (string) $email->get_default_additional_content(),
 		),
 	);
@@ -329,7 +389,7 @@ function gilda_emails_clean( array $src ): array {
 		'subject'   => sanitize_text_field( wp_unslash( $src['subject'] ?? '' ) ),
 		'heading'   => sanitize_text_field( wp_unslash( $src['heading'] ?? '' ) ),
 		'content'   => sanitize_textarea_field( wp_unslash( $src['content'] ?? '' ) ),
-		'recipient' => implode( ', ', array_filter( array_map( 'sanitize_email', array_map( 'trim', explode( ',', (string) wp_unslash( $src['recipient'] ?? '' ) ) ) ) ) ),
+		'recipient' => gilda_emails_clean_recipients( (string) wp_unslash( $src['recipient'] ?? '' ) ),
 	);
 }
 
@@ -367,8 +427,8 @@ add_action(
 				$settings['subject']            = $in['subject'];   // vazio = volta ao padrão do WooCommerce
 				$settings['heading']            = $in['heading'];
 				$settings['additional_content'] = $in['content'];
-				if ( ! $email->is_customer_email() && '' !== $in['recipient'] ) {
-					$settings['recipient'] = $in['recipient'];
+				if ( ! $email->is_customer_email() ) {
+					$settings['recipient'] = $in['recipient']; // vazio = o e-mail de administrador do site
 				}
 				update_option( $email->get_option_key(), $settings );
 			}
