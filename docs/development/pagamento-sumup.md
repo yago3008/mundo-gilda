@@ -81,6 +81,41 @@ do ngrok ou o site de produção antes da virada (o `localhost` não recebe esse
 
 Sem conta de teste (sandbox) da SumUp, o teste é com compras reais de valor baixo, estornadas em seguida.
 
+## Roteiro da call de teste (8080 pelo túnel do ngrok)
+
+Antes da call (quem roda o 8080):
+
+1. Docker do projeto ligado e o túnel aberto **sempre no mesmo domínio** (o ngrok grátis dá um domínio fixo):
+   `ngrok http --url=SEU-DOMINIO.ngrok-free.app 8080`. A conexão da SumUp fica presa a esse endereço; se ele
+   mudar, é preciso conectar de novo.
+2. O PC, o Docker e o túnel ficam ligados durante todo o teste: o Pix é confirmado por um aviso da SumUp ao site,
+   às vezes minutos depois.
+3. O túnel é protegido por chave (`gilda-tunnel.php`), mas deixa passar, sem a chave, só o que a SumUp chama direto:
+   o aviso de pagamento (`wc-api=wc_gateway_sumup`) e a entrega/conferência das chaves na conexão
+   (`/wp-json/sumup_connection/v1/connect` e `/validate`). O plugin valida os dois sozinho.
+4. Peça de teste: **"Peça de teste (SumUp)"**, R$ 5, SKU `TESTE-SUMUP`, em `/product-page/teste-sumup/`.
+   Visibilidade **Oculta** (fora da loja, da busca e do sitemap; só pelo link). Existe só no 8080.
+
+Na call:
+
+1. **Conectar:** quem é administrador abre WooCommerce → Configurações → Pagamentos → SumUp → **Concluir
+   configuração**. Na tela da SumUp, **a dona digita o login dela** (controle remoto da tela, ou ela mesma no
+   computador dela com uma conta de Gerente da loja criada para o teste). Login e senha da SumUp nunca por chat.
+2. Conferir na tela do plugin: método ligado, **Número de Parcelas = 4**, **Ativar PIX?** marcado.
+3. **Compras** pela peça de teste, com um CEP de Curitiba (entrega em mãos grátis), no celular e no computador:
+   - **Pix:** total R$ 4,75 com "Desconto no Pix (5%)"; a janela mostra **só Pix**; pagar o QR Code; o pedido vai
+     sozinho para **Processando** com a nota "Pagamento conferido: a SumUp registrou Pix".
+   - **Cartão à vista** e **cartão em 4x:** a janela mostra só cartão (sem Pix), no máximo 4 parcelas e sem juros
+     para a cliente; o pedido vai para **Processando**.
+4. **Estornar** as compras pelo painel da SumUp e marcar os pedidos como **Reembolsado**: a peça de teste deve
+   voltar ao estoque (`gilda-order-stock.php`). Anotar quanto tempo o Pix da SumUp vale (`valid_until` da cobrança):
+   o pedido não é cancelado sozinho antes disso.
+5. Se alguma nota disser que "não deu para confirmar o método", guardar o número do pedido: ajusto a leitura do
+   método (`gilda_pix_paid_method()` em `gilda-pix-desconto.php`) com o retorno real da SumUp.
+
+Depois: a conta de Gerente da loja criada para o teste pode ser apagada. No dia da virada, conectar de novo no
+domínio de produção.
+
 ## Ambiente local
 
 O "Pagamento de teste (ambiente local)" continua ligado no local e nos testes ponta a ponta; ele não existe em

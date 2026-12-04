@@ -1,0 +1,39 @@
+<?php
+/**
+ * Plugin Name: GILDA; Estoque nos pedidos
+ * Description: Pedido marcado como "Reembolsado" devolve as peças ao estoque, e pedido da SumUp aguardando Pix não é cancelado sozinho enquanto a cobrança da SumUp ainda vale.
+ *
+ * Como o WooCommerce mexe no estoque (conferido no 8080):
+ * - baixa quando o pedido é pago (Processando), concluído ou fica Em espera;
+ * - devolve quando é cancelado, volta para Aguardando pagamento ou falha depois de ter baixado;
+ * - NÃO devolvia ao marcar "Reembolsado": só o botão de reembolso do pedido, com "Devolver ao estoque" marcado.
+ *   Com a SumUp o estorno é feito no painel dela e as donas marcam o pedido como Reembolsado, então as peças
+ *   ficavam fora do estoque. Agora voltam. O WooCommerce anota quanto de cada item já voltou, então um
+ *   reembolso feito pelo botão (com "Devolver ao estoque") não devolve duas vezes.
+ *   Se a peça NÃO voltou (ex.: extravio nos Correios), ajustar o estoque da peça à mão depois.
+ *
+ * Pix da SumUp: o WooCommerce cancela pedidos não pagos depois do tempo de "manter estoque" (60 min). Se a
+ * cliente pagasse o Pix depois disso, o plugin da SumUp ignoraria o aviso (pedido cancelado) e o pedido
+ * ficaria cancelado com o dinheiro recebido. Enquanto a cobrança da SumUp (valid_until) ainda vale, o pedido
+ * não é cancelado; depois que ela vence, segue a regra normal.
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+// Reembolsado devolve ao estoque o que ainda não voltou (wc_maybe_increase_stock_levels só age se o pedido
+// tinha baixado o estoque, e só devolve o que sobrou em _reduced_stock de cada item).
+add_action( 'woocommerce_order_status_refunded', 'wc_maybe_increase_stock_levels' );
+
+add_filter(
+	'woocommerce_cancel_unpaid_order',
+	static function ( $cancel, $order ) {
+		if ( ! $cancel || ! $order instanceof WC_Order || 'sumup' !== $order->get_payment_method() ) {
+			return $cancel;
+		}
+		$checkout = $order->get_meta( '_sumup_checkout_data' );
+		$until    = is_array( $checkout ) && is_string( $checkout['valid_until'] ?? null ) ? strtotime( $checkout['valid_until'] ) : false;
+		return ( false !== $until && $until > time() ) ? false : $cancel;
+	},
+	10,
+	2
+);
