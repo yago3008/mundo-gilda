@@ -3193,10 +3193,45 @@ body.tax-product_tag main > .wp-block-query-title::after {
 	padding: 0 !important;
 	width: auto !important;
 }
-.woocommerce-checkout #payment .payment_box[class*="payment_method_woo-mercado-pago"] {
+.woocommerce-checkout #payment .payment_box[class*="payment_method_woo-mercado-pago"],
+.woocommerce-checkout #payment .payment_box.payment_method_sumup {
 	background: transparent !important;
 	border-left: 0;
 	padding: 14px 0 0 !important;
+}
+
+/* SumUp: "Cartão" ou "Pix com desconto" (mu-plugins/gilda-pix-desconto.php) */
+.gilda-paymode { border: 0; display: grid; gap: 8px; margin: 0 0 10px; min-width: 0; padding: 0; }
+.gilda-paymode[hidden] { display: none; }
+.gilda-paymode__legend { color: var(--gilda-ink); font: 500 13px/1.4 var(--gilda-sans); margin: 0 0 4px; padding: 0; }
+.gilda-paymode__option {
+	align-items: flex-start;
+	background: var(--gilda-white);
+	border: 1px solid var(--gilda-sand);
+	cursor: pointer;
+	display: flex;
+	gap: 10px;
+	min-height: var(--gilda-touch, 44px);
+	padding: 12px 14px;
+}
+.gilda-paymode__option:has(input:checked) { border-color: var(--gilda-terracotta); box-shadow: inset 0 0 0 1px var(--gilda-terracotta); }
+.gilda-paymode__option input { accent-color: var(--gilda-terracotta); margin: 2px 0 0; }
+.gilda-paymode__text { display: grid; gap: 2px; }
+.gilda-paymode__title { align-items: center; color: var(--gilda-ink); display: flex; flex-wrap: wrap; font: 500 14px/1.3 var(--gilda-sans); gap: 8px; }
+.gilda-paymode__detail { color: var(--gilda-ink-soft); font: 400 13px/1.4 var(--gilda-sans); }
+/* página da peça: valor no Pix e parcelas abaixo do preço */
+.gilda-price-pay { display: grid; gap: 2px; margin-top: 6px; }
+.gilda-price-pix { color: var(--gilda-ink); font: 500 14px/1.4 var(--gilda-sans); }
+.gilda-price-pix__off { color: var(--gilda-terracotta); font-weight: 400; }
+.gilda-price-installments { color: var(--gilda-graphite); font: 400 13px/1.4 var(--gilda-sans); }
+.gilda-price-pay .woocommerce-Price-amount { font: inherit; }
+.gilda-paymode__badge {
+	background: var(--gilda-terracotta);
+	color: var(--gilda-white);
+	font: 500 11px/1 var(--gilda-sans);
+	letter-spacing: .04em;
+	padding: 4px 6px;
+	text-transform: uppercase;
 }
 
 /* -------------------------------------------------------------------------

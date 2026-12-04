@@ -22,7 +22,8 @@ O passo a passo técnico está em [deploy.md](deploy.md); o que depende das dona
 - [x] Bateria de segurança no local: **78 PASS, 0 FAIL**. O único aviso é "HTTP sem TLS", normal no local (sem HTTPS); some ao rodar contra o site real.
 - [x] Testes ponta a ponta: **19 de 19** passando (cadastro, login, compra completa, frete, cupom, filtros, painel das donas).
 - [x] Plugin do Mercado Pago instalado (versão fixa no `setup.sh`) e semente: cartão e Pix ligados, Checkout Pro e botão de login desligados.
-- [x] Plugin da SumUp instalado (versão fixa no `setup.sh`) e semente: título "Cartão ou Pix", parcelas e Pix ligados.
+- [x] Plugin da SumUp instalado (versão fixa no `setup.sh`) e semente: título "Cartão ou Pix", até 4x e Pix ligados.
+- [x] Escolha Cartão (até 4x sem juros) / Pix (5% de desconto) no checkout, valor no Pix e parcelas na página da peça, e pedido com desconto de Pix pago com cartão vai para "Em espera" (`gilda-pix-desconto.php`).
 - [ ] Com a SumUp conectada num endereço público (ngrok ou produção antes da virada): compra com cartão (à vista e parcelado), Pix, estorno pelo painel da SumUp e ajuste fino do visual do widget.
 - [ ] Depois do deploy: rodar `./scripts/security-check.sh https://www.mundogilda.com.br` e chegar em **0 FAIL e 0 WARN**.
 - [ ] (Opcional) Ambiente de teste online para as donas aprovarem antes da virada.

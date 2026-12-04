@@ -48,9 +48,9 @@ Atualizado em 04/12/2026 (respostas das donas em 12/2026).
 - [x] Qual provedor está ligado hoje no Wix? **Wix Pagamentos** (resposta de 12/2026), que não funciona fora do Wix.
 - [x] Elas já usam a **SumUp** e querem continuar nela (12/2026): plugin oficial instalado e configurado ("Cartão ou Pix"). Passo a passo em [pagamento-sumup.md](development/pagamento-sumup.md). O **Mercado Pago** fica instalado como reserva ([pagamento-mercado-pago.md](development/pagamento-mercado-pago.md)).
 - [ ] Confirmar com a SumUp: pagamentos online e Pix liberados na conta, taxas de venda online e prazo de recebimento.
-- [ ] Número máximo de parcelas.
+- [x] Parcelas: **até 4x sem juros** no cartão. Desconto no Pix: **5%** (12/2026). Já configurado; falta confirmar com a SumUp que as 4x ficam sem juros para a cliente.
 - [ ] Conectar a conta SumUp no plugin, numa chamada com uma das donas logada na SumUp.
-- [ ] Querem também **boleto**? A SumUp oferece, dependendo da conta. (O plugin da SumUp não tem desconto só para o Pix; se quiserem, é um ajuste nosso.)
+- [ ] Querem também **boleto**? A SumUp oferece, dependendo da conta (hoje a opção "Cartão" não mostra boleto).
 - [x] **Wix Pagamentos** (visto em 04/12/2026): as vendas passaram pela conta "Gilda Alfaiataria LTDA" até 12/11/2026, com repasses em dia. Ainda há **parcelas a receber até por volta de março/2027** (vendas em 4x). A conta ligada ao site atual ("Gilda LTDA") não tem vendas e está com as transferências **em espera**.
 - [ ] Clicar em **"Concluir configuração"** nas duas contas do Wix Payments, para nenhuma parcela ou venda ficar presa.
 - [ ] Não fechar a conta do Wix Payments antes da última parcela. Antes de cancelar o plano do site, confirmar com o suporte do Wix que as parcelas seguem caindo.

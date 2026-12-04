@@ -7,14 +7,31 @@ As donas já usam a **SumUp**, então ela é o meio de pagamento principal da lo
 
 ## Como fica para a cliente
 
-Um método só no checkout, **"Cartão ou Pix"**. Ao finalizar, abre o widget da SumUp (janela por cima da página,
-opção "Abrir Pagamento em modal?" do plugin) com:
+Um método no checkout, **"Cartão ou Pix"**, e dentro dele a cliente escolhe (decisão das donas, 12/2026):
 
-| Método | Configuração (semente em `scripts/setup-store.php` e tela do plugin) |
+| Escolha | O que acontece |
 |---|---|
-| Cartão de crédito (parcelado) ou débito | ligado; número de parcelas na tela do plugin (padrão do plugin: até 10x) |
-| Pix | ligado ("Ativar PIX?"); depende de o Pix estar liberado na conta SumUp |
-| Google Pay / Apple Pay | opções do plugin; dependem de cadastro extra na SumUp (não são necessárias) |
+| **Cartão de crédito ou débito** | até **4x sem juros** (tela do plugin: "Número de Parcelas"); a janela da SumUp abre só com cartão (e Google/Apple Pay, se ligados) |
+| **Pix (5% de desconto)** | o total já sai com a linha "Desconto no Pix (5%)"; a janela da SumUp abre **só com Pix** |
+
+Ao finalizar, abre a janela da SumUp por cima da página (opção "Abrir Pagamento em modal?" do plugin). Na página
+da peça, abaixo do preço, aparecem o valor no Pix e as parcelas ("R$ X no Pix (5% de desconto)" e "ou 4x de R$ Y
+sem juros no cartão").
+
+### Desconto no Pix (mu-plugin `gilda-pix-desconto.php`)
+
+No plugin da SumUp, cartão e Pix são um método só e a escolha acontece dentro da janela dela, depois que o valor já
+foi definido; o plugin não sabe dar desconto só no Pix. Por isso a escolha vem antes, no nosso checkout:
+
+- O desconto é sobre os **produtos** (depois dos cupons); o **frete não** tem desconto. Taxa: filtro `gilda_pix_discount_rate` (0.05).
+- A janela da SumUp é filtrada pela escolha: **nunca** oferece cartão com o preço do Pix. Se a conta não tiver Pix,
+  a janela fica sem método (por isso o teste com a conta conectada é obrigatório).
+- **Rede de segurança:** quando a SumUp confirma o pagamento, o site consulta a cobrança. Se um pedido com desconto
+  de Pix tiver sido pago com cartão (só mexendo no navegador), ele vai para **Em espera**, não para Processando,
+  com uma nota para as donas cobrarem a diferença ou estornarem. Se não der para confirmar o método, o pedido segue
+  normal com uma nota pedindo para conferir no painel da SumUp.
+- O título do pagamento no pedido diz **"Pix (SumUp)"** ou **"Cartão de crédito ou débito (SumUp)"**.
+- Só aparece com a SumUp conectada e o "Ativar PIX?" ligado. Desligando o Pix no plugin, some a escolha e o desconto.
 
 Os campos do cartão são da própria SumUp: o número do cartão vai direto para ela e nunca passa pelo nosso servidor.
 
@@ -34,7 +51,9 @@ dá certo). A semente só põe título, descrição, parcelas e Pix na primeira 
 
 1. Confirmar com a SumUp que a conta tem **pagamentos online** liberados (a maquininha sozinha não basta) e o **Pix**.
 2. Confirmar as **taxas** de venda online (cartão à vista, parcelado e Pix) e o prazo de recebimento.
-3. Decidir o **número máximo de parcelas**.
+3. Confirmar que o parcelamento em 4x fica **sem juros para a cliente** (a taxa do parcelamento fica com a loja). Se a
+   SumUp repassar juros para a cliente, o texto "sem juros" do site precisa mudar.
+4. ~~Número de parcelas~~ e ~~desconto no Pix~~: decididos (4x sem juros, 5% no Pix).
 
 ## Conectar a conta (numa chamada, com a dona logada na SumUp)
 
@@ -51,9 +70,12 @@ domínio de produção no dia da virada.
 A SumUp avisa o site quando um pagamento muda (webhook), então o teste precisa de um endereço público: o link
 do ngrok ou o site de produção antes da virada (o `localhost` não recebe esses avisos).
 
-- Compra com cartão: o pedido deve ir para **Processando** e o estoque baixar. Testar também parcelado.
-- Compra com Pix: o QR Code aparece no widget; o pedido fica **Aguardando pagamento** até o Pix ser pago e depois
-  vai sozinho para **Processando**.
+- Compra com cartão: o pedido deve ir para **Processando** e o estoque baixar. Testar também em 4x e conferir que
+  a janela **não** mostra Pix e mostra no máximo 4 parcelas, sem juros.
+- Compra com Pix: o total tem "Desconto no Pix (5%)"; a janela mostra **só Pix**; o QR Code aparece; o pedido fica
+  **Aguardando pagamento** até o Pix ser pago e depois vai sozinho para **Processando**, com a nota "Pagamento
+  conferido: a SumUp registrou Pix". Se a nota disser que não deu para confirmar, ajustar a leitura do método em
+  `gilda_pix_paid_method()` com o retorno real da SumUp.
 - Estornar pelo painel da SumUp e marcar o pedido como reembolsado.
 - Revisar o visual do widget (cartão e Pix) no celular e no computador.
 

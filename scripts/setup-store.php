@@ -387,10 +387,11 @@ if ( class_exists( 'WC_Payment_Gateway' ) && is_dir( WP_PLUGIN_DIR . '/sumup-pay
 			'woocommerce_sumup_settings',
 			array_merge(
 				array(
-					'title'               => 'Cartão ou Pix',
-					'description'         => 'Cartão de crédito (parcelado) ou débito, ou Pix. Pagamento seguro pela SumUp.',
-					'enable_installments' => 'yes',
-					'enable_pix'          => 'yes',
+					'title'                  => 'Cartão ou Pix',
+					'description'            => 'Pagamento seguro pela SumUp.', // a escolha Cartão (4x) / Pix (5% off) vem do mu-plugin gilda-pix-desconto
+					'enable_installments'    => 'yes',
+					'number_of_installments' => '4', // até 4x sem juros (decisão das donas, 12/2026)
+					'enable_pix'             => 'yes',
 				),
 				$cur
 			)
