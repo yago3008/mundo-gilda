@@ -174,9 +174,14 @@ test('você também vai gostar: várias peças, as mais próximas antes, e a cor
   expect(after.slice(0, tagged.length).every((c) => c.why === 'também em Off White')).toBe(true);
   expect(tagged.map((c) => c.title)).toContain('Bermuda Envolto');
   expect(tagged.every((c) => c.href.includes('attribute_pa_cor=off-white'))).toBe(true);
+  // A foto troca para a da cor quando a peça tem foto dessa cor (o CI roda sem as fotos importadas).
+  const photo = await page.evaluate(() => {
+    const data = JSON.parse(document.querySelector('script.gilda-related-data')?.textContent || '{}');
+    const id = Object.keys(data).find((key) => document.querySelector(`.gilda-related li.post-${key} .wp-block-post-title`)?.textContent?.trim() === 'Bermuda Envolto');
+    return id ? data[id].colors['off-white']?.src || '' : '';
+  });
   const bermuda = (list: typeof after) => list.find((c) => c.title === 'Bermuda Envolto')!;
-  // A troca de foto só dá para ver com as fotos importadas (no CI as peças ficam com a imagem padrão do WooCommerce).
-  if (!bermuda(before).src.includes('woocommerce-placeholder')) {
-    await expect.poll(async () => bermuda(await read()).src).not.toBe(bermuda(before).src);
+  if (photo && photo !== bermuda(before).src) {
+    await expect.poll(async () => bermuda(await read()).src).toBe(photo);
   }
 });
