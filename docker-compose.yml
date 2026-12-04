@@ -85,6 +85,7 @@ services:
     environment: *wp-env
     volumes:
       - wp_core:/var/www/html
+      - ./config/php/cli.ini:/usr/local/etc/php/conf.d/zz-gilda-cli.ini:ro # memória do wp-cli (ver o arquivo)
       - ./wp-content/mu-plugins:/var/www/html/wp-content/mu-plugins
       - ./wp-content/themes/gilda:/var/www/html/wp-content/themes/gilda
       - ./scripts:/scripts:ro

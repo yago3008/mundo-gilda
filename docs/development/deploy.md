@@ -8,7 +8,7 @@ Roteiro para levar a loja do ambiente local para a hospedagem definitiva. O que 
 |---|---|---|
 | PHP | 8.1 | **8.3** (o mesmo do local) com `opcache`, `intl`, `gd` ou `imagick`, `mbstring`, `zip` |
 | Banco | MySQL 8 / MariaDB 10.6 | MariaDB 11 |
-| Memória PHP | 256 MB | 512 MB |
+| Memória PHP | 256 MB | 512 MB (também no PHP de linha de comando do WP-CLI: com o WooCommerce, os scripts de carga passam dos 128 MB padrão; se faltar, `php -d memory_limit=512M $(which wp) …`) |
 | HTTPS | obrigatório | certificado automático (Let's Encrypt) |
 | Acesso | SSH + WP-CLI | + cron do sistema |
 | Cache | — | cache de página do próprio host + Redis (object cache) |
