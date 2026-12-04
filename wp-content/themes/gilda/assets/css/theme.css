@@ -3169,3 +3169,9 @@ body.tax-product_tag main > .wp-block-query-title::after {
 /* Com o mouse em cima o card mostra o botão de compra no pé da foto: a etiqueta sai da frente. */
 .gilda-related .gilda-related__why { transition: opacity .2s ease; }
 .gilda-related .wc-block-product:is(:hover, :focus-within) .gilda-related__why { opacity: 0; }
+
+/* Compartilhar: logos oficiais preenchidos (gilda_icon → gilda-icon--brand). O X é mais "cheio", fica um pouco menor. */
+.gilda-share__link { transition: color .18s ease, transform .18s ease; }
+.gilda-share__link:hover { color: var(--gilda-ink); transform: translateY(-1px); }
+.gilda-share__link .gilda-icon--brand { height: 19px; width: 19px; }
+.gilda-share__link .gilda-icon--x { height: 17px; width: 17px; }
