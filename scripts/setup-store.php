@@ -209,65 +209,98 @@ update_option( 'page_on_front', $front_id );
 $log( 'Páginas: Início, Loja, Carrinho, Finalizar compra, Minha conta' );
 
 /* ---------------------------------------------------------------------------
- * Frete: zona Brasil com tarifa provisória (troca pelo Melhor Envio/Correios)
+ * Frete: zona Curitiba (entrega em mãos grátis + Correios) e zona Brasil (Correios)
  * ------------------------------------------------------------------------ */
-$zone = null;
-foreach ( WC_Shipping_Zones::get_zones() as $z ) {
-	if ( 'Brasil' === $z['zone_name'] ) {
-		$zone = new WC_Shipping_Zone( $z['id'] );
+/** Zona pelo nome; cria com a localização dada se ainda não existe. */
+$shipping_zone = static function ( string $name, string $code, string $type, int $order ): WC_Shipping_Zone {
+	foreach ( WC_Shipping_Zones::get_zones() as $z ) {
+		if ( $name === $z['zone_name'] ) {
+			$zone = new WC_Shipping_Zone( $z['id'] );
+			$zone->set_zone_order( $order );
+			$zone->save();
+			return $zone;
+		}
+	}
+	$zone = new WC_Shipping_Zone();
+	$zone->set_zone_name( $name );
+	$zone->set_zone_order( $order );
+	$zone->add_location( $code, $type );
+	$zone->save();
+	return $zone;
+};
+// Curitiba primeiro (o WooCommerce usa a primeira zona que casa com o CEP): CEPs 80000-000 a 82999-999.
+$zone_curitiba = $shipping_zone( 'Curitiba', '80000000...82999999', 'postcode', 0 );
+$zone          = $shipping_zone( 'Brasil', 'BR', 'country', 1 );
+$correios_active = class_exists( '\Infixs\CorreiosAutomatico\Core\Support\Config' );
+
+// Curitiba: as donas entregam em mãos, sem custo (resposta delas, 12/2026). Frete grátis comum, não
+// "retirada": a retirada do WooCommerce mostra o endereço da loja no checkout, e o endereço é a casa delas.
+$hand_delivery = null;
+foreach ( $zone_curitiba->get_shipping_methods() as $instance_id => $method ) {
+	if ( 'free_shipping' === $method->id ) {
+		$hand_delivery = $instance_id;
 	}
 }
-if ( ! $zone ) {
-	$zone = new WC_Shipping_Zone();
-	$zone->set_zone_name( 'Brasil' );
-	$zone->add_location( 'BR', 'country' );
-	$zone->save();
-}
-$correios_active = class_exists( '\Infixs\CorreiosAutomatico\Core\Support\Config' );
+$hand_delivery = $hand_delivery ?? $zone_curitiba->add_shipping_method( 'free_shipping' );
+update_option(
+	"woocommerce_free_shipping_{$hand_delivery}_settings",
+	array_merge(
+		(array) get_option( "woocommerce_free_shipping_{$hand_delivery}_settings", array() ),
+		array(
+			'title'            => 'Entrega em mãos (Curitiba)',
+			'requires'         => '',
+			'ignore_discounts' => 'no',
+		)
+	)
+);
+global $wpdb;
+$wpdb->update( "{$wpdb->prefix}woocommerce_shipping_zone_methods", array( 'method_order' => 0, 'is_enabled' => 1 ), array( 'instance_id' => $hand_delivery ) );
 
 if ( $correios_active ) {
 	// PAC e SEDEX pelo plugin "Correios Automático" (sem contrato: tabela pública via API da Infixs;
 	// com contrato: basta ligar o "Contrato próprio" no painel, os métodos continuam os mesmos).
+	// Nas duas zonas: em Curitiba ficam como opção além da entrega em mãos.
 	$origin   = preg_replace( '/\D/', '', $env( 'STORE_CEP', '82015384' ) );
 	$services = array(
 		'pac'   => array( 'title' => 'PAC', 'order' => 1 ),
 		'sedex' => array( 'title' => 'SEDEX', 'order' => 2 ),
 	);
 
-	$existing = array();
-	foreach ( $zone->get_shipping_methods() as $instance_id => $method ) {
-		if ( 'flat_rate' === $method->id ) {
-			$zone->delete_shipping_method( $instance_id ); // remove o frete fixo provisório
-		} elseif ( 'infixs-correios-automatico' === $method->id ) {
-			$existing[ $method->get_option( 'basic_service' ) ] = $instance_id;
+	foreach ( array( $zone, $zone_curitiba ) as $correios_zone ) {
+		$existing = array();
+		foreach ( $correios_zone->get_shipping_methods() as $instance_id => $method ) {
+			if ( 'flat_rate' === $method->id ) {
+				$correios_zone->delete_shipping_method( $instance_id ); // remove o frete fixo provisório
+			} elseif ( 'infixs-correios-automatico' === $method->id ) {
+				$existing[ $method->get_option( 'basic_service' ) ] = $instance_id;
+			}
 		}
-	}
 
-	foreach ( $services as $code => $svc ) {
-		$instance_id = $existing[ $code ] ?? $zone->add_shipping_method( 'infixs-correios-automatico' );
-		$key         = "woocommerce_infixs-correios-automatico_{$instance_id}_settings";
-		update_option(
-			$key,
-			array_merge(
-				(array) get_option( $key, array() ),
-				array(
-					'enabled'            => 'yes',
-					'title'              => $svc['title'],
-					'advanced_mode'      => 'no',
-					'basic_service'      => $code,
-					'origin_postcode'    => $origin,
-					'estimated_delivery' => 'yes',
-					'delivery_time_mode' => 'add',
-					'additional_days'    => '2', // prazo de separação/postagem somado ao dos Correios
-					'minimum_height'     => '2',
-					'minimum_width'      => '11',
-					'minimum_length'     => '16',
-					'minimum_weight'     => '0.100',
+		foreach ( $services as $code => $svc ) {
+			$instance_id = $existing[ $code ] ?? $correios_zone->add_shipping_method( 'infixs-correios-automatico' );
+			$key         = "woocommerce_infixs-correios-automatico_{$instance_id}_settings";
+			update_option(
+				$key,
+				array_merge(
+					(array) get_option( $key, array() ),
+					array(
+						'enabled'            => 'yes',
+						'title'              => $svc['title'],
+						'advanced_mode'      => 'no',
+						'basic_service'      => $code,
+						'origin_postcode'    => $origin,
+						'estimated_delivery' => 'yes',
+						'delivery_time_mode' => 'add',
+						'additional_days'    => '3', // separação e postagem (3 dias úteis, resposta das donas), somados ao prazo dos Correios
+						'minimum_height'     => '2',
+						'minimum_width'      => '11',
+						'minimum_length'     => '16',
+						'minimum_weight'     => '0.100',
+					)
 				)
-			)
-		);
-		global $wpdb;
-		$wpdb->update( "{$wpdb->prefix}woocommerce_shipping_zone_methods", array( 'method_order' => $svc['order'], 'is_enabled' => 1 ), array( 'instance_id' => $instance_id ) );
+			);
+			$wpdb->update( "{$wpdb->prefix}woocommerce_shipping_zone_methods", array( 'method_order' => $svc['order'], 'is_enabled' => 1 ), array( 'instance_id' => $instance_id ) );
+		}
 	}
 
 	// Configurações gerais do plugin.
@@ -277,16 +310,27 @@ if ( $correios_active ) {
 	$cfg::update( 'general.mask_postcode', 'yes' );
 	$cfg::update( 'general.simple_cart_shipping_calculator', 'yes' );
 	$cfg::update( 'general.show_order_tracking_form', 'yes' );
-	// Remetente (dados públicos do rodapé do site atual; rua/número a confirmar). Conteúdo: só preenche
-	// o que estiver vazio, para não desfazer o que for ajustado no painel do plugin.
-	$sender = array(
-		'sender.legal_name'         => 'GILDA ALFAIATARIA LTDA',
-		'sender.name'               => 'GILDA;',
-		'sender.document'           => '45822638000109',
-		'sender.person_type'        => 'company',
-		'sender.address_postalcode' => $origin,
-		'sender.address_city'       => $env( 'STORE_CITY', 'Curitiba' ),
-		'sender.address_state'      => $state,
+	// Sem nota fiscal (as donas não emitem): a pré-postagem sai com a declaração de conteúdo eletrônica.
+	$cfg::update( 'general.emit_dce_auto_prepost', 'yes' );
+	// Remetente. Conteúdo: só preenche o que estiver vazio, para não desfazer o que for ajustado no painel
+	// do plugin. Rua, número, complemento e bairro são a casa das donas: NUNCA neste repositório. Vêm só
+	// das variáveis de ambiente (STORE_SENDER_*) na hora do setup, ou são digitados no painel do plugin
+	// (Correios Automático → Configurações → Remetente). Ficam só na etiqueta, não aparecem no site.
+	$sender = array_filter(
+		array(
+			'sender.legal_name'           => 'GILDA ALFAIATARIA LTDA',
+			'sender.name'                 => 'GILDA;',
+			'sender.document'             => '45822683000109',
+			'sender.person_type'          => 'company',
+			'sender.address_postalcode'   => $origin,
+			'sender.address_city'         => $env( 'STORE_CITY', 'Curitiba' ),
+			'sender.address_state'        => $state,
+			'sender.address_street'       => $env( 'STORE_SENDER_STREET', '' ),
+			'sender.address_number'       => $env( 'STORE_SENDER_NUMBER', '' ),
+			'sender.address_complement'   => $env( 'STORE_SENDER_COMPLEMENT', '' ),
+			'sender.address_neighborhood' => $env( 'STORE_SENDER_NEIGHBORHOOD', '' ),
+		),
+		static fn( $value ) => '' !== (string) $value
 	);
 	foreach ( $sender as $sender_key => $sender_value ) {
 		$current = null;
@@ -300,7 +344,7 @@ if ( $correios_active ) {
 		}
 	}
 
-	$log( "Frete: PAC e SEDEX (Correios Automático, sem contrato) saindo do CEP $origin + 2 dias de postagem" );
+	$log( "Frete: Curitiba com entrega em mãos grátis; PAC e SEDEX (Correios Automático, sem contrato) saindo do CEP $origin + 3 dias de postagem" );
 } else {
 	$has_flat = false;
 	foreach ( $zone->get_shipping_methods() as $method ) {

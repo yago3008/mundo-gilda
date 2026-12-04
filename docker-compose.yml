@@ -16,6 +16,12 @@ x-wp-env: &wp-env
   STORE_CITY: ${STORE_CITY:-}
   STORE_STATE: ${STORE_STATE:-}
   STORE_CEP: ${STORE_CEP:-}
+  # Rua, número, complemento e bairro do remetente (etiqueta dos Correios). É a casa das donas: só no
+  # .env (fora do git) ou digitado no painel do plugin, nunca em arquivo versionado.
+  STORE_SENDER_STREET: ${STORE_SENDER_STREET:-}
+  STORE_SENDER_NUMBER: ${STORE_SENDER_NUMBER:-}
+  STORE_SENDER_COMPLEMENT: ${STORE_SENDER_COMPLEMENT:-}
+  STORE_SENDER_NEIGHBORHOOD: ${STORE_SENDER_NEIGHBORHOOD:-}
   META_PIXEL_ID: ${META_PIXEL_ID:-}
   META_PIXEL_DEBUG: ${META_PIXEL_DEBUG:-}
   # Mesmo wp-config para o site e para o WP-CLI (os dois precisam saber que é "local").

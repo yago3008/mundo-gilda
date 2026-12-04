@@ -5,24 +5,32 @@ O passo a passo técnico está em [deploy.md](deploy.md); o que depende das dona
 
 ## 1. Depende das donas (bloqueia o lançamento)
 
-- [ ] **Pagamento real:** provedor (o que usam no Wix), credenciais de produção e de teste, parcelamento, parcela mínima e desconto no Pix. Hoje só o pagamento de teste está ligado.
+- [ ] **Pagamento real:** usam Wix Pagamentos, que não sai do Wix: vai ser o **Mercado Pago** (plugin instalado, cartão e Pix configurados, aparecem quando houver credenciais). Faltam a conta PJ, a chave Pix, as credenciais de teste e de produção, parcelamento e desconto no Pix. Ver [pagamento-mercado-pago.md](pagamento-mercado-pago.md).
 - [ ] **Hospedagem** escolhida (com SSH + WP-CLI) e quem paga.
 - [ ] **Domínio e DNS:** acesso ao Registro.br e a quem altera o DNS.
 - [ ] **E-mail da loja:** endereço remetente e um serviço de envio (Brevo ou Amazon SES) configurado no DNS, para não cair no spam.
 - [ ] **Textos legais:** preencher os `[PREENCHER]` de Termos de uso e de Trocas e devoluções (donas/advogado). Depois: publicar as páginas e ligar o aceite dos termos no checkout.
-- [ ] **Envio:** endereço completo de onde saem as encomendas, contrato com os Correios ou plano do Meu Frete, e aceitar os termos do plugin dos Correios no painel (elas aceitam, não nós).
-- [ ] **Nota fiscal:** emitem NF-e? Por qual sistema?
+- [x] **Endereço de envio** recebido (é a casa delas: só no Remetente do plugin dos Correios, nunca no repositório nem no site). Falta confirmar o CEP (usamos 82015-384).
+- [x] **Postagem** em 3 dias úteis, já no cálculo do frete. **Entrega em mãos grátis** para CEP de Curitiba.
+- [ ] **Correios:** elas têm contrato. Faltam usuário do Meu Correios, código de acesso à API, cartão de postagem e número do contrato. E aceitar os termos do plugin dos Correios no painel (elas aceitam, não nós).
+- [ ] **Peso e medidas** de cada peça embalada (a resposta foi "bem leve"; o frete ainda usa valores provisórios).
+- [x] **Nota fiscal:** não emitem. O envio sai com a declaração de conteúdo eletrônica (DC-e), já ligada no plugin dos Correios.
 
 ## 2. Do nosso lado
 
 - [x] Guia de deploy completo: tema `gilda` incluído (antes ele copiava só os mu-plugins), todos os passos de carga do `setup.sh` e os scripts aceitando `GILDA_DATA_DIR` / `GILDA_LEGAL_DIR` fora do Docker.
 - [x] Bateria de segurança no local: **78 PASS, 0 FAIL**. O único aviso é "HTTP sem TLS", normal no local (sem HTTPS); some ao rodar contra o site real.
 - [x] Testes ponta a ponta: **19 de 19** passando (cadastro, login, compra completa, frete, cupom, filtros, painel das donas).
-- [ ] Integrar o provedor de pagamento assim que as credenciais chegarem e testar uma compra no modo de teste dele.
+- [x] Plugin do Mercado Pago instalado (versão fixa no `setup.sh`) e semente: cartão e Pix ligados, Checkout Pro e botão de login desligados.
+- [ ] Com as credenciais de teste: compra com cartão de teste, Pix de teste, estorno e ajuste fino do visual do formulário.
 - [ ] Depois do deploy: rodar `./scripts/security-check.sh https://www.mundogilda.com.br` e chegar em **0 FAIL e 0 WARN**.
 - [ ] (Opcional) Ambiente de teste online para as donas aprovarem antes da virada.
 
 ## 3. Dia da virada
+
+- [ ] Remetente dos Correios: preencher `STORE_SENDER_*` no servidor (ou digitar no painel do plugin). **Nunca** num arquivo versionado.
+- [ ] Avisos de pedido (nova venda, cancelado, com falha) para os e-mails da Clara e da Giulia: painel → E-mails.
+- [ ] Contas da Clara e da Giulia como "Dona da loja", sem senha definida por nós; mandar o link de "Esqueci minha senha".
 
 Detalhes de cada passo em [deploy.md, seção 8](deploy.md#8-virada-dia-d).
 

@@ -113,7 +113,9 @@ test('checkout completo: CEP, frete, cupom de 10%, pagamento de teste, e-mails e
 
   // E-mails: confirmação para a cliente e aviso de novo pedido para a loja.
   await waitForMessage(email, /pedido|recebid/i);
-  await waitForMessage(admin.email, new RegExp(order.number));
+  // O aviso vai para quem está em E-mails → Nova venda (vazio = o e-mail de administrador do site).
+  const storeTo = ((await api.emailSetting('email_new_order', 'recipient')) || admin.email).split(',')[0].trim();
+  await waitForMessage(storeTo, new RegExp(order.number));
 
   // Estoque da variação baixou 1.
   const after = await api.variation(productId, variation.variation_id);

@@ -73,6 +73,7 @@ Os mu-plugins leem configuração por variável de ambiente (`getenv`). Se o hos
 | `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` / `SMTP_SECURE` | dados do serviço de e-mail (ex.: Brevo, `tls`, 587) | envio dos e-mails da loja (`gilda-smtp`) |
 | `MAIL_FROM` | `loja@mundogilda.com.br` | remetente padrão |
 | `STORE_ADDRESS` / `STORE_CITY` / `STORE_STATE` / `STORE_CEP` | endereço real de envio | origem do frete (`setup-store.php`) |
+| `STORE_SENDER_STREET` / `_NUMBER` / `_COMPLEMENT` / `_NEIGHBORHOOD` | rua, número, complemento e bairro do remetente | etiqueta dos Correios (`setup-store.php`, só preenche o que estiver vazio). **É a casa das donas:** só no ambiente do servidor ou digitado no painel do plugin; nunca em arquivo versionado, e não aparece no site |
 | `META_PIXEL_ID` | `2143468076438110` | Meta Pixel (`gilda-meta-pixel`) |
 | `META_PIXEL_DEBUG` | **não definir** | — |
 | `GILDA_CLIENT_IP_HEADER` | ex.: `HTTP_CF_CONNECTING_IP` se houver Cloudflare/CDN | IP real para o limite de login |

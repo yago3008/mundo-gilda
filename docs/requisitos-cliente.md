@@ -1,7 +1,9 @@
 # O que precisamos da GILDA;
 
 Tudo o que falta pedir, confirmar ou decidir com as donas para a loja nova entrar no ar.
-Atualizado em 26/11/2026.
+Atualizado em 04/12/2026 (respostas das donas em 12/2026).
+
+> **Privacidade:** o endereço de envio é a casa das donas e os e-mails são pessoais. Nenhum dos dois entra neste repositório nem aparece no site: o endereço fica só no Remetente do plugin dos Correios (etiqueta), e os e-mails só nas configurações da loja e nas contas do painel.
 
 **Prioridade**
 - 🔴 **Bloqueia o lançamento:** sem isso a loja não vende de verdade.
@@ -16,20 +18,20 @@ Atualizado em 26/11/2026.
 
 | # | Item | Prioridade | Com quem / onde |
 |---|---|---|---|
-| 1 | Forma de pagamento e credenciais | 🔴 | 🖥️ Wix + conta do provedor |
+| 1 | Forma de pagamento e credenciais | 🔴 (usam Wix Pagamentos → Mercado Pago) | Conta do Mercado Pago |
 | 2 | Domínio e DNS (`mundogilda.com.br`) | 🔴 | Registro.br / quem registrou |
 | 3 | Hospedagem do site novo (escolha e pagamento) | 🔴 | Decisão delas (custo mensal) |
-| 4 | Endereço completo de envio | 🔴 | Elas |
+| 4 | Endereço completo de envio | ✅ recebido | Elas |
 | 5 | Peso e medidas de cada peça embalada | 🔴 | Elas (balança e fita métrica) |
 | 6 | Fotos dos produtos | 🔴 | Arquivos originais ou autorização |
 | 7 | Textos legais (privacidade, trocas, termos) | 🔴 | Elas / contador / advogado |
-| 8 | E-mail que envia as mensagens da loja | 🔴 | Elas + acesso ao DNS |
+| 8 | E-mail que envia as mensagens da loja | 🔴 (avisos de pedido ✅) | Elas + acesso ao DNS |
 | 9 | Contrato com os Correios (se houver) | 🟡 | 🖥️ app Meu Frete com Correios |
-| 10 | Nota fiscal: emitem? por qual sistema? | 🟡 | Elas / contador |
+| 10 | Nota fiscal: emitem? por qual sistema? | ✅ não emitem | Elas / contador |
 | 11 | Lista de clientes e pedidos antigos | 🟡 | 🖥️ exportação do Wix |
 | 12 | Meta (Facebook/Instagram): acesso e catálogo | 🟡 | Gerenciador de Negócios da Meta |
 | 13 | Data da virada e cancelamento do Wix | 🟡 | Decisão delas |
-| 14 | Quem vai usar o painel novo (usuários) | 🟡 | Elas |
+| 14 | Quem vai usar o painel novo (usuários) | ✅ Clara e Giulia | Elas |
 | 15 | Decisões de loja (frete grátis, parcelas, desconto no Pix...) | 🟡 | Decisão delas |
 | 16 | Apps do Wix que talvez estejam em uso | 🟢 | 🖥️ Wix |
 | 17 | Carrossel da home | 🟢 | Decisão delas |
@@ -43,7 +45,9 @@ Atualizado em 26/11/2026.
 **O que já existe na loja nova:** só um pagamento de teste, que nunca aparece no site real.
 
 **Perguntar / pedir**
-- [ ] 🖥️ Qual provedor de pagamento está ligado hoje no Wix? (no painel do Wix, na parte de **Pagamentos / Aceitar pagamentos**)
+- [x] Qual provedor está ligado hoje no Wix? **Wix Pagamentos** (resposta de 12/2026). Não funciona fora do Wix: vamos de **Mercado Pago**, com o plugin já instalado e configurado (cartão e Pix dentro do site, sem conta para a cliente). Passo a passo em [pagamento-mercado-pago.md](development/pagamento-mercado-pago.md).
+- [ ] Abrir conta PJ no Mercado Pago, cadastrar a chave Pix e gerar as credenciais de teste e de produção.
+- [ ] Antes de cancelar o Wix: transferir todo o saldo do Wix Pagamentos e manter o Wix ativo algumas semanas por causa de estornos de compras antigas.
   - **Mercado Pago, PagBank ou PayPal:** dá pra continuar com a mesma conta, só pedimos as credenciais.
   - **Wix Pagamentos:** essa conta **não funciona fora do Wix**. Elas precisam abrir conta em outro provedor. Sugestão: Mercado Pago ou PagBank.
 - [ ] Credenciais de **produção** e de **teste** (chave pública + token de acesso), geradas no painel do provedor. Nós não precisamos da senha da conta.
@@ -77,9 +81,10 @@ Atualizado em 26/11/2026.
 
 **O que já temos:** Curitiba/PR, CEP 82015-384 (tirado do rodapé do site atual).
 
-- [ ] **Rua, número, complemento e bairro** de onde saem as encomendas.
+- [x] **Rua, número, complemento e bairro** de onde saem as encomendas. Recebido. No local já está no Remetente do plugin dos Correios; em produção, `STORE_SENDER_*` no servidor ou digitado no painel do plugin. O rodapé continua mostrando só cidade e CEP.
+- [ ] Confirmar se o CEP da casa é mesmo o **82015-384** (o que usamos, tirado do rodapé antigo). Ele é a origem do frete.
 - [ ] Telefone e e-mail que vão como **remetente** nas etiquetas.
-- [ ] Confirmar a razão social e o CNPJ: **GILDA ALFAIATARIA LTDA, 45.822.638/0001-09**.
+- [x] Razão social e CNPJ confirmados: **GILDA ALFAIATARIA LTDA, 45.822.683/0001-09** (o 45.822.638 que usávamos tinha os dígitos trocados e era inválido).
 
 ---
 
@@ -100,7 +105,8 @@ O Wix não tinha esses dados cadastrados. Precisamos de **cada peça já embalad
 | Lenço oitenta-e-oito | | | | |
 
 - [ ] Se usam **caixa ou envelope padrão**, basta as medidas da embalagem e o peso de cada peça.
-- [ ] **Prazo de postagem:** quantos dias úteis entre o pedido e a ida ao correio? (usamos 2 dias)
+- [x] **Prazo de postagem:** 3 dias úteis (já somado ao prazo dos Correios).
+- [ ] Peso e medidas: a resposta foi "bem leve". Ainda precisamos de uma peça de cada tipo pesada já embalada e da medida da embalagem.
 
 ---
 
@@ -128,8 +134,8 @@ A loja precisa ter estas páginas no ar. A LGPD e o Código de Defesa do Consumi
 
 A loja manda e-mails automáticos (conta criada, pedido recebido, senha, código de rastreio).
 
-- [ ] De qual endereço eles saem? Sugestão: `loja@mundogilda.com.br` ou `contato@mundogilda.com.br`.
-- [ ] Quem recebe o aviso de **"novo pedido"**? (hoje no site: `mundogilda@gmail.com`)
+- [ ] De qual endereço eles saem? Elas responderam com os Gmail delas. Para não cair no spam, o ideal continua sendo um endereço do domínio (`loja@mundogilda.com.br`), com o serviço de envio configurado no DNS.
+- [x] Quem recebe o aviso de **"novo pedido"**: as duas (Clara e Giulia). Configurado em nova venda, pedido cancelado e pedido com falha.
 - [ ] Precisamos de acesso ao DNS (item 2) para configurar um serviço de envio (ex.: Brevo ou Amazon SES), pra **não cair no spam**. Do Gmail não dá pra fazer isso de forma confiável.
 
 ---
@@ -140,6 +146,7 @@ A loja manda e-mails automáticos (conta criada, pedido recebido, senha, código
 
 **Descobrimos que:** no Wix elas usam o app **"Meu Frete com Correios"**, e hoje **ele não está calculando frete**. Testamos com CEPs de São Paulo e de Curitiba e a resposta foi "Não há opções de entrega". No checkout aparece "Entrega: Sem taxa". **Vale avisar**, porque elas podem estar enviando sem cobrar frete.
 
+- [x] Têm contrato com os Correios (resposta: sim).
 - [ ] 🖥️ Qual o plano do app Meu Frete: **Básico** (sem contrato) ou **Pro** (com contrato próprio)?
 - [ ] Se têm contrato com os Correios, passar:
   - usuário do **Meu Correios** (CNPJ/login)
@@ -153,7 +160,7 @@ A loja manda e-mails automáticos (conta criada, pedido recebido, senha, código
 
 ## 10. Nota fiscal 🟡
 
-- [ ] Emitem **NF-e** nas vendas? Por qual sistema (Bling, Tiny, emissor da prefeitura/Sefaz, contador)?
+- [x] Emitem **NF-e**? **Não.** O envio sai com a **declaração de conteúdo eletrônica (DC-e)** do plugin dos Correios (já ligada; vale quando a pré-postagem com contrato estiver ativa).
 - [ ] Se usam Bling ou Tiny, dá pra integrar com a loja: os pedidos entram sozinhos e a nota sai com o CPF do cliente, que **o checkout novo já pede**.
 - [ ] Se não emitem nota, o plugin dos Correios emite a **declaração de conteúdo eletrônica (DC-e)** para o envio.
 
@@ -193,7 +200,7 @@ A loja manda e-mails automáticos (conta criada, pedido recebido, senha, código
 
 ## 14. Quem vai usar o painel 🟡
 
-- [ ] Nome e e-mail de cada pessoa que vai acessar o painel (Giulia, Maria Clara, mais alguém?).
+- [x] Quem acessa o painel: **Clara Brotto** e **Giulia**. Contas criadas no local como "Dona da loja"; elas definem a senha pelo "Esqueci minha senha" (ninguém digita senha por elas). Em produção, criar de novo no dia D.
 - [ ] O que cada uma faz: só pedidos e estoque, ou também editar textos, fotos e preços?
 - [ ] Querem um **treinamento** (gravado) de como cadastrar produto, dar baixa em pedido e imprimir etiqueta?
 
@@ -201,8 +208,7 @@ A loja manda e-mails automáticos (conta criada, pedido recebido, senha, código
 
 ## 15. Decisões de loja 🟡
 
-- [ ] **Frete grátis** a partir de algum valor? (ex.: acima de R$ 800, como na referência)
-- [ ] **Retirada em Curitiba** (sem frete)?
+- [x] **Frete grátis:** só em Curitiba, com entrega em mãos. Feito: para CEP de Curitiba o checkout e o simulador mostram **Entrega em mãos (Curitiba) · Grátis**, além de PAC e SEDEX. Não é "retirada" (a retirada mostraria o endereço da casa).
 - [ ] **Compra sem cadastro:** está liberada (ajuda a vender mais). Concordam?
 - [ ] **Avaliações de produtos:** o Wix tem o app de avaliações instalado. Usam? Querem avaliações no site novo? (hoje desligado)
 - [ ] **WhatsApp:** querem botão de atendimento? Qual número? (o rodapé atual mostra 41 99100-8303)
