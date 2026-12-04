@@ -92,6 +92,8 @@ $sideload = static function ( string $url, int $post_id ) {
 $tax_of = array( 'Cor' => 'pa_cor', 'Tamanho' => 'pa_tamanho' );
 
 foreach ( $data['products'] as $p ) {
+	// A foto do guia de tamanhos do Wix não entra na galeria: o guia é o botão da página (import-size-guide.php).
+	$p['images'] = array_values( array_filter( (array) ( $p['images'] ?? array() ), static fn( $url ) => ! str_contains( (string) $url, 'd8382faf95004b6db8debecbe04600d6' ) ) );
 	$slug     = sanitize_title( $p['slug'] );
 	$existing = get_page_by_path( $slug, OBJECT, 'product' );
 	$variable = ! empty( $p['attributes'] );

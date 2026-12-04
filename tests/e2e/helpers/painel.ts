@@ -39,6 +39,7 @@ export interface PieceInput {
   colors?: string[]; // nomes existentes, ex.: ["Marrom", "Preto"]
   sizes?: string[]; // ex.: ["P", "M"]
   stock: Record<string, number>; // "Marrom P" (ou "Estoque" para peça simples) → quantidade
+  beforePublish?: () => Promise<void>; // mais alguma coisa na tela antes de publicar (ex.: guia de tamanhos)
 }
 
 /** Cadastra uma peça pela tela "Nova peça" (dona logada) e devolve o ID do produto. */
@@ -58,6 +59,7 @@ export async function createPiece(page: Page, piece: PieceInput): Promise<number
   for (const [label, qty] of Object.entries(piece.stock)) {
     await page.getByLabel(label, { exact: true }).fill(String(qty));
   }
+  await piece.beforePublish?.();
   await page.locator('#gilda-peca-publish').click();
   await expect(page.locator('.gilda-notice--ok')).toContainText('Peça publicada');
   return Number(new URL(page.url()).searchParams.get('product'));

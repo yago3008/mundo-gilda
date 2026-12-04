@@ -294,6 +294,65 @@ function gilda_first_color_slug( $product, array $options ) {
 }
 add_filter( 'woocommerce_dropdown_variation_attribute_options_args', 'gilda_variation_dropdown_args' );
 
+/*
+ * Guia de tamanhos: botão "Guia de tamanhos" (o gilda.js põe ao lado de "Tamanho") e a tabela num
+ * <dialog>, montada com os tamanhos da peça e as medidas que as donas preenchem no painel
+ * (gilda-painel/medidas.php). Sem medidas, nada aparece.
+ */
+add_action(
+	'woocommerce_after_variations_table',
+	static function () {
+		global $product;
+		$guide = function_exists( 'gilda_product_size_guide' ) ? gilda_product_size_guide( $product ) : array();
+		if ( ! $guide ) {
+			return;
+		}
+		$whatsapp = function_exists( 'gilda_store_whatsapp_url' ) ? gilda_store_whatsapp_url() : '';
+		?>
+		<button type="button" class="gilda-guide-open" data-gilda-guide-open aria-haspopup="dialog" aria-controls="gilda-size-guide"><?php esc_html_e( 'Guia de tamanhos', 'gilda' ); ?></button>
+		<dialog class="gilda-guide" id="gilda-size-guide" aria-labelledby="gilda-size-guide-title">
+			<div class="gilda-guide__inner">
+				<button type="button" class="gilda-guide__close" data-gilda-guide-close aria-label="<?php esc_attr_e( 'Fechar guia de tamanhos', 'gilda' ); ?>">×</button>
+				<h2 class="gilda-guide__title" id="gilda-size-guide-title"><?php esc_html_e( 'guia de tamanhos', 'gilda' ); ?><span aria-hidden="true">;</span></h2>
+				<p class="gilda-guide__lead"><?php esc_html_e( 'Medidas do corpo, em centímetros.', 'gilda' ); ?></p>
+				<table class="gilda-guide__table">
+					<thead>
+						<tr>
+							<th scope="col"><?php esc_html_e( 'Tamanho', 'gilda' ); ?></th>
+							<?php foreach ( $guide['columns'] as $label ) : ?>
+								<th scope="col"><?php echo esc_html( $label ); ?></th>
+							<?php endforeach; ?>
+						</tr>
+					</thead>
+					<tbody>
+						<?php foreach ( $guide['rows'] as $row ) : ?>
+							<tr data-size="<?php echo esc_attr( $row['slug'] ); ?>">
+								<th scope="row"><?php echo esc_html( $row['name'] ); ?></th>
+								<?php foreach ( array_keys( $guide['columns'] ) as $key ) : ?>
+									<td><?php echo isset( $row['values'][ $key ] ) ? esc_html( $row['values'][ $key ] ) : '<span aria-label="' . esc_attr__( 'sem medida', 'gilda' ) . '">—</span>'; ?></td>
+								<?php endforeach; ?>
+							</tr>
+						<?php endforeach; ?>
+					</tbody>
+				</table>
+				<p class="gilda-guide__help">
+					<?php esc_html_e( 'Meça com a fita rente ao corpo, sem apertar: o busto na parte mais cheia, a cintura na parte mais fina e o quadril na parte mais larga.', 'gilda' ); ?>
+					<?php if ( $whatsapp ) : ?>
+						<?php
+						printf(
+							/* translators: %s: link do WhatsApp da loja */
+							esc_html__( 'Ficou entre dois tamanhos? %s', 'gilda' ),
+							'<a href="' . esc_url( $whatsapp ) . '" target="_blank" rel="noopener">' . esc_html__( 'Fale com a gente no WhatsApp', 'gilda' ) . '</a>.'
+						);
+						?>
+					<?php endif; ?>
+				</p>
+			</div>
+		</dialog>
+		<?php
+	}
+);
+
 /* -------------------------------------------------------------------------
  * 1.5 Header cart counter stays in sync with classic AJAX add-to-cart
  * ---------------------------------------------------------------------- */

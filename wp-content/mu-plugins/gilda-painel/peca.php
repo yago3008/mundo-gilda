@@ -420,6 +420,16 @@ function gilda_peca_save(): void {
 		}
 	}
 
+	// Guia de tamanhos: medidas dos tamanhos marcados (ficam no tamanho; valem para todas as peças com ele).
+	if ( function_exists( 'gilda_size_measures_save' ) && current_user_can( 'manage_product_terms' ) ) {
+		foreach ( (array) ( $post['medidas'] ?? array() ) as $term_id => $values ) {
+			$term_id = absint( $term_id );
+			if ( $term_id && in_array( $term_id, $sizes, true ) && is_array( $values ) && term_exists( $term_id, 'pa_tamanho' ) ) {
+				gilda_size_measures_save( $term_id, $values );
+			}
+		}
+	}
+
 	// Filtros por cor/tamanho (tabela de atributos) e caches.
 	if ( function_exists( 'wc_get_container' ) && class_exists( '\Automattic\WooCommerce\Internal\ProductAttributesLookup\LookupDataStore' ) ) {
 		wc_get_container()->get( \Automattic\WooCommerce\Internal\ProductAttributesLookup\LookupDataStore::class )->create_data_for_product( $product_id );
@@ -666,6 +676,35 @@ function gilda_peca_screen(): void {
 							<?php endforeach; ?>
 						</div>
 					</fieldset>
+					<?php if ( function_exists( 'gilda_size_measure_fields' ) && $all_tams ) : ?>
+						<fieldset class="gilda-fieldset gilda-guide" data-gilda-guide <?php echo $sel_tams ? '' : 'hidden'; ?>>
+							<legend>Guia de tamanhos <span class="gilda-guide__unit">(medidas do corpo, em cm)</span></legend>
+							<table class="gilda-guide__table">
+								<thead>
+									<tr>
+										<th scope="col">Tamanho</th>
+										<?php foreach ( gilda_size_measure_fields() as $gilda_label ) : ?>
+											<th scope="col"><?php echo esc_html( $gilda_label ); ?></th>
+										<?php endforeach; ?>
+									</tr>
+								</thead>
+								<tbody>
+									<?php
+									foreach ( $all_tams as $term ) :
+										$gilda_m = gilda_size_measures( (int) $term->term_id );
+										?>
+										<tr data-size="<?php echo (int) $term->term_id; ?>" <?php echo in_array( $term->term_id, $sel_tams, true ) ? '' : 'hidden'; ?>>
+											<th scope="row"><?php echo esc_html( $term->name ); ?></th>
+											<?php foreach ( gilda_size_measure_fields() as $gilda_key => $gilda_label ) : ?>
+												<td><input type="text" class="gilda-input" name="medidas[<?php echo (int) $term->term_id; ?>][<?php echo esc_attr( $gilda_key ); ?>]" value="<?php echo esc_attr( $gilda_m[ $gilda_key ] ?? '' ); ?>" inputmode="decimal" autocomplete="off" aria-label="<?php echo esc_attr( $gilda_label . ' do ' . $term->name ); ?>" placeholder="—" /></td>
+											<?php endforeach; ?>
+										</tr>
+									<?php endforeach; ?>
+								</tbody>
+							</table>
+							<span class="gilda-help">Aparece no botão "Guia de tamanhos" da página da peça, só com os tamanhos marcados acima. As medidas são de cada tamanho: valem para todas as peças com esse tamanho. Coluna sem nenhuma medida não aparece.</span>
+						</fieldset>
+					<?php endif; ?>
 					<div class="gilda-fieldset">
 						<span class="gilda-label">Estoque de cada combinação</span>
 						<div class="gilda-stock" data-gilda-stock></div>
