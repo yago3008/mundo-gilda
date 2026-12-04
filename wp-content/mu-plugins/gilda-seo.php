@@ -200,15 +200,43 @@ final class Gilda_SEO {
 		return array_filter( $ids, static fn( $id ) => $id > 0 );
 	}
 
+	/** Peças com visibilidade "Oculta" (fora da loja e da busca): não vão para o Google. */
+	private function hidden_product_ids(): array {
+		if ( ! function_exists( 'wc_get_products' ) ) {
+			return array();
+		}
+		return array_map(
+			'intval',
+			wc_get_products(
+				array(
+					'visibility' => 'hidden',
+					'status'     => 'publish',
+					'limit'      => -1,
+					'return'     => 'ids',
+				)
+			)
+		);
+	}
+
 	public function exclude_system_pages( $args, $post_type ) {
 		if ( 'page' === $post_type ) {
 			$args['post__not_in'] = array_merge( $args['post__not_in'] ?? array(), $this->system_page_ids() );
+		} elseif ( 'product' === $post_type ) {
+			$args['post__not_in'] = array_merge( $args['post__not_in'] ?? array(), $this->hidden_product_ids() );
 		}
 		return $args;
 	}
 
+	private function is_hidden_product_page(): bool {
+		if ( ! function_exists( 'is_product' ) || ! is_product() ) {
+			return false;
+		}
+		$product = wc_get_product( get_queried_object_id() );
+		return $product && 'hidden' === $product->get_catalog_visibility();
+	}
+
 	public function noindex_system_pages( $robots ) {
-		if ( is_page( $this->system_page_ids() ) || ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url() ) || is_search() ) {
+		if ( is_page( $this->system_page_ids() ) || ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url() ) || is_search() || $this->is_hidden_product_page() ) {
 			$robots['noindex'] = true;
 			$robots['follow']  = true;
 			unset( $robots['max-image-preview'] );
