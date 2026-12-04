@@ -19,7 +19,7 @@ Atualizado em 04/12/2026 (respostas das donas em 12/2026).
 | # | Item | Prioridade | Com quem / onde |
 |---|---|---|---|
 | 1 | Forma de pagamento | 🔴 (vão continuar na SumUp; falta conectar a conta) | Conta SumUp delas |
-| 2 | Domínio e DNS (`mundogilda.com.br`) | 🔴 | Registro.br / quem registrou |
+| 2 | Domínio e DNS (`mundogilda.com.br`) | 🔴 (comprado pelo Wix; falta o acesso ao Registro.br) | Registro.br, conta do titular |
 | 3 | Hospedagem do site novo (escolha e pagamento) | 🔴 | Decisão delas (custo mensal) |
 | 4 | Endereço completo de envio | ✅ recebido | Elas |
 | 5 | Peso e medidas de cada peça embalada | 🔴 | Elas (balança e fita métrica) |
@@ -50,13 +50,10 @@ Atualizado em 04/12/2026 (respostas das donas em 12/2026).
 - [ ] Confirmar com a SumUp: pagamentos online e Pix liberados na conta, taxas de venda online e prazo de recebimento.
 - [ ] Número máximo de parcelas.
 - [ ] Conectar a conta SumUp no plugin, numa chamada com uma das donas logada na SumUp.
-- [ ] Antes de cancelar o Wix: transferir todo o saldo do Wix Pagamentos e manter o Wix ativo algumas semanas por causa de estornos de compras antigas.
-  - **Mercado Pago, PagBank ou PayPal:** dá pra continuar com a mesma conta, só pedimos as credenciais.
-  - **Wix Pagamentos:** essa conta **não funciona fora do Wix**. Elas precisam abrir conta em outro provedor. Sugestão: Mercado Pago ou PagBank.
-- [ ] Credenciais de **produção** e de **teste** (chave pública + token de acesso), geradas no painel do provedor. Nós não precisamos da senha da conta.
-- [ ] Formas aceitas: o requisito pede **Visa, Mastercard e Pix**. Querem também boleto? Outras bandeiras (Elo, Amex)?
-- [ ] **Parcelamento:** em até quantas vezes? Quantas sem juros? Tem parcela mínima (ex.: R$ 100)?
-- [ ] **Desconto no Pix?** (ex.: 5% à vista)
+- [ ] Querem também **boleto**? A SumUp oferece, dependendo da conta. (O plugin da SumUp não tem desconto só para o Pix; se quiserem, é um ajuste nosso.)
+- [x] **Wix Pagamentos** (visto em 04/12/2026): as vendas passaram pela conta "Gilda Alfaiataria LTDA" até 12/11/2026, com repasses em dia. Ainda há **parcelas a receber até por volta de março/2027** (vendas em 4x). A conta ligada ao site atual ("Gilda LTDA") não tem vendas e está com as transferências **em espera**.
+- [ ] Clicar em **"Concluir configuração"** nas duas contas do Wix Payments, para nenhuma parcela ou venda ficar presa.
+- [ ] Não fechar a conta do Wix Payments antes da última parcela. Antes de cancelar o plano do site, confirmar com o suporte do Wix que as parcelas seguem caindo.
 
 **Por quê:** sem isso a loja não recebe dinheiro.
 
@@ -64,9 +61,13 @@ Atualizado em 04/12/2026 (respostas das donas em 12/2026).
 
 ## 2. Domínio e DNS 🔴
 
-- [ ] Onde o domínio `mundogilda.com.br` está registrado (provavelmente **Registro.br**) e **quem tem o login**.
-- [ ] Hoje o DNS aponta para o Wix? Quem consegue alterar?
-- [ ] Usam e-mail no domínio (ex.: `contato@mundogilda.com.br`)? Se usam, onde ele está hospedado? Isso importa pra não derrubar o e-mail na virada.
+- [x] Onde está: **comprado pelo Wix**, que é o "provedor de serviços" do domínio no Registro.br. O dono é o **titular** (CPF ou CNPJ) no Registro.br. **Renova em 22/03/2027** (a última renovação foi há mais de 60 dias, então a troca de provedor já é permitida).
+- [ ] **Acesso ao Registro.br** com o login do titular. O e-mail de recuperação aparece nos dados do registrante, no Wix (Domínios → ⋯).
+- [x] DNS hoje (no Wix): só o site. Registros A com os IPs do Wix e `www` → `cdn3.wixdns.net`.
+- [x] E-mail no domínio: **não têm**. Nada para migrar.
+- [ ] Desligar a **renovação automática** do domínio no Wix antes de 22/03/2027, depois que o acesso ao Registro.br estiver garantido.
+
+**Plano:** o domínio fica direto no Registro.br (provedor "Nenhum", cerca de R$ 40 por ano), separado da hospedagem. **Não** usar o domínio grátis da Hostinger nem transferir para lá: o domínio voltaria a ficar preso à hospedagem. Na virada, trocar o provedor e o DNS no mesmo dia (trocar o provedor antes pode tirar o site atual do ar).
 
 **Por quê:** pra apontar o domínio para o site novo no dia da virada, sem ficar fora do ar e sem perder e-mail.
 
@@ -139,7 +140,7 @@ A loja manda e-mails automáticos (conta criada, pedido recebido, senha, código
 
 - [ ] De qual endereço eles saem? Elas responderam com os Gmail delas. Para não cair no spam, o ideal continua sendo um endereço do domínio (`loja@mundogilda.com.br`), com o serviço de envio configurado no DNS.
 - [x] Quem recebe o aviso de **"novo pedido"**: as duas (Clara e Giulia). Configurado em nova venda, pedido cancelado e pedido com falha.
-- [ ] Precisamos de acesso ao DNS (item 2) para configurar um serviço de envio (ex.: Brevo ou Amazon SES), pra **não cair no spam**. Do Gmail não dá pra fazer isso de forma confiável.
+- [ ] Precisamos de acesso ao DNS (item 2) para configurar um serviço de envio (ex.: Brevo ou Amazon SES), pra **não cair no spam**. Do Gmail não dá pra fazer isso de forma confiável. Como elas não têm e-mail no domínio, os registros de envio (SPF e DKIM) são criados do zero, sem risco de quebrar nada.
 
 ---
 
@@ -195,7 +196,8 @@ A loja manda e-mails automáticos (conta criada, pedido recebido, senha, código
 ## 13. Virada e cancelamento do Wix 🟡
 
 - [ ] **Data desejada** de lançamento. Melhor evitar datas de campanha (Black Friday, Natal).
-- [ ] Data de **renovação do plano do Wix**, pra não pagar mais um ciclo à toa.
+- [ ] Data de **renovação do plano do Wix**, pra não pagar mais um ciclo à toa. (O domínio renova em 22/03/2027; a data do plano do site ainda falta.)
+- [ ] **Desligar o Wix por volta de março/2027**, quando caem as últimas parcelas do Wix Pagamentos e vence o domínio. O site novo pode entrar no ar antes disso.
 - [ ] Combinar um **congelamento**: do dia da exportação final até a virada, não cadastrar produtos nem mudar estoque no Wix (ou avisar a gente).
 - [ ] Manter o Wix ativo uns dias depois, só pra consulta, antes de cancelar?
 

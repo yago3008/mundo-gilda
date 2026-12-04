@@ -7,7 +7,7 @@ O passo a passo técnico está em [deploy.md](deploy.md); o que depende das dona
 
 - [ ] **Pagamento real:** o Wix Pagamentos não sai do Wix; elas vão continuar na **SumUp** (plugin instalado, "Cartão ou Pix" configurado, aparece quando a conta for conectada). Faltam confirmar pagamentos online e Pix na conta, as taxas, o número de parcelas e conectar a conta. Ver [pagamento-sumup.md](pagamento-sumup.md). Reserva: Mercado Pago ([pagamento-mercado-pago.md](pagamento-mercado-pago.md)).
 - [ ] **Hospedagem** escolhida (com SSH + WP-CLI) e quem paga.
-- [ ] **Domínio e DNS:** acesso ao Registro.br e a quem altera o DNS.
+- [ ] **Domínio e DNS:** comprado pelo Wix, renova em 22/03/2027, sem e-mail no domínio. Falta o **acesso ao Registro.br** (titular). Plano: domínio direto no Registro.br (provedor "Nenhum"), apontado para a hospedagem. Ver [requisitos-cliente.md, item 2](../requisitos-cliente.md#2-domínio-e-dns-).
 - [ ] **E-mail da loja:** endereço remetente e um serviço de envio (Brevo ou Amazon SES) configurado no DNS, para não cair no spam.
 - [ ] **Textos legais:** preencher os `[PREENCHER]` de Termos de uso e de Trocas e devoluções (donas/advogado). Depois: publicar as páginas e ligar o aceite dos termos no checkout.
 - [x] **Endereço de envio** recebido (é a casa delas: só no Remetente do plugin dos Correios, nunca no repositório nem no site). Falta confirmar o CEP (usamos 82015-384).
@@ -40,4 +40,6 @@ Detalhes de cada passo em [deploy.md, seção 8](deploy.md#8-virada-dia-d).
 - [ ] Fazer uma compra real de valor baixo e estornar (pelo painel da SumUp).
 - [ ] Conferir que os e-mails chegam fora do spam, o frete, o cupom e o Pixel.
 - [ ] Baixar o TTL do DNS um dia antes, apontar o domínio e conferir os redirecionamentos das URLs antigas do Wix.
+- [ ] No Registro.br, no mesmo dia: provedor de serviços → "Nenhum" e DNS apontando para a hospedagem (trocar o provedor antes pode tirar o Wix do ar).
 - [ ] Enviar o sitemap ao Search Console e manter o Wix ativo por alguns dias.
+- [ ] Depois: manter a conta do Wix Payments até as últimas parcelas (por volta de março/2027), desligar a renovação automática do domínio no Wix e só então cancelar o plano do site.
