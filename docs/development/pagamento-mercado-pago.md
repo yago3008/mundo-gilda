@@ -1,6 +1,9 @@
-# Pagamento: Mercado Pago
+# Pagamento: Mercado Pago (reserva)
 
-O Wix Pagamentos só funciona dentro do Wix, então a loja nova recebe pelo **Mercado Pago**, com o plugin oficial
+> As donas decidiram continuar na **SumUp** ([pagamento-sumup.md](pagamento-sumup.md)). O Mercado Pago fica
+> instalado como plano B: sem credenciais ele não aparece no checkout. Este guia vale se um dia precisarem trocar.
+
+O Wix Pagamentos só funciona dentro do Wix; a alternativa pronta é o **Mercado Pago**, com o plugin oficial
 [`woocommerce-mercadopago`](https://wordpress.org/plugins/woocommerce-mercadopago/) (versão fixa no `scripts/setup.sh`).
 
 ## Como fica para a cliente

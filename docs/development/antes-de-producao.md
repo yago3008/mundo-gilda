@@ -5,7 +5,7 @@ O passo a passo técnico está em [deploy.md](deploy.md); o que depende das dona
 
 ## 1. Depende das donas (bloqueia o lançamento)
 
-- [ ] **Pagamento real:** usam Wix Pagamentos, que não sai do Wix: vai ser o **Mercado Pago** (plugin instalado, cartão e Pix configurados, aparecem quando houver credenciais). Faltam a conta PJ, a chave Pix, as credenciais de teste e de produção, parcelamento e desconto no Pix. Ver [pagamento-mercado-pago.md](pagamento-mercado-pago.md).
+- [ ] **Pagamento real:** o Wix Pagamentos não sai do Wix; elas vão continuar na **SumUp** (plugin instalado, "Cartão ou Pix" configurado, aparece quando a conta for conectada). Faltam confirmar pagamentos online e Pix na conta, as taxas, o número de parcelas e conectar a conta. Ver [pagamento-sumup.md](pagamento-sumup.md). Reserva: Mercado Pago ([pagamento-mercado-pago.md](pagamento-mercado-pago.md)).
 - [ ] **Hospedagem** escolhida (com SSH + WP-CLI) e quem paga.
 - [ ] **Domínio e DNS:** acesso ao Registro.br e a quem altera o DNS.
 - [ ] **E-mail da loja:** endereço remetente e um serviço de envio (Brevo ou Amazon SES) configurado no DNS, para não cair no spam.
@@ -22,7 +22,8 @@ O passo a passo técnico está em [deploy.md](deploy.md); o que depende das dona
 - [x] Bateria de segurança no local: **78 PASS, 0 FAIL**. O único aviso é "HTTP sem TLS", normal no local (sem HTTPS); some ao rodar contra o site real.
 - [x] Testes ponta a ponta: **19 de 19** passando (cadastro, login, compra completa, frete, cupom, filtros, painel das donas).
 - [x] Plugin do Mercado Pago instalado (versão fixa no `setup.sh`) e semente: cartão e Pix ligados, Checkout Pro e botão de login desligados.
-- [ ] Com as credenciais de teste: compra com cartão de teste, Pix de teste, estorno e ajuste fino do visual do formulário.
+- [x] Plugin da SumUp instalado (versão fixa no `setup.sh`) e semente: título "Cartão ou Pix", parcelas e Pix ligados.
+- [ ] Com a SumUp conectada num endereço público (ngrok ou produção antes da virada): compra com cartão (à vista e parcelado), Pix, estorno pelo painel da SumUp e ajuste fino do visual do widget.
 - [ ] Depois do deploy: rodar `./scripts/security-check.sh https://www.mundogilda.com.br` e chegar em **0 FAIL e 0 WARN**.
 - [ ] (Opcional) Ambiente de teste online para as donas aprovarem antes da virada.
 
@@ -35,7 +36,8 @@ O passo a passo técnico está em [deploy.md](deploy.md); o que depende das dona
 Detalhes de cada passo em [deploy.md, seção 8](deploy.md#8-virada-dia-d).
 
 - [ ] Congelar o Wix e importar o estoque do dia, os clientes e os pedidos em aberto.
-- [ ] Fazer uma compra real de valor baixo e estornar.
+- [ ] Conectar a SumUp no domínio de produção (a conexão é presa ao endereço do site).
+- [ ] Fazer uma compra real de valor baixo e estornar (pelo painel da SumUp).
 - [ ] Conferir que os e-mails chegam fora do spam, o frete, o cupom e o Pixel.
 - [ ] Baixar o TTL do DNS um dia antes, apontar o domínio e conferir os redirecionamentos das URLs antigas do Wix.
 - [ ] Enviar o sitemap ao Search Console e manter o Wix ativo por alguns dias.

@@ -20,7 +20,8 @@ PLUGINS=(
   "woocommerce:11.3.1"
   "woo-better-shipping-calculator-for-brazil:5.2.6"
   "infixs-correios-automatico:1.15.0"
-  "woocommerce-mercadopago:8.11.0" # pagamento: cartão e Pix dentro do site (credenciais no painel do plugin)
+  "sumup-payment-gateway-for-woocommerce:2.18.0" # pagamento principal: SumUp, que as donas já usam (conectar a conta no painel do plugin)
+  "woocommerce-mercadopago:8.11.0" # reserva: cartão e Pix dentro do site (só aparece se colarem as credenciais)
 )
 # Tema: o da GILDA; (K1venn) assim que existir wp-content/themes/gilda/style.css; senão o padrão.
 if [ -f wp-content/themes/gilda/style.css ]; then THEME="gilda"; else THEME="twentytwentyfive"; fi

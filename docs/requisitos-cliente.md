@@ -18,7 +18,7 @@ Atualizado em 04/12/2026 (respostas das donas em 12/2026).
 
 | # | Item | Prioridade | Com quem / onde |
 |---|---|---|---|
-| 1 | Forma de pagamento e credenciais | 🔴 (usam Wix Pagamentos → Mercado Pago) | Conta do Mercado Pago |
+| 1 | Forma de pagamento | 🔴 (vão continuar na SumUp; falta conectar a conta) | Conta SumUp delas |
 | 2 | Domínio e DNS (`mundogilda.com.br`) | 🔴 | Registro.br / quem registrou |
 | 3 | Hospedagem do site novo (escolha e pagamento) | 🔴 | Decisão delas (custo mensal) |
 | 4 | Endereço completo de envio | ✅ recebido | Elas |
@@ -45,8 +45,11 @@ Atualizado em 04/12/2026 (respostas das donas em 12/2026).
 **O que já existe na loja nova:** só um pagamento de teste, que nunca aparece no site real.
 
 **Perguntar / pedir**
-- [x] Qual provedor está ligado hoje no Wix? **Wix Pagamentos** (resposta de 12/2026). Não funciona fora do Wix: vamos de **Mercado Pago**, com o plugin já instalado e configurado (cartão e Pix dentro do site, sem conta para a cliente). Passo a passo em [pagamento-mercado-pago.md](development/pagamento-mercado-pago.md).
-- [ ] Abrir conta PJ no Mercado Pago, cadastrar a chave Pix e gerar as credenciais de teste e de produção.
+- [x] Qual provedor está ligado hoje no Wix? **Wix Pagamentos** (resposta de 12/2026), que não funciona fora do Wix.
+- [x] Elas já usam a **SumUp** e querem continuar nela (12/2026): plugin oficial instalado e configurado ("Cartão ou Pix"). Passo a passo em [pagamento-sumup.md](development/pagamento-sumup.md). O **Mercado Pago** fica instalado como reserva ([pagamento-mercado-pago.md](development/pagamento-mercado-pago.md)).
+- [ ] Confirmar com a SumUp: pagamentos online e Pix liberados na conta, taxas de venda online e prazo de recebimento.
+- [ ] Número máximo de parcelas.
+- [ ] Conectar a conta SumUp no plugin, numa chamada com uma das donas logada na SumUp.
 - [ ] Antes de cancelar o Wix: transferir todo o saldo do Wix Pagamentos e manter o Wix ativo algumas semanas por causa de estornos de compras antigas.
   - **Mercado Pago, PagBank ou PayPal:** dá pra continuar com a mesma conta, só pedimos as credenciais.
   - **Wix Pagamentos:** essa conta **não funciona fora do Wix**. Elas precisam abrir conta em outro provedor. Sugestão: Mercado Pago ou PagBank.

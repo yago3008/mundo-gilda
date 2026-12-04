@@ -374,6 +374,34 @@ if ( 'production' !== wp_get_environment_type() ) {
 	);
 	$log( 'Pagamento: gateway de teste ativo (só no ambiente local)' );
 }
+// SumUp (plugin oficial): o meio de pagamento que as donas já usam. Um método só no checkout, com cartão
+// (parcelado) e Pix no widget da SumUp. Sem a conta conectada o plugin esconde
+// o método. A conexão é feita pela dona no painel do plugin ("Concluir configuração", login na SumUp e "Conectar"); não há chave
+// para colar. Estorno: no painel da SumUp (o plugin não estorna pelo pedido do WooCommerce).
+// Semente: só na primeira vez (se já houver configuração, quem manda é o painel).
+if ( class_exists( 'WC_Payment_Gateway' ) && is_dir( WP_PLUGIN_DIR . '/sumup-payment-gateway-for-woocommerce' ) ) {
+	$cur = (array) get_option( 'woocommerce_sumup_settings', array() );
+	// O plugin liga o método sozinho quando a conta é conectada (e desliga enquanto não estiver).
+	if ( ! isset( $cur['title'] ) ) {
+		update_option(
+			'woocommerce_sumup_settings',
+			array_merge(
+				array(
+					'title'               => 'Cartão ou Pix',
+					'description'         => 'Cartão de crédito (parcelado) ou débito, ou Pix. Pagamento seguro pela SumUp.',
+					'enable_installments' => 'yes',
+					'enable_pix'          => 'yes',
+				),
+				$cur
+			)
+		);
+	}
+	$order = (array) get_option( 'woocommerce_gateway_order', array() );
+	if ( ! isset( $order['sumup'] ) ) {
+		update_option( 'woocommerce_gateway_order', array_merge( $order, array( 'sumup' => 0, 'cheque' => 9 ) ) );
+	}
+	$log( 'Pagamento: SumUp com cartão e Pix (aparece quando a conta for conectada no painel do plugin)' );
+}
 // Mercado Pago (plugin oficial): só o checkout transparente, sem conta no Mercado Pago para a cliente.
 // Cartão e Pix ligados; o Checkout Pro (leva a cliente para a página do Mercado Pago, onde pede login) e o
 // botão "Pagar com Mercado Pago" dentro do cartão ficam desligados. Sem credenciais nada disso aparece no
@@ -392,10 +420,10 @@ if ( class_exists( 'WC_Payment_Gateway' ) && is_dir( WP_PLUGIN_DIR . '/woocommer
 			update_option( $key, array_merge( $cur, $values ) );
 		}
 	}
-	// Ordem no checkout: cartão, Pix (o de teste, só no local, por último).
+	// Ordem no checkout: SumUp, depois cartão e Pix do Mercado Pago (o de teste, só no local, por último).
 	$order = (array) get_option( 'woocommerce_gateway_order', array() );
 	if ( ! isset( $order['woo-mercado-pago-custom'] ) ) {
-		update_option( 'woocommerce_gateway_order', array_merge( $order, array( 'woo-mercado-pago-custom' => 0, 'woo-mercado-pago-pix' => 1, 'cheque' => 9 ) ) );
+		update_option( 'woocommerce_gateway_order', array_merge( $order, array( 'woo-mercado-pago-custom' => 1, 'woo-mercado-pago-pix' => 2, 'cheque' => 9 ) ) );
 	}
 	$log( 'Pagamento: Mercado Pago com cartão e Pix dentro do site (aparece quando as credenciais forem coladas no painel do plugin)' );
 }

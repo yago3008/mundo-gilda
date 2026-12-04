@@ -192,14 +192,15 @@ Com o painel aberto (em qualquer tela, até com a aba em segundo plano), cada ve
 
 O visual (logo, cores, letras, rodapé) é o mesmo em todos e segue os Dados da loja.
 
-## Pagamentos (Mercado Pago)
+## Pagamentos (SumUp)
 
-A loja recebe pelo **Mercado Pago** (o Wix Pagamentos não funciona fora do Wix). A cliente paga com **cartão** ou **Pix** dentro do site da GILDA; e não precisa ter conta no Mercado Pago.
+A loja recebe pela **SumUp**, a mesma conta que vocês já usam. No checkout a cliente escolhe **Cartão ou Pix** e paga na janela da SumUp, sem sair do site da GILDA;.
 
-- O dinheiro das vendas cai na **conta do Mercado Pago** de vocês, que mostra cada pagamento e quando ele fica disponível.
-- **Estorno:** no pedido, em **Reembolso**, com o valor. O dinheiro volta para a cliente pelo mesmo meio de pagamento.
-- **Parcelas sem juros** e **prazo para receber** são escolhidos no painel do Mercado Pago. O **desconto no Pix** fica na tela do plugin.
-- As credenciais (chaves de acesso) são coladas uma vez, na tela do plugin, por quem tem o login de administrador. Não mandem essas chaves por WhatsApp ou e-mail.
+- O dinheiro das vendas cai na **conta SumUp** de vocês, junto com as vendas da maquininha.
+- **Estorno:** é feito no **app ou no site da SumUp** (o site da loja não estorna sozinho). Depois, no pedido, mudem o status para **Reembolsado**.
+- **Parcelas:** o número máximo fica na tela do plugin (WooCommerce → Configurações → Pagamentos → SumUp).
+- A conta é conectada uma vez, com vocês entrando na SumUp pelo botão **Concluir configuração** do plugin (e depois **Conectar**, na SumUp). Não mandem senha nem chave por WhatsApp ou e-mail.
+- Se um dia precisarem trocar, o **Mercado Pago** já está instalado e só aparece se receber as credenciais.
 
 ## Se algo der errado
 
