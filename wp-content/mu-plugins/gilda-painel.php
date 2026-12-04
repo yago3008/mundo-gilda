@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: GILDA; Painel das donas
- * Description: Perfil "Dona da loja" com menu enxuto e o visual da GILDA; (login, Início com números da loja), tela "Dados da loja" (empresa, contatos, redes, logo), Capítulos (tipo de conteúdo gilda_capitulo, com tela de edição própria e o campo "Capítulo" nas peças) e a tela simplificada "Nova peça" (dados no WooCommerce).
+ * Description: Perfil "Dona da loja" com menu enxuto e o visual da GILDA; (login, Início com números da loja), tela "Dados da loja" (empresa, contatos, redes, logo), Capítulos (tipo de conteúdo gilda_capitulo, com tela de edição própria e o campo "Capítulo" nas peças), a tela simplificada "Nova peça" (dados no WooCommerce) e "O que aconteceu" (registro da loja, mu-plugin gilda-registro).
  *
  * Código em wp-content/mu-plugins/gilda-painel/. Plano e decisões: docs/development/painel-conteudo.md.
  * Guia das donas: docs/painel-gilda.md.
@@ -40,4 +40,5 @@ if ( is_admin() ) {
 	require GILDA_PAINEL_DIR . 'home.php';
 	require GILDA_PAINEL_DIR . 'chapters-admin.php';
 	require GILDA_PAINEL_DIR . 'peca.php';
+	require GILDA_PAINEL_DIR . 'registro.php';
 }

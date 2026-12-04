@@ -245,3 +245,4 @@ body.gilda-owner .wp-list-table .column-thumb img { border-radius: 2px; }
 	body.gilda-owner #adminmenu .wp-submenu { background: transparent !important; }
 	body.gilda-owner .gilda-menu-foot { padding: 20px 16px 28px; }
 }
+body.gilda-owner #adminmenu li.gilda-ico--registro { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 7v5l3.5 2'/%3E%3C/svg%3E"); }

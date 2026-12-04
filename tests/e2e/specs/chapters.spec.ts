@@ -98,6 +98,7 @@ test('a dona vê só o menu do painel e não abre as telas técnicas', async ({ 
     'Dados da loja',
     'E-mails',
     'Páginas',
+    'Registro',
   ]);
   // A tela de e-mails abre para a dona (gilda-emails.php).
   await page.goto('/wp-admin/admin.php?page=gilda-emails');
