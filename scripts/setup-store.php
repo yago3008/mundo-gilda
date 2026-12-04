@@ -374,6 +374,31 @@ if ( 'production' !== wp_get_environment_type() ) {
 	);
 	$log( 'Pagamento: gateway de teste ativo (só no ambiente local)' );
 }
+// Mercado Pago (plugin oficial): só o checkout transparente, sem conta no Mercado Pago para a cliente.
+// Cartão e Pix ligados; o Checkout Pro (leva a cliente para a página do Mercado Pago, onde pede login) e o
+// botão "Pagar com Mercado Pago" dentro do cartão ficam desligados. Sem credenciais nada disso aparece no
+// checkout (o plugin esconde os métodos); as credenciais são coladas pelas donas no painel do plugin.
+// Semente: só na primeira vez (se já houver configuração, quem manda é o painel).
+if ( class_exists( 'WC_Payment_Gateway' ) && is_dir( WP_PLUGIN_DIR . '/woocommerce-mercadopago' ) ) {
+	$mp_seed = array(
+		'woo-mercado-pago-custom' => array( 'enabled' => 'yes', 'wallet_button' => 'no' ),
+		'woo-mercado-pago-pix'    => array( 'enabled' => 'yes' ),
+		'woo-mercado-pago-basic'  => array( 'enabled' => 'no' ),
+	);
+	foreach ( $mp_seed as $gw => $values ) {
+		$key = "woocommerce_{$gw}_settings";
+		$cur = (array) get_option( $key, array() );
+		if ( ! isset( $cur['enabled'] ) ) {
+			update_option( $key, array_merge( $cur, $values ) );
+		}
+	}
+	// Ordem no checkout: cartão, Pix (o de teste, só no local, por último).
+	$order = (array) get_option( 'woocommerce_gateway_order', array() );
+	if ( ! isset( $order['woo-mercado-pago-custom'] ) ) {
+		update_option( 'woocommerce_gateway_order', array_merge( $order, array( 'woo-mercado-pago-custom' => 0, 'woo-mercado-pago-pix' => 1, 'cheque' => 9 ) ) );
+	}
+	$log( 'Pagamento: Mercado Pago com cartão e Pix dentro do site (aparece quando as credenciais forem coladas no painel do plugin)' );
+}
 // Transferência e pagamento na entrega: desligados na primeira vez (as donas podem ligar depois).
 foreach ( array( 'bacs', 'cod' ) as $gw ) {
 	$s = get_option( "woocommerce_{$gw}_settings", array() );

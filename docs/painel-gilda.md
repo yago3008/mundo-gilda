@@ -192,6 +192,15 @@ Com o painel aberto (em qualquer tela, até com a aba em segundo plano), cada ve
 
 O visual (logo, cores, letras, rodapé) é o mesmo em todos e segue os Dados da loja.
 
+## Pagamentos (Mercado Pago)
+
+A loja recebe pelo **Mercado Pago** (o Wix Pagamentos não funciona fora do Wix). A cliente paga com **cartão** ou **Pix** dentro do site da GILDA; e não precisa ter conta no Mercado Pago.
+
+- O dinheiro das vendas cai na **conta do Mercado Pago** de vocês, que mostra cada pagamento e quando ele fica disponível.
+- **Estorno:** no pedido, em **Reembolso**, com o valor. O dinheiro volta para a cliente pelo mesmo meio de pagamento.
+- **Parcelas sem juros** e **prazo para receber** são escolhidos no painel do Mercado Pago. O **desconto no Pix** fica na tela do plugin.
+- As credenciais (chaves de acesso) são coladas uma vez, na tela do plugin, por quem tem o login de administrador. Não mandem essas chaves por WhatsApp ou e-mail.
+
 ## Se algo der errado
 
 - **Uma foto não aparece no capítulo**: confira se ela está na lista certa (abertura, narrativa ou galeria) e se o capítulo foi atualizado.

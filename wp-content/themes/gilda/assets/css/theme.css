@@ -3175,3 +3175,26 @@ body.tax-product_tag main > .wp-block-query-title::after {
 .gilda-share__link:hover { color: var(--gilda-ink); transform: translateY(-1px); }
 .gilda-share__link .gilda-icon--brand { height: 19px; width: 19px; }
 .gilda-share__link .gilda-icon--x { height: 17px; width: 17px; }
+
+/* ---------- Checkout: Mercado Pago (cartão e Pix, plugin oficial) ----------
+ * O plugin põe um ícone grande, em círculo, ao lado do nome: aqui vira um selo pequeno à direita. O
+ * conteúdo de cada método (formulário do cartão, instruções do Pix) tem o visual próprio do Mercado Pago:
+ * sem a caixa creme com fio terracota que os outros métodos usam. */
+.woocommerce-checkout #payment ul.payment_methods li > label img {
+	background: none !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+	float: right;
+	height: 20px !important;
+	margin: 0 0 0 12px !important;
+	max-height: 20px !important;
+	opacity: .75;
+	padding: 0 !important;
+	width: auto !important;
+}
+.woocommerce-checkout #payment .payment_box[class*="payment_method_woo-mercado-pago"] {
+	background: transparent !important;
+	border-left: 0;
+	padding: 14px 0 0 !important;
+}
