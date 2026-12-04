@@ -21,7 +21,7 @@ const GILDA_STORE_OPTION = 'gilda_store';
 function gilda_store_fields(): array {
 	return array(
 		'razao_social' => array( 'label' => 'Razão social', 'default' => 'GILDA ALFAIATARIA LTDA' ),
-		'cnpj'         => array( 'label' => 'CNPJ', 'placeholder' => '00.000.000/0000-00', 'default' => '45.822.638/0001-09' ),
+		'cnpj'         => array( 'label' => 'CNPJ', 'placeholder' => '00.000.000/0000-00', 'default' => '45.822.683/0001-09' ),
 		'endereco'     => array( 'label' => 'Endereço', 'help' => 'Rua, número e complemento. Deixe em branco para mostrar só cidade e CEP no rodapé.', 'default' => '' ),
 		'cep'          => array( 'label' => 'CEP', 'placeholder' => '00.000-000', 'default' => '82.015-384' ),
 		'cidade'       => array( 'label' => 'Cidade', 'default' => 'Curitiba' ),

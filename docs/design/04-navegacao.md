@@ -62,7 +62,7 @@ Linha 1 px areia + `;` em Fraunces terracota no centro. Separa seções editoria
 | Coluna | Conteúdo |
 |--------|----------|
 | CONTATO | 41.991008303 (`tel:`) · mundogilda@gmail.com (`mailto:`) · @gildapontoevirgula (nova aba) |
-| Empresa | GILDA ALFAIATARIA LTDA · CNPJ 45.822.638/0001-09 · Curitiba/PR · CEP 82.015-384 |
+| Empresa | GILDA ALFAIATARIA LTDA · CNPJ 45.822.683/0001-09 · Curitiba/PR · CEP 82.015-384 |
 | Marca | `;` grande decorativo |
 
 **Faixa creme**

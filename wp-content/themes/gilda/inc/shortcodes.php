@@ -284,7 +284,7 @@ function gilda_shortcode_footer_legal() {
 	$line1 = array_filter(
 		array(
 			esc_html( gilda_store_value( 'razao_social', 'GILDA ALFAIATARIA LTDA' ) ),
-			( '' !== gilda_store_value( 'cnpj', '45.822.638/0001-09' ) ) ? esc_html__( 'CNPJ', 'gilda' ) . ' ' . esc_html( gilda_store_value( 'cnpj', '45.822.638/0001-09' ) ) : '',
+			( '' !== gilda_store_value( 'cnpj', '45.822.683/0001-09' ) ) ? esc_html__( 'CNPJ', 'gilda' ) . ' ' . esc_html( gilda_store_value( 'cnpj', '45.822.683/0001-09' ) ) : '',
 		)
 	);
 	$city  = implode( '/', array_filter( array( gilda_store_value( 'cidade', 'Curitiba' ), gilda_store_value( 'uf', 'PR' ) ) ) );

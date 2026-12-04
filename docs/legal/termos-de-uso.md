@@ -14,7 +14,7 @@ Estes termos valem para quem navega ou compra no site **mundogilda.com.br**. Ao 
 
 ## 1. Quem somos
 
-**GILDA ALFAIATARIA LTDA**, CNPJ 45.822.638/0001-09, [PREENCHER: rua e número], Curitiba/PR, CEP 82015-384.
+**GILDA ALFAIATARIA LTDA**, CNPJ 45.822.683/0001-09, [PREENCHER: rua e número], Curitiba/PR, CEP 82015-384.
 
 - E-mail: [gilda_loja campo=email link=1]
 - WhatsApp: [gilda_loja campo=whatsapp link=1]

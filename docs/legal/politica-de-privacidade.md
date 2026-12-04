@@ -13,7 +13,7 @@ Esta política explica quais dados pessoais a **GILDA;** coleta quando você vis
 
 ## 1. Quem é responsável pelos seus dados
 
-A controladora dos dados é a **GILDA ALFAIATARIA LTDA**, CNPJ 45.822.638/0001-09, com sede em Curitiba/PR, CEP 82015-384.
+A controladora dos dados é a **GILDA ALFAIATARIA LTDA**, CNPJ 45.822.683/0001-09, com sede em Curitiba/PR, CEP 82015-384.
 
 Para qualquer assunto sobre privacidade, fale com a gente:
 
