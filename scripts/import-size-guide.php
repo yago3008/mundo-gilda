@@ -76,6 +76,19 @@ if ( $guide_ids ) {
 		}
 	}
 }
+// E das fotos por cor (gilda-color-gallery): a galeria de cada cor também tinha a foto do guia no fim.
+if ( $guide_ids && function_exists( 'gilda_color_gallery_get' ) && function_exists( 'gilda_color_gallery_set' ) ) {
+	foreach ( wc_get_products( array( 'limit' => -1, 'status' => 'any', 'type' => 'variable' ) ) as $product ) {
+		$map  = gilda_color_gallery_get( $product );
+		$kept = array_map( static fn( $ids ) => array_values( array_diff( array_map( 'intval', $ids ), $guide_ids ) ), $map );
+		if ( $kept !== $map ) {
+			gilda_color_gallery_set( $product, $kept );
+			WP_CLI::log( "  • {$product->get_name()} (#{$product->get_id()}): foto do guia tirada das fotos por cor" );
+			++$removed;
+		}
+	}
+}
+
 if ( function_exists( 'gilda_catalog_cache_flush' ) && ( $filled || $removed ) ) {
 	gilda_catalog_cache_flush();
 }
