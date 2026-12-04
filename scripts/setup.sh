@@ -96,6 +96,10 @@ wp eval-file /scripts/import-chapters.php
 echo "==> SKUs"
 wp eval-file /scripts/import-skus.php
 
+# Guia de tamanhos: medidas de cada tamanho (da foto do guia do Wix) e a foto sai das galerias. Semente.
+echo "==> Guia de tamanhos"
+wp eval-file /scripts/import-size-guide.php
+
 echo
 echo "Pronto!"
 echo "  Site:        http://localhost:${WP_PORT:-8080}"

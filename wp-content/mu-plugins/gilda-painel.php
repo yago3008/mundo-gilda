@@ -28,6 +28,7 @@ function gilda_painel_ver( string $file ): string {
 require GILDA_PAINEL_DIR . 'store-data.php';
 require GILDA_PAINEL_DIR . 'chapters.php';
 require GILDA_PAINEL_DIR . 'sku.php';
+require GILDA_PAINEL_DIR . 'medidas.php';
 require GILDA_PAINEL_DIR . 'categorias.php';
 require GILDA_PAINEL_DIR . 'promocao.php';
 require GILDA_PAINEL_DIR . 'role.php';

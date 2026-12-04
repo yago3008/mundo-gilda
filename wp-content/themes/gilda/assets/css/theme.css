@@ -3198,3 +3198,98 @@ body.tax-product_tag main > .wp-block-query-title::after {
 	border-left: 0;
 	padding: 14px 0 0 !important;
 }
+
+/* -------------------------------------------------------------------------
+ * Guia de tamanhos (inc/woocommerce.php + gilda.js initSizeGuide)
+ * ---------------------------------------------------------------------- */
+.gilda-guide-open { display: none; }
+.gilda-guide-open.is-ready {
+	background: transparent;
+	border: 0;
+	border-bottom: 1px solid currentColor;
+	color: var(--gilda-terracotta);
+	cursor: pointer;
+	display: inline-block;
+	font: 500 11px/1.4 var(--gilda-sans);
+	letter-spacing: 1.5px;
+	padding: 0 0 2px;
+	text-transform: uppercase;
+}
+.gilda-guide-open.is-ready:hover,
+.gilda-guide-open.is-ready:focus-visible { color: var(--gilda-terracotta-900); }
+.gilda-pdp-summary table.variations th.gilda-has-guide { align-items: baseline; display: flex; gap: 18px; }
+
+dialog.gilda-guide {
+	background: var(--gilda-cream);
+	border: 0;
+	border-top: 4px solid var(--gilda-terracotta);
+	box-shadow: 0 24px 64px rgba(36, 26, 22, 0.28);
+	color: var(--gilda-ink);
+	max-height: calc(100dvh - 48px);
+	max-width: min(560px, calc(100vw - 32px));
+	padding: 0;
+	width: 100%;
+}
+dialog.gilda-guide::backdrop { background: rgba(36, 26, 22, 0.55); }
+dialog.gilda-guide[open] { animation: gilda-guide-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.gilda-guide__inner { padding: 36px 36px 28px; position: relative; }
+.gilda-guide__close {
+	background: transparent;
+	border: 0;
+	color: var(--gilda-graphite);
+	cursor: pointer;
+	font-size: 28px;
+	height: var(--gilda-touch);
+	line-height: 1;
+	position: absolute;
+	right: 8px;
+	top: 8px;
+	width: var(--gilda-touch);
+}
+.gilda-guide__close:hover,
+.gilda-guide__close:focus-visible { color: var(--gilda-terracotta); }
+.gilda-guide__title {
+	font: italic 400 clamp(28px, 4vw, 36px)/1.05 var(--gilda-serif);
+	margin: 0;
+	text-transform: lowercase;
+}
+.gilda-guide__title span { color: var(--gilda-terracotta); font-style: normal; }
+.gilda-guide__lead { color: var(--gilda-graphite); font: 400 14px/1.5 var(--gilda-sans); margin: 8px 0 22px; }
+.gilda-guide__table { border-collapse: collapse; font-family: var(--gilda-sans); width: 100%; }
+.gilda-guide__table th,
+.gilda-guide__table td { padding: 12px 8px; text-align: center; }
+.gilda-guide__table thead th {
+	border-bottom: 1px solid var(--gilda-terracotta);
+	color: var(--gilda-terracotta);
+	font: 500 11px/1.4 var(--gilda-sans);
+	letter-spacing: 2px;
+	text-transform: uppercase;
+}
+.gilda-guide__table thead th:first-child,
+.gilda-guide__table tbody th { padding-left: 0; text-align: left; }
+.gilda-guide__table tbody tr { border-bottom: 1px solid var(--gilda-sand); }
+.gilda-guide__table tbody th { font: 500 15px/1.2 var(--gilda-sans); }
+.gilda-guide__table td { font: 400 16px/1.2 var(--gilda-serif); font-variant-numeric: tabular-nums; }
+.gilda-guide__table tr.is-current { background: var(--gilda-linen); }
+.gilda-guide__table tr.is-current th { color: var(--gilda-terracotta); }
+.gilda-guide__table tr.is-current th::after { content: ";"; }
+.gilda-guide__help { color: var(--gilda-graphite); font: 400 13px/1.6 var(--gilda-sans); margin: 20px 0 0; }
+.gilda-guide__help a { color: var(--gilda-terracotta); }
+@keyframes gilda-guide-in {
+	from { opacity: 0; transform: translateY(12px); }
+	to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+	dialog.gilda-guide[open] { animation: none; }
+}
+/* Celular: sobe de baixo, como uma gaveta. */
+@media (max-width: 600px) {
+	dialog.gilda-guide {
+		margin: auto 0 0;
+		max-height: 88dvh;
+		max-width: 100vw;
+	}
+	.gilda-guide__inner { padding: 28px 20px 24px; }
+	.gilda-guide__table th,
+	.gilda-guide__table td { padding: 11px 4px; }
+}

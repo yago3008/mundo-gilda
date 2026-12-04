@@ -1553,6 +1553,45 @@
 			} );
 		} );
 	}
+	/* Guia de tamanhos (inc/woocommerce.php): o botão vai para o lado de "Tamanho" e abre a tabela. */
+	function initSizeGuide( dialog ) {
+		const open = $( '[data-gilda-guide-open]' );
+		if ( ! open || typeof dialog.showModal !== 'function' ) {
+			return; // navegador sem <dialog>: o botão fica escondido pelo CSS
+		}
+		const sizeSelect = $( 'form.variations_form select[name*=tamanho]' );
+		const label = sizeSelect?.closest( 'tr' )?.querySelector( 'th' );
+		if ( label ) {
+			label.classList.add( 'gilda-has-guide' );
+			label.appendChild( open );
+		}
+		open.classList.add( 'is-ready' );
+		const mark = () => {
+			const current = sizeSelect ? sizeSelect.value : '';
+			$$( 'tbody tr', dialog ).forEach( ( row ) => {
+				const on = !! current && row.dataset.size === current;
+				row.classList.toggle( 'is-current', on );
+				if ( on ) {
+					row.setAttribute( 'aria-current', 'true' );
+				} else {
+					row.removeAttribute( 'aria-current' );
+				}
+			} );
+		};
+		open.addEventListener( 'click', () => {
+			mark();
+			dialog.showModal();
+		} );
+		$$( '[data-gilda-guide-close]', dialog ).forEach( ( b ) => b.addEventListener( 'click', () => dialog.close() ) );
+		// Clique fora da caixa fecha.
+		dialog.addEventListener( 'click', ( e ) => {
+			if ( e.target === dialog ) {
+				dialog.close();
+			}
+		} );
+		dialog.addEventListener( 'close', () => open.focus() );
+	}
+
 	function boot() {
 		initStickyHeader();
 		initAccountTabs();
@@ -1563,6 +1602,7 @@
 		$$( 'form.cart .quantity' ).forEach( initStepper );
 		$$( 'form.variations_form select[name="attribute_pa_cor"]' ).forEach( initSwatches );
 		$$( 'form.variations_form select[name*=tamanho], form.variations_form select[name*=size]' ).forEach( initSizeButtons );
+		$$( 'dialog.gilda-guide' ).forEach( initSizeGuide );
 		$$( '.gilda-shipping' ).forEach( initShipping );
 		$$( '.gilda-filters' ).forEach( initFilters );
 	}

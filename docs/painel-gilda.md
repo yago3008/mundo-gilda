@@ -106,6 +106,10 @@ Na tela do capítulo, clique em **Tirar do site** (na caixa Publicar). Ele vira 
   - Escreva quantas peças há de cada combinação. **0** quer dizer esgotado: a combinação aparece como "Esgotado" e a cliente pode pedir "Avise-me".
   - **+ Nova cor:** escreva o nome, escolha a cor no quadradinho e clique em **Criar cor**. A bolinha dessa cor aparece igual na loja.
   - Peça sem cor nem tamanho (um lenço, por exemplo) tem um estoque só.
+- **Guia de tamanhos:** embaixo dos tamanhos aparece uma tabela com os tamanhos marcados e as medidas do corpo (busto, cintura e quadril, em cm). É ela que aparece no botão **Guia de tamanhos** da página da peça, ao lado de "Tamanho".
+  - As medidas são de cada tamanho, não da peça: o "M" tem as mesmas medidas em todas as peças. Mudou aqui, muda no guia de todas as peças com aquele tamanho.
+  - Coluna sem nenhuma medida não aparece. Tamanho sem medida aparece com "—".
+  - Também dá para preencher em **Categorias e cores → Tamanhos**, ao criar ou editar um tamanho.
 - **SKU (código):** cada peça e cada combinação de cor e tamanho ganham um código sozinhas, por exemplo `CAM-GRAO-OW-PP`: categoria (CAM), nome (GRAO), cor (OW = Off White) e tamanho (PP).
   - O código da peça fica no campo **Código da peça (SKU)**. O de cada combinação fica embaixo da quantidade, na tabela de estoque.
   - **Depois de salvo, o código não muda**, nem se a peça mudar de nome ou de categoria. Só muda se você apagar e escrever outro no campo.

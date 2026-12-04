@@ -292,3 +292,18 @@ a.gilda-kpi--accent:hover { background: var(--g-terra-900); color: var(--g-cream
 .gilda-field .description { color: var(--g-graphite); font-size: 13px; margin: 6px 0 0; }
 @media (max-width: 782px) { .gilda-store-form { grid-template-columns: 1fr; } }
 button.gilda-link { background: none; border: 0; cursor: pointer; padding: 0; }
+
+/* Guia de tamanhos (tela da peça) e medidas na tela dos tamanhos */
+.gilda-guide[hidden] { display: none; }
+.gilda-guide__unit { color: var(--g-graphite); letter-spacing: 0; text-transform: none; }
+.gilda-guide__table { border-collapse: collapse; font-size: 15px; max-width: 520px; width: 100%; }
+.gilda-guide__table thead th { color: var(--g-graphite); font-size: 11px; font-weight: 500; letter-spacing: 2px; padding: 8px; text-align: left; text-transform: uppercase; }
+.gilda-guide__table thead th:first-child { padding-left: 0; }
+.gilda-guide__table tbody tr { border-top: 1px solid var(--g-linen); }
+.gilda-guide__table tbody tr[hidden] { display: none; }
+.gilda-guide__table tbody th { font-weight: 500; padding: 8px 16px 8px 0; text-align: left; white-space: nowrap; }
+.gilda-guide__table td { padding: 6px 8px; }
+.gilda-guide__table input.gilda-input { min-height: 40px; text-align: center; width: 100%; min-width: 64px; max-width: 110px; }
+.gilda-measures-inputs { display: flex; flex-wrap: wrap; gap: 12px 20px; }
+.gilda-measures-inputs label { align-items: center; display: inline-flex; gap: 8px; }
+.gilda-measures-inputs input { width: 72px !important; }

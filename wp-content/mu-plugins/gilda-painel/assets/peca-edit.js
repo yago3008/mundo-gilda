@@ -90,6 +90,23 @@
 		$( this ).toggleClass( 'is-zero', +this.value === 0 );
 	} );
 	$form.on( 'change', '[data-gilda-colors] input, [data-gilda-sizes] input', renderStock );
+
+	/* Guia de tamanhos: só as linhas dos tamanhos marcados (e a tabela some sem tamanho) */
+	function renderGuide() {
+		var $guide = $form.find( '[data-gilda-guide]' );
+		if ( ! $guide.length ) {
+			return;
+		}
+		var ids = checked( '[data-gilda-sizes]' ).map( function ( s ) {
+			return String( s.id );
+		} );
+		$guide.find( 'tr[data-size]' ).each( function () {
+			this.hidden = ids.indexOf( String( $( this ).data( 'size' ) ) ) === -1;
+		} );
+		$guide.prop( 'hidden', ids.length === 0 );
+	}
+	$form.on( 'change', '[data-gilda-sizes] input', renderGuide );
+	renderGuide();
 	$form.on( 'input', '[data-gilda-stock] .gilda-sku', function () {
 		var sku = skus[ $( this ).data( 'key' ) ];
 		sku.v = this.value;
