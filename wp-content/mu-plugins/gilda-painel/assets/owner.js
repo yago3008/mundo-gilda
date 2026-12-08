@@ -679,7 +679,7 @@
 		'.form-wrap .form-field > p',
 		'.form-field td > p.description',
 		'.form-table td > p.description',
-		'#col-left > .col-wrap > p:first-child',
+		'#col-left > .col-wrap > p',
 		'.form-wrap.edit-term-notes',
 		'.notice.gilda-tip',
 	].join( ',' );
@@ -698,7 +698,7 @@
 
 	/** Onde o "?" fica: título da página, rótulo do campo ou título do card. */
 	function helpAnchor( el ) {
-		if ( el.matches( '.gilda-tip, .gilda-page-head > .gilda-lead, #col-left > .col-wrap > p:first-child, .edit-term-notes' ) ) {
+		if ( el.matches( '.gilda-tip, .gilda-page-head > .gilda-lead, #col-left > .col-wrap > p, .edit-term-notes' ) ) {
 			return pageTitle();
 		}
 		var label = el.closest( '.gilda-label' );

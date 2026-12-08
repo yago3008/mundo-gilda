@@ -223,6 +223,23 @@ add_action(
 		);
 		$tax->labels->parent_field_description = 'Serve para pôr uma categoria dentro de outra. Exemplo: "Camisas Sociais" dentro de "Camisas"; no site, quem abre Camisas vê também as sociais. Se não for dentro de nenhuma, deixe "Nenhum".';
 		$tax->labels->desc_field_description   = 'Texto opcional. Hoje o site da GILDA; não mostra esse texto, então pode deixar em branco.';
+		// Cores e tamanhos: nomes da loja no lugar de "Atributo "Cor" de produto" / "Adicionar novo(a) Cor".
+		$names = array(
+			'pa_cor'     => array( 'Cores', 'cor', 'nova cor', 'cores' ),
+			'pa_tamanho' => array( 'Tamanhos', 'tamanho', 'novo tamanho', 'tamanhos' ),
+		);
+		if ( isset( $names[ $screen->taxonomy ] ) ) {
+			list( $plural, $singular, $new, $lower ) = $names[ $screen->taxonomy ];
+			$tax->labels->name          = $plural;
+			$tax->labels->menu_name     = $plural;
+			$tax->labels->singular_name = ucfirst( $singular );
+			$tax->labels->add_new_item  = 'Adicionar ' . $new;
+			$tax->labels->new_item_name = ( 'cor' === $singular ? 'Nome da ' : 'Nome do ' ) . $new;
+			$tax->labels->search_items  = 'Pesquisar ' . $lower;
+			$tax->labels->edit_item     = 'Editar ' . $singular;
+			$tax->labels->update_item   = 'Salvar ' . $singular;
+			$tax->labels->not_found     = 'Nenhum' . ( 'cor' === $singular ? 'a cor' : ' tamanho' ) . ' ainda.';
+		}
 	},
 	20
 );
@@ -231,6 +248,13 @@ add_action(
 add_filter(
 	'gettext',
 	static function ( $translation, $text, $domain ) {
+		if ( 'woocommerce' === $domain && str_starts_with( $text, 'Attribute terms can be assigned to products and variations.' ) && is_admin() && did_action( 'current_screen' ) && gilda_is_owner() ) {
+			$screen = get_current_screen();
+			$intro  = ( $screen && 'pa_tamanho' === $screen->taxonomy )
+				? 'Aqui ficam os tamanhos das peças, na ordem em que aparecem na loja (arraste as linhas para mudar a ordem). As medidas de cada tamanho vão para o botão "Guia de tamanhos" das peças.'
+				: 'Aqui ficam as cores das peças, que aparecem nas bolinhas da página da peça e no filtro da loja. A cor da bolinha é escolhida em "Cor da bolinha".';
+			return $intro . '<br/><br/><b>Atenção</b>: apagar uma cor ou um tamanho tira ele de todas as peças que usam (as combinações com ele somem da loja). Criar de novo com o mesmo nome não devolve para as peças: seria preciso marcar de novo em cada uma.';
+		}
 		if ( 'woocommerce' === $domain && str_starts_with( $text, 'Product categories for your store can be managed here.' ) && is_admin() && did_action( 'current_screen' ) && gilda_is_owner() ) {
 			return 'Aqui ficam as categorias das peças (Camisas, Calças, Lenços…). Para criar, preencha "Adicionar nova categoria" e clique no botão no fim do formulário. Para mudar a ordem em que aparecem na loja, arraste as linhas da lista.';
 		}

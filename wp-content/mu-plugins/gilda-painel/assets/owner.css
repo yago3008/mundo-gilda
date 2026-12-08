@@ -747,5 +747,10 @@ body.gilda-owner .gilda-field > label.gilda-has-qm,
 body.gilda-owner .gilda-field > .gilda-label.gilda-has-qm { align-items: center; display: flex; flex-direction: row; gap: 0; }
 body.gilda-owner .postbox-header .hndle.gilda-has-qm,
 body.gilda-owner #poststuff .postbox-header h2.hndle.gilda-has-qm { align-items: center; display: flex; justify-content: flex-start; }
-body.gilda-owner .form-field > label.gilda-has-qm,
-body.gilda-owner .form-table th.gilda-has-qm label { display: inline; }
+/* Rótulos simples do WordPress (Categorias, Cores, Tamanhos, telas de edição): texto e "?" centralizados */
+body.gilda-owner label.gilda-has-qm:not(.gilda-label),
+body.gilda-owner th.gilda-has-qm { align-items: center; display: inline-flex; gap: 0; vertical-align: middle; }
+body.gilda-owner th.gilda-has-qm { display: flex; }
+body.gilda-owner label.gilda-has-qm:not(.gilda-label) > .gilda-qm,
+body.gilda-owner th.gilda-has-qm > .gilda-qm { height: 20px; top: 0; width: 20px; }
+body.gilda-owner .form-wrap .form-field > label.gilda-has-qm { margin-bottom: 4px; }
