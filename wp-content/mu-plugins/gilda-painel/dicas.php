@@ -190,3 +190,52 @@ add_action(
 		echo '</div>';
 	}
 );
+
+/* ---------- Explicações do WordPress/WooCommerce em linguagem simples (aparecem no "?") ---------- */
+
+/*
+ * Categorias, Cores e Tamanhos: os textos de ajuda do formulário (Nome, Slug, Categoria ascendente,
+ * Descrição) vêm dos rótulos da taxonomia, montados antes de saber quem está logado; aqui eles são
+ * trocados na hora de abrir a tela, só para a dona, com exemplos da loja.
+ */
+add_action(
+	'current_screen',
+	static function ( $screen ) {
+		if ( ! gilda_is_owner() || ! $screen || empty( $screen->taxonomy ) ) {
+			return;
+		}
+		$tax = get_taxonomy( $screen->taxonomy );
+		if ( ! $tax ) {
+			return;
+		}
+		$examples = array(
+			'product_cat' => array( 'Camisas Sociais', 'camisas-sociais', 'a página dela é mundogilda.com.br/categoria/camisas-sociais', '"Camisas"' ),
+			'pa_cor'      => array( 'Azul Claro', 'azul-claro', 'o filtro da loja usa azul-claro no link', '"Azul"' ),
+			'pa_tamanho'  => array( 'Tamanho Único', 'tamanho-unico', 'o filtro da loja usa tamanho-unico no link', '"M"' ),
+		);
+		$ex = $examples[ $screen->taxonomy ] ?? $examples['product_cat'];
+		$tax->labels->name_field_description = sprintf( 'É o nome que aparece no site para as clientes. Exemplo: %s.', $ex[3] );
+		$tax->labels->slug_field_description = sprintf(
+			'É o nome usado no endereço (o link), sem acentos, sem espaços e em minúsculas, com hífen no lugar do espaço. Exemplo: "%1$s" vira %2$s, e %3$s. Pode deixar em branco: o site cria sozinho a partir do nome. Depois de criado, evite mudar: links antigos (Instagram, WhatsApp) param de abrir.',
+			$ex[0],
+			$ex[1],
+			$ex[2]
+		);
+		$tax->labels->parent_field_description = 'Serve para pôr uma categoria dentro de outra. Exemplo: "Camisas Sociais" dentro de "Camisas"; no site, quem abre Camisas vê também as sociais. Se não for dentro de nenhuma, deixe "Nenhum".';
+		$tax->labels->desc_field_description   = 'Texto opcional. Hoje o site da GILDA; não mostra esse texto, então pode deixar em branco.';
+	},
+	20
+);
+
+/* Texto do WooCommerce no alto de Categorias (impresso na hora, dá para trocar pela tradução). */
+add_filter(
+	'gettext',
+	static function ( $translation, $text, $domain ) {
+		if ( 'woocommerce' === $domain && str_starts_with( $text, 'Product categories for your store can be managed here.' ) && is_admin() && did_action( 'current_screen' ) && gilda_is_owner() ) {
+			return 'Aqui ficam as categorias das peças (Camisas, Calças, Lenços…). Para criar, preencha "Adicionar nova categoria" e clique no botão no fim do formulário. Para mudar a ordem em que aparecem na loja, arraste as linhas da lista.';
+		}
+		return $translation;
+	},
+	30,
+	3
+);

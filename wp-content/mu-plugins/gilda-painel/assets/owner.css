@@ -653,42 +653,51 @@ body.gilda-owner .gilda-select__button:disabled { background: var(--g-linen); co
 .gilda-help-source[hidden] { display: none !important; }
 body.gilda-owner .gilda-qm {
 	align-items: center;
-	background: #FFFFFF;
-	border: 1.5px solid var(--g-terra);
+	background: none;
+	border: 0;
 	border-radius: 50%;
 	box-shadow: none;
-	box-sizing: border-box;
 	color: var(--g-terra);
-	cursor: pointer;
+	cursor: help;
 	display: inline-flex;
 	flex: none;
-	font: italic 500 15px/1 var(--g-serif);
-	height: 24px;
+	height: 22px;
 	justify-content: center;
-	letter-spacing: 0;
-	margin: 0 0 0 10px;
+	line-height: 0;
+	margin: 0 0 0 8px;
 	min-height: 0;
-	padding: 0 0 1px;
+	padding: 0;
 	position: relative;
-	text-transform: none;
-	top: -1px;
-	transition: background .15s, color .15s;
 	vertical-align: middle;
-	width: 24px;
+	width: 22px;
 }
-body.gilda-owner .gilda-qm::after { content: ""; inset: -10px; position: absolute; } /* área de toque de 44 px */
-body.gilda-owner .gilda-qm:hover,
-body.gilda-owner .gilda-qm[aria-expanded="true"] { background: var(--g-terra); color: var(--g-cream); }
+body.gilda-owner .gilda-qm svg { display: block; height: 100%; overflow: visible; width: 100%; }
+body.gilda-owner .gilda-qm svg circle:first-child { fill: #FFFFFF; stroke: currentColor; stroke-width: 1.5; transition: fill .15s; }
+body.gilda-owner .gilda-qm svg path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; transition: stroke .15s; }
+body.gilda-owner .gilda-qm svg .gilda-qm__dot { fill: currentColor; stroke: none; transition: fill .15s; }
+body.gilda-owner .gilda-qm:hover svg circle:first-child,
+body.gilda-owner .gilda-qm[aria-expanded="true"] svg circle:first-child { fill: var(--g-terra); stroke: var(--g-terra); }
+body.gilda-owner .gilda-qm:hover svg path,
+body.gilda-owner .gilda-qm[aria-expanded="true"] svg path { stroke: var(--g-cream); }
+body.gilda-owner .gilda-qm:hover svg .gilda-qm__dot,
+body.gilda-owner .gilda-qm[aria-expanded="true"] svg .gilda-qm__dot { fill: var(--g-cream); }
+body.gilda-owner .gilda-qm::after { content: ""; inset: -11px; position: absolute; } /* área de toque de 44 px */
 body.gilda-owner .gilda-qm:focus-visible { outline: 2px solid var(--g-terra); outline-offset: 3px; }
+/* Ao lado do título grande da página: um pouco maior, no meio da altura das letras */
 body.gilda-owner h1 .gilda-qm,
-body.gilda-owner .woocommerce-layout__header-heading .gilda-qm { font-size: 18px; height: 30px; margin-left: 14px; top: -6px; width: 30px; }
+body.gilda-owner .woocommerce-layout__header-heading .gilda-qm { height: 28px; margin-left: 12px; top: -0.12em; width: 28px; }
+/* Títulos dos cards (caixa alta espaçada) e rótulos pequenos: centralizado com o texto */
+body.gilda-owner .gilda-h2 .gilda-qm,
+body.gilda-owner .hndle .gilda-qm { height: 22px; top: -2px; width: 22px; }
+body.gilda-owner .gilda-label .gilda-qm,
+body.gilda-owner .gilda-field > label .gilda-qm,
+body.gilda-owner legend .gilda-qm { height: 20px; top: -1px; width: 20px; }
 body.gilda-owner .gilda-label.gilda-has-qm,
 body.gilda-owner .gilda-field > label.gilda-has-qm { align-items: flex-start; }
 /* rótulo que envolve o campo (coluna): texto e "?" na mesma linha */
-body.gilda-owner .gilda-label.gilda-has-qm { display: grid; grid-template-columns: auto 1fr; column-gap: 0; row-gap: 8px; }
-body.gilda-owner .gilda-label.gilda-has-qm > .gilda-qm { justify-self: start; }
+body.gilda-owner .gilda-label.gilda-has-qm { column-gap: 0; display: grid; grid-template-columns: auto 1fr; row-gap: 8px; align-items: center; }
 body.gilda-owner .gilda-label.gilda-has-qm > :not(.gilda-qm) { grid-column: 1 / -1; }
-body.gilda-owner .gilda-label.gilda-has-qm > .gilda-qm { grid-column: 2; grid-row: 1; margin-left: 8px; }
+body.gilda-owner .gilda-label.gilda-has-qm > .gilda-qm { grid-column: 2; grid-row: 1; justify-self: start; margin-left: 8px; top: 0; }
 
 .gilda-qm__pop {
 	--gilda-qm-arrow: 20px;

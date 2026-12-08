@@ -66,6 +66,13 @@ test('letra grande, dicas e ações à mostra nas telas do WooCommerce', async (
   await expect(firstRow.locator('.row-actions .edit a')).toBeVisible(); // sem passar o mouse
   await expect(firstRow.locator('td.column-price')).toHaveCSS('font-size', '16px');
 
+  // Categorias: passar o mouse no "?" do Slug mostra a explicação simples, com exemplo.
+  await page.goto('/wp-admin/edit-tags.php?taxonomy=product_cat&post_type=product');
+  await page.getByRole('button', { name: 'Ajuda: Slug' }).hover();
+  await expect(page.locator('.gilda-qm__pop:visible')).toContainText('camisas-sociais');
+  await page.mouse.move(0, 0);
+  await expect(page.locator('.gilda-qm__pop:visible')).toHaveCount(0);
+
   await page.goto('/wp-admin/edit.php?post_type=shop_coupon');
   await expect(page.locator('.gilda-title-action', { hasText: 'promoção em destaque' })).toHaveAttribute('href', /page=gilda-promocao/);
 

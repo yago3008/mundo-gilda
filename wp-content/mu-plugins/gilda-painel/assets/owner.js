@@ -773,7 +773,7 @@
 		button.setAttribute( 'aria-expanded', 'false' );
 		button.setAttribute( 'aria-controls', id );
 		button.setAttribute( 'aria-label', name ? 'Ajuda: ' + name : 'Ajuda' );
-		button.innerHTML = '<span aria-hidden="true">?</span>';
+		button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10.25"/><path d="M9.2 9.1a2.9 2.9 0 0 1 5.6 1c0 1.9-2.8 2.5-2.8 4.2"/><circle class="gilda-qm__dot" cx="12" cy="17.6" r="1.15"/></svg>';
 		var pop = document.createElement( 'div' );
 		pop.className = 'gilda-qm__pop';
 		pop.id = id;
@@ -796,11 +796,10 @@
 		// A caixa vai logo depois do título/rótulo: com Tab, quem usa teclado chega nos links dela.
 		anchor.after( pop );
 
-		button.addEventListener( 'click', function ( e ) {
-			e.preventDefault();
-			e.stopPropagation(); // não abre/fecha a caixa do WordPress (postbox) nem foca o campo do rótulo
+		function show( pinned ) {
+			clearTimeout( tip.timer );
 			if ( openTip === tip ) {
-				closeTip( false );
+				tip.pinned = tip.pinned || pinned;
 				return;
 			}
 			closeTip( false );
@@ -821,9 +820,46 @@
 			} );
 			pop.hidden = false;
 			button.setAttribute( 'aria-expanded', 'true' );
+			tip.pinned = pinned;
 			openTip = tip;
 			placeTip( tip );
+		}
+		tip.show = show;
+
+		button.addEventListener( 'click', function ( e ) {
+			e.preventDefault();
+			e.stopPropagation(); // não abre/fecha a caixa do WordPress (postbox) nem foca o campo do rótulo
+			if ( openTip === tip && tip.pinned ) {
+				closeTip( false );
+				return;
+			}
+			show( true ); // clique "fixa" a caixa aberta (para clicar nos links dela)
 		} );
+		// Passar o mouse: abre; sair do "?" e da caixa: fecha (se não foi fixada com clique).
+		function hoverIn( e ) {
+			if ( 'mouse' !== e.pointerType ) {
+				return;
+			}
+			clearTimeout( tip.timer );
+			if ( openTip !== tip ) {
+				tip.timer = setTimeout( function () { show( false ); }, 120 );
+			}
+		}
+		function hoverOut( e ) {
+			if ( 'mouse' !== e.pointerType ) {
+				return;
+			}
+			clearTimeout( tip.timer );
+			tip.timer = setTimeout( function () {
+				if ( openTip === tip && ! tip.pinned ) {
+					closeTip( false );
+				}
+			}, 220 );
+		}
+		button.addEventListener( 'pointerenter', hoverIn );
+		button.addEventListener( 'pointerleave', hoverOut );
+		pop.addEventListener( 'pointerenter', hoverIn );
+		pop.addEventListener( 'pointerleave', hoverOut );
 		button.addEventListener( 'mousedown', function ( e ) { e.stopPropagation(); } );
 		anchor.gildaTip = tip;
 		return tip;
