@@ -1,6 +1,32 @@
 # Deploy em produção — GILDA;
 
-Roteiro para levar a loja do ambiente local para a hospedagem definitiva. O que ainda falta (das donas e nosso) está em [antes-de-producao.md](antes-de-producao.md). A hospedagem ainda não foi escolhida (ver [requisitos-cliente.md](../requisitos-cliente.md), item 3), então este guia serve para qualquer hospedagem com **SSH + WP-CLI** (VPS ou WordPress gerenciado).
+Roteiro para levar a loja do ambiente local para a hospedagem definitiva. O que ainda falta (das donas e nosso) está em [antes-de-producao.md](antes-de-producao.md). A hospedagem escolhida é a **Hostinger (plano Premium)**: veja a seção 0. O resto do guia serve para qualquer hospedagem com **SSH + WP-CLI**.
+
+## 0. Hostinger (instalado em 08/12/2026)
+
+- **Site:** cadastrado no hPanel como `mundogilda.com.br`, mas o domínio **ainda aponta para o Wix**. Enquanto isso, o site
+  abre pelo endereço temporário `https://concise-ivory-emu-92.hostingersite.com` (mu-plugin `hostinger-preview-domain`,
+  da Hostinger, que fica). WordPress em `~/domains/mundogilda.com.br/public_html`; PHP 8.3; WP-CLI disponível.
+- **Ambiente `staging`** (`WP_ENVIRONMENT_TYPE` no `wp-config.php`) até a virada: o robots.txt fecha o site para o Google,
+  o Meta Pixel e o HSTS ficam desligados e o "Pagamento de teste" fica escondido de visitantes. Na virada: `production`
+  (seção 2) e, com isso, a bateria de segurança passa de "77 PASS, 2 FAIL" (robots e HSTS) para 0 FAIL.
+- **Acesso:** SSH por chave (hPanel → Avançado → Acesso SSH → Chaves SSH), sem senha. `usuário@ip` e porta ficam no `.env`
+  (`DEPLOY_SSH_HOST`, `DEPLOY_SSH_PORT`), fora do git. Login do WordPress: `gestao-gilda` (o `admin` do instalador foi
+  renomeado); a senha é a que foi definida no hPanel.
+- **Publicar o código:** `./scripts/deploy-hostinger.sh` envia o **commit** (padrão `HEAD`) do tema e dos mu-plugins e as
+  pastas de carga para `~/gilda-deploy`, fora da pasta pública. Arquivos locais fora do git não sobem. `SETUP=1` também
+  reaplica `setup-store.php` (semente, não desfaz o painel). Fluxo: mudar e testar no 8080 → commit/push → publicar.
+- **Particularidades:**
+  - `proc_open` é bloqueado: `wp rewrite structure` e `wp plugin delete` não funcionam. Use
+    `wp option update permalink_structure '/%postname%/' && wp rewrite flush` e apague a pasta do plugin desativado.
+  - Downloads de plugins passam pelo espelho da Hostinger (`wpdownloads.hostinger.io`), que pode não ter a versão fixa
+    (aconteceu com `infixs-correios-automatico` 1.15.0). Baixar de `https://downloads.wordpress.org/plugin/<slug>.<versão>.zip`
+    e `wp plugin install <zip> --force`.
+  - Sem `crontab`: as tarefas agendadas rodam pelo WP-Cron por enquanto (cron do sistema pelo hPanel, seção 5, na virada).
+  - Regras de segurança em `.htaccess` (bloco `GILDA seguranca` na raiz e `wp-content/uploads/.htaccess`), adaptadas de
+    `config/apache/gilda-security.conf`, mais `Header unset X-Powered-By` (o `expose_php` não muda em hospedagem compartilhada).
+  - Plugins e temas da Hostinger removidos (assistente de IA, onboarding, Reach, ferramentas, temas extras). As
+    atualizações automáticas de plugins devem ficar **desligadas no hPanel** (as versões são fixas no `setup.sh`).
 
 ## 1. Requisitos do servidor
 
