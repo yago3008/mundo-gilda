@@ -34,13 +34,19 @@ foi definido; o plugin não sabe dar desconto só no Pix. Por isso a escolha vem
 - **A tela segue sozinha depois do pagamento:** o plugin deixa o QR Code do Pix na janela e não acompanha o
   pagamento, e o aviso da SumUp (webhook) entra numa fila de 60 s do WordPress. Com a janela aberta, a página
   pergunta ao site a cada 4 s (`wc-ajax=gilda_sumup_status`, com o número e a chave do pedido); o site confere a
-  cobrança na SumUp (no máximo a cada 15 s por pedido, pelo mesmo caminho do aviso) e, pago, leva a cliente para
-  "pedido recebido". No Pix, a janela avisa que a página segue sozinha depois do pagamento.
+  cobrança na SumUp (no máximo a cada 6 s por pedido, pelo mesmo caminho do aviso) e, pago, leva a cliente para
+  "pedido recebido". No Pix, a janela avisa que a página segue sozinha depois do pagamento. Se a cliente já clicou
+  em "Pagar" e fecha a janela, a página continua conferindo por 3 min (teste de 08/12/2026: o cartão foi aprovado em
+  4x e a janela foi fechada 5 s depois, como se tivesse cancelado; o pedido estava certo como pago).
 - Janela no estilo da loja e sem o "feito por SumUp" (opção `showFooter` da SumUp e CSS em `theme.css`).
 - **Parcelas:** o plugin manda `showInstallments` como `"1"` (o WordPress converte `true` em `"1"`) e o script dele só
   aceita `true`/`"true"`, então o seletor de parcelas nunca aparecia no checkout clássico. O `checkout.js` corrige ao
   abrir a janela (só no cartão): `showInstallments: true` e `maxInstallments` da tela do plugin (4). Conferido em
   08/12/2026: o campo "Parcelas" aparece com 1 a 4.
+- **Valor das parcelas:** o script atual da SumUp não calcula mais o valor (as opções vinham só "2 parcelas"). O
+  `checkout.js` reescreve as opções com o total do pedido: "1x de R$ X (à vista)" e "Nx de R$ Y sem juros". Isso
+  só é verdade com **"Repassar as taxas de cartão para pagamentos parcelados" desligado** na SumUp (Configurações →
+  Pagamentos online), como está hoje: se as donas ligarem o repasse, o texto precisa mudar.
 - Depois de "Pagar", enquanto a SumUp processa (a janela dela fica vazia), aparece "Processando o pagamento… não
   feche esta janela".
 - Só aparece com a SumUp conectada e o "Ativar PIX?" ligado. Desligando o Pix no plugin, some a escolha e o desconto.

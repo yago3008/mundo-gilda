@@ -3200,6 +3200,9 @@ body.tax-product_tag main > .wp-block-query-title::after {
 	padding: 14px 0 0 !important;
 }
 
+/* SumUp: sem descrição, o plugin ainda imprime um <p> vazio no quadro */
+.woocommerce-checkout #payment .payment_box.payment_method_sumup > p:empty { display: none; }
+
 /* SumUp: "Cartão" ou "Pix com desconto" (mu-plugins/gilda-pix-desconto.php) */
 .gilda-paymode { border: 0; display: grid; gap: 8px; margin: 0 0 10px; min-width: 0; padding: 0; }
 .gilda-paymode[hidden] { display: none; }
@@ -3234,35 +3237,46 @@ body:has(#wc-sumup-payment-modal.modal:not(.disabled)) header.wp-block-template-
 body:has(#wc-sumup-payment-modal.modal:not(.disabled)) #gilda-consent { visibility: hidden; }
 #wc-sumup-payment-modal #sumup-card {
 	background: var(--gilda-cream);
-	border: 1px solid var(--gilda-sand);
+	border: 0;
 	border-radius: 0;
-	box-shadow: 0 24px 60px rgba(36, 26, 22, .28);
+	box-shadow: 0 30px 80px rgba(36, 26, 22, .35), 0 2px 8px rgba(36, 26, 22, .12);
 	max-height: calc(100vh - 32px);
 	max-width: 100%;
-	overflow-y: auto; /* a tela do QR Code do Pix é alta: rola dentro da janela */
-	padding: 28px 24px 18px;
-	width: 520px;
+	overflow-y: auto; /* segurança: em telas muito baixas, rola dentro da janela */
+	padding: 0 28px 22px;
+	width: 580px;
 }
-#wc-sumup-payment-modal #sumup-card::before {
-	color: var(--gilda-terracotta);
-	content: "GILDA;";
-	display: block;
-	font: italic 400 22px/1 var(--gilda-display);
-	margin: 0 0 14px;
+/* Faixa do topo (checkout.js põe .gilda-sumup-head): marca e total a pagar */
+#wc-sumup-payment-modal .gilda-sumup-head {
+	align-items: center;
+	background: var(--gilda-terracotta);
+	color: var(--gilda-cream);
+	display: flex;
+	gap: 16px;
+	justify-content: space-between;
+	margin: 0 -28px 22px;
+	padding: 18px 64px 16px 28px;
+	position: sticky;
+	top: 0;
+	z-index: 1;
 }
+#wc-sumup-payment-modal .gilda-sumup-head__brand { font: italic 400 26px/1 var(--gilda-display); }
+#wc-sumup-payment-modal .gilda-sumup-head__total { font: 500 11px/1.3 var(--gilda-sans); letter-spacing: .14em; opacity: .9; text-align: right; text-transform: uppercase; }
+#wc-sumup-payment-modal .gilda-sumup-head__total strong { display: block; font: 500 22px/1.15 var(--gilda-sans); letter-spacing: 0; opacity: 1; text-transform: none; }
 #wc-sumup-payment-modal #wc-sumup-payment-modal-close {
 	background: transparent;
 	border: 0;
 	border-radius: 0;
 	box-shadow: none;
-	color: var(--gilda-ink);
+	color: var(--gilda-cream);
 	height: 44px;
-	right: 8px;
-	top: 8px;
+	right: 10px;
+	top: 14px;
 	width: 44px;
+	z-index: 2;
 }
-#wc-sumup-payment-modal #wc-sumup-payment-modal-close:hover { background: transparent; color: var(--gilda-terracotta); }
-#wc-sumup-payment-modal #wc-sumup-payment-modal-close:focus-visible { outline: 2px solid var(--gilda-terracotta); outline-offset: -4px; }
+#wc-sumup-payment-modal #wc-sumup-payment-modal-close:hover { background: transparent; color: var(--gilda-white); }
+#wc-sumup-payment-modal #wc-sumup-payment-modal-close:focus-visible { outline: 2px solid var(--gilda-cream); outline-offset: -4px; }
 #wc-sumup-payment-modal .sumup-payment-widget-theme {
 	--cui-bg-normal: var(--gilda-cream);
 	--cui-bg-elevated: var(--gilda-cream);
@@ -3293,10 +3307,16 @@ body:has(#wc-sumup-payment-modal.modal:not(.disabled)) #gilda-consent { visibili
 }
 /* o widget já tem 24px de respiro dos lados: o conteúdo alinha com o "GILDA;" */
 #wc-sumup-payment-modal [data-sumup-id="widget__container"] { padding-left: 0; padding-right: 0; }
+/* logo do meio de pagamento e título na mesma linha */
+#wc-sumup-payment-modal [data-sumup-id="widget_header"] { align-items: center; display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 10px; }
+#wc-sumup-payment-modal [data-sumup-id="widget_header__icon"] { flex: 0 0 auto; margin: 0; width: auto; }
+#wc-sumup-payment-modal [data-sumup-id="widget_header__icon"] img { display: block; height: 30px; width: auto; }
 #wc-sumup-payment-modal [data-sumup-id="widget_header__title"] {
 	color: var(--gilda-ink);
 	font: 400 24px/1.2 var(--gilda-display);
+	margin: 0;
 }
+#wc-sumup-payment-modal [data-testid="pending-screen"] p { color: var(--gilda-ink-soft); font: 400 14.5px/1.55 var(--gilda-sans); margin: 0; }
 #wc-sumup-payment-modal [data-testid="form-fieldset"],
 #wc-sumup-payment-modal [data-testid="form-fieldset"] div { font-family: var(--gilda-sans); }
 #wc-sumup-payment-modal [data-testid="form-fieldset"] div:not(:has(*)) { color: var(--gilda-ink-soft); font-size: 14px; line-height: 1.55; }
@@ -3316,9 +3336,18 @@ body:has(#wc-sumup-payment-modal.modal:not(.disabled)) #gilda-consent { visibili
 #wc-sumup-payment-modal button[data-sumup-id="submit_button"]:focus-visible,
 #wc-sumup-payment-modal button[data-testid="barcode-copytoclipboard"]:hover,
 #wc-sumup-payment-modal button[data-testid="barcode-copytoclipboard"]:focus-visible { background: var(--gilda-terracotta-900); }
-/* QR Code do Pix: um pouco menor (o plugin fixa 250px) e com moldura fina */
-#wc-sumup-payment-modal div[data-testid="scannable-barcode"] { border: 1px solid var(--gilda-sand); display: inline-block; padding: 8px; background: var(--gilda-white); }
-#wc-sumup-payment-modal div[data-testid="scannable-barcode"] > img { height: 210px !important; }
+/* QR Code do Pix: menor (o plugin fixa 250px), sobre um cartão branco com sombra leve */
+#wc-sumup-payment-modal div[data-testid="scannable-barcode"] { background: var(--gilda-white); box-shadow: 0 1px 2px rgba(36, 26, 22, .08), 0 8px 24px rgba(36, 26, 22, .10); display: block; margin: 16px auto; padding: 12px; width: fit-content; }
+#wc-sumup-payment-modal div[data-testid="scannable-barcode"] > img { display: block; height: 180px !important; width: auto; }
+/* Na tela do QR, a SumUp deixa o formulário inicial do Pix montado embaixo (vazava e fazia a janela rolar) */
+#wc-sumup-payment-modal [data-sumup-id="widget__container"]:has([data-testid="pending-screen"]) form[data-testid="card-form"] { display: none !important; }
+/* Computador: QR à esquerda, instrução e "Copiar código" à direita (sem rolagem) */
+@media (min-width: 601px) {
+	#wc-sumup-payment-modal [data-testid="pending-screen"] > div:nth-child(2) { align-items: center; column-gap: 26px; display: grid; grid-template-columns: auto 1fr; row-gap: 16px; }
+	#wc-sumup-payment-modal [data-testid="pending-screen"] > div:nth-child(2) > div:has(> p) { align-self: end; grid-column: 2; grid-row: 1; }
+	#wc-sumup-payment-modal [data-testid="pending-screen"] > div:nth-child(2) > [data-testid="scannable-barcode"] { grid-column: 1; grid-row: 1 / span 2; margin: 0; }
+	#wc-sumup-payment-modal [data-testid="pending-screen"] > div:nth-child(2) > div:has([data-testid="barcode-copytoclipboard"]) { align-self: start; grid-column: 2; grid-row: 2; }
+}
 /* Depois de "Pagar", enquanto a SumUp processa (a janela dela fica vazia): checkout.js liga esta mensagem */
 #wc-sumup-payment-modal .gilda-sumup-loading { align-items: center; color: var(--gilda-ink); display: flex; flex-direction: column; font: 400 15px/1.5 var(--gilda-sans); gap: 14px; padding: 24px 8px 12px; text-align: center; }
 #wc-sumup-payment-modal .gilda-sumup-loading[hidden] { display: none; }
@@ -3331,16 +3360,20 @@ body:has(#wc-sumup-payment-modal.modal:not(.disabled)) #gilda-consent { visibili
 #wc-sumup-payment-modal [data-testid="footer"] { display: none !important; }
 /* Pix: a tela segue sozinha depois do pagamento (gilda-pix-desconto) */
 #wc-sumup-payment-modal[data-gilda-metodo="pix"] #sumup-card::after {
-	color: var(--gilda-ink-soft);
+	background: var(--gilda-linen);
+	border-left: 3px solid var(--gilda-terracotta);
+	color: var(--gilda-ink);
 	content: "Depois de pagar no app do banco, esta página segue sozinha para a confirmação do pedido (pode levar até 1 minuto).";
 	display: block;
 	font: 400 13px/1.5 var(--gilda-sans);
-	margin-top: 14px;
-	text-align: center;
+	margin-top: 18px;
+	padding: 10px 14px;
+	text-align: left;
 }
 @media (max-width: 600px) {
 	#wc-sumup-payment-modal.wc-sumup-modal:not(.no-modal) { align-items: flex-end; padding: 0; }
-	#wc-sumup-payment-modal #sumup-card { border-width: 1px 0 0; max-height: 92vh; padding: 24px 18px 16px; width: 100%; }
+	#wc-sumup-payment-modal #sumup-card { max-height: 92vh; padding: 0 18px 16px; width: 100%; }
+	#wc-sumup-payment-modal .gilda-sumup-head { margin: 0 -18px 18px; padding: 16px 60px 14px 18px; }
 }
 
 /* página da peça: valor no Pix e parcelas abaixo do preço */

@@ -38,6 +38,7 @@
 		S.mount = function ( conf ) {
 			conf = conf || {};
 			conf.showFooter = false; // sem o "feito por SumUp"
+			conf.showAmount = false; // botão só "Pagar" (o total fica na faixa do topo da janela)
 			// Parcelas: o plugin manda showInstallments como "1" (o WordPress converte true em "1") e o script dele só
 			// aceita true/"true", então o seletor de parcelas nunca aparecia. Corrige aqui (só no cartão).
 			var params = window.sumup_gateway_params || {};
@@ -70,13 +71,50 @@
 
 	/* Pedido em pagamento: vem da resposta do checkout (o plugin devolve orderId/orderKey) ou, na página
 	 * "pagar pedido", do PHP. */
-	var order = { id: cfg.orderId || 0, key: cfg.orderKey || '' };
+	var order = { id: cfg.orderId || 0, key: cfg.orderKey || '', amount: parseFloat( cfg.orderAmount ) || 0 };
 	$( 'form.checkout' ).on( 'checkout_place_order_success', function ( e, result ) {
 		if ( result && result.orderId && result.orderKey ) {
 			order.id = result.orderId;
 			order.key = result.orderKey;
+			order.amount = parseFloat( result.amount ) || 0;
+			paidAttempt = false;
 		}
 	} );
+	// A cliente clicou em "Pagar" neste pedido (o pagamento pode entrar mesmo se ela fechar a janela depois).
+	var paidAttempt = false;
+	document.addEventListener( 'click', function ( e ) {
+		if ( e.target.closest && e.target.closest( '#sumup-card [data-sumup-id="submit_button"]' ) ) {
+			paidAttempt = true;
+		}
+	}, true );
+
+	/* Parcelas com valor: o script atual da SumUp não calcula mais o valor (as opções mostram só "2 parcelas").
+	 * Como a loja paga a taxa do parcelamento ("Repassar as taxas…" desligado na SumUp), cada parcela é o total
+	 * dividido. Se um dia ligarem o repasse na SumUp, este texto ("sem juros") precisa mudar. */
+	var brl = window.Intl ? new Intl.NumberFormat( 'pt-BR', { style: 'currency', currency: 'BRL' } ) : null;
+	function money( v ) {
+		return brl ? brl.format( v ) : 'R$ ' + v.toFixed( 2 ).replace( '.', ',' );
+	}
+	function labelInstallments() {
+		if ( ! order.amount ) {
+			return;
+		}
+		var selects = document.querySelectorAll( '#sumup-card select' );
+		Array.prototype.forEach.call( selects, function ( sel ) {
+			Array.prototype.forEach.call( sel.options, function ( opt ) {
+				var n = parseInt( opt.value, 10 ) || parseInt( opt.textContent, 10 );
+				if ( ! n || n < 1 ) {
+					return;
+				}
+				var text = 1 === n
+					? '1x de ' + money( order.amount ) + ' (à vista)'
+					: n + 'x de ' + money( Math.floor( ( order.amount / n ) * 100 ) / 100 ) + ' sem juros';
+				if ( opt.textContent !== text ) {
+					opt.textContent = text;
+				}
+			} );
+		} );
+	}
 
 	function modal() {
 		return document.getElementById( 'wc-sumup-payment-modal' );
@@ -98,12 +136,21 @@
 			return;
 		}
 		var started = Date.now();
+		var closedAt = 0;
 		polling = setInterval( function () {
-			// Para quando a janela fecha (a cliente pode reabrir pelo botão) ou depois de 30 min.
 			if ( ! order.id || ! order.key ) {
 				return;
 			}
-			if ( ! modalOpen() || Date.now() - started > 30 * 60 * 1000 ) {
+			// Janela fechada: se a cliente já tinha clicado em "Pagar", continua conferindo por 3 min (no teste de
+			// 08/12/2026 o cartão foi aprovado e ela fechou a janela 5 s depois, achando que tinha cancelado).
+			// Sem "Pagar", para na hora. Em qualquer caso, para depois de 30 min.
+			if ( modalOpen() ) {
+				closedAt = 0;
+			} else if ( ! closedAt ) {
+				closedAt = Date.now();
+			}
+			var stopClosed = closedAt && ( ! paidAttempt || Date.now() - closedAt > 3 * 60 * 1000 );
+			if ( stopClosed || Date.now() - started > 30 * 60 * 1000 ) {
 				clearInterval( polling );
 				polling = null;
 				return;
@@ -145,7 +192,37 @@
 		return el;
 	}
 
+	/* Faixa do topo da janela: marca e total a pagar (o widget da SumUp não mostra o valor no Pix). */
+	function head() {
+		var card = document.getElementById( 'sumup-card' );
+		if ( ! card ) {
+			return;
+		}
+		var el = card.querySelector( '.gilda-sumup-head' );
+		if ( ! el ) {
+			el = document.createElement( 'div' );
+			el.className = 'gilda-sumup-head';
+			el.innerHTML = '<span class="gilda-sumup-head__brand">GILDA;</span><span class="gilda-sumup-head__total"></span>';
+			card.insertBefore( el, card.firstChild );
+		}
+		var total = el.querySelector( '.gilda-sumup-head__total' );
+		var text = order.amount ? ( choice() === 'pix' ? 'Total no Pix' : 'Total' ) + '|' + money( order.amount ) : '';
+		if ( total.getAttribute( 'data-v' ) !== text ) {
+			total.setAttribute( 'data-v', text );
+			total.innerHTML = '';
+			if ( text ) {
+				total.appendChild( document.createTextNode( text.split( '|' )[ 0 ] ) );
+				var strong = document.createElement( 'strong' );
+				strong.textContent = text.split( '|' )[ 1 ];
+				total.appendChild( strong );
+			}
+		}
+	}
+
 	setInterval( function () {
+		if ( modalOpen() ) {
+			head();
+		}
 		var el = loader();
 		if ( ! el ) {
 			return;
@@ -155,6 +232,7 @@
 			el.hidden = true;
 			return;
 		}
+		labelInstallments();
 		var widget = document.querySelector( '#sumup-card [data-sumup-id="widget__container"]' );
 		var empty = ! widget || ! widget.offsetParent || widget.getBoundingClientRect().height < 60;
 		el.hidden = ! ( submitted && empty );

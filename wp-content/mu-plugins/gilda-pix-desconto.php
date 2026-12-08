@@ -237,6 +237,7 @@ add_action(
 		$order_choice = '';
 		$order_id     = 0;
 		$order_key    = '';
+		$order_amount = 0.0;
 		if ( is_wc_endpoint_url( 'order-pay' ) ) {
 			$order = wc_get_order( absint( get_query_var( 'order-pay' ) ) );
 			// Só com a chave certa no endereço (é o que o WooCommerce exige para pagar o pedido).
@@ -245,6 +246,7 @@ add_action(
 				$order_choice = (string) $order->get_meta( '_gilda_sumup_metodo' );
 				$order_id     = $order->get_id();
 				$order_key    = $order->get_order_key();
+				$order_amount = (float) $order->get_total();
 			}
 		}
 		wp_enqueue_script(
@@ -262,6 +264,7 @@ add_action(
 				'orderChoice' => 'pix' === $order_choice ? 'pix' : ( 'cartao' === $order_choice ? 'cartao' : '' ),
 				'orderId'     => $order_id,
 				'orderKey'    => $order_key,
+				'orderAmount' => $order_amount,
 				'statusUrl'   => WC_AJAX::get_endpoint( 'gilda_sumup_status' ),
 			)
 		);
@@ -275,7 +278,7 @@ add_action(
  * ficava parada. E o aviso da SumUp (webhook) entra numa fila de 60 s que depende do agendamento do
  * WordPress. Então, com a janela aberta, o checkout.js pergunta aqui a cada 4 s se o pedido já foi pago
  * (com o número e a chave do pedido, que só a cliente tem). Com o pedido ainda aguardando, este endpoint
- * confere a cobrança na SumUp (no máximo a cada 15 s por pedido) pelo mesmo caminho do aviso
+ * confere a cobrança na SumUp (no máximo a cada 6 s por pedido) pelo mesmo caminho do aviso
  * (handle_webhook_order_with_retry, que consulta a API e trava o pedido), e responde com a página de
  * pedido recebido quando estiver pago.
  * ------------------------------------------------------------------------ */
@@ -291,7 +294,7 @@ add_action(
 		if ( $order->has_status( 'pending' ) ) {
 			$throttle = 'gilda_sumup_poll_' . $order->get_id();
 			if ( ! get_transient( $throttle ) ) {
-				set_transient( $throttle, 1, 15 );
+				set_transient( $throttle, 1, 6 );
 				$checkout = $order->get_meta( '_sumup_checkout_data' );
 				$id       = is_array( $checkout ) ? (string) ( $checkout['id'] ?? '' ) : '';
 				$gateway  = WC()->payment_gateways()->payment_gateways()[ GILDA_PIX_GATEWAY ] ?? null;
