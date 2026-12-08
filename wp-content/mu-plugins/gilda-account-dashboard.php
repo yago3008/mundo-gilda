@@ -368,6 +368,37 @@ body.woocommerce-account #wc_better_calc_checkbox_shipping_field {
 	body.woocommerce-account .woocommerce-MyAccount-navigation,
 	body.woocommerce-account .woocommerce-MyAccount-content { grid-column: 1; }
 }
+
+/* ----- Escala maior (12/2026: "parece que está tudo pequeno") -----
+ * O CSS de blocos do WooCommerce trava conta e carrinho em 1000px; a conta usa a largura do tema (1170px). */
+body.woocommerce-account main .woocommerce,
+body.woocommerce-account .wp-block-post-title { max-width: var(--wp--style--global--content-size, 1170px); }
+@media (min-width: 783px) {
+	body.woocommerce-account .woocommerce { gap: clamp(36px, 5vw, 80px); grid-template-columns: 290px minmax(0, 1fr); }
+	body.woocommerce-account .gilda-account-side__name { font-size: 40px; }
+	body.woocommerce-account .gilda-account-side__email { font-size: 15px; }
+	body.woocommerce-account .woocommerce-MyAccount-navigation li a { font-size: 16.5px; gap: 16px; min-height: 56px; padding: 0 18px; }
+	body.woocommerce-account .woocommerce-MyAccount-navigation li a::before { flex-basis: 22px; height: 22px; width: 22px; }
+}
+body.woocommerce-account .woocommerce-MyAccount-content p { font-size: 18px; }
+body.woocommerce-account .woocommerce-MyAccount-content form label { font-size: 14px; letter-spacing: .4px; margin-bottom: 10px; }
+body.woocommerce-account .woocommerce-MyAccount-content form .woocommerce-input-wrapper input.input-text,
+body.woocommerce-account .woocommerce-MyAccount-content form input.input-text,
+body.woocommerce-account .woocommerce-MyAccount-content form select,
+body.woocommerce-account .woocommerce-MyAccount-content form .select2-selection { font-size: 17px; min-height: 56px; padding: 0 16px; }
+body.woocommerce-account .woocommerce-MyAccount-content form textarea { font-size: 17px; }
+body.woocommerce-account .woocommerce-MyAccount-content form .description,
+body.woocommerce-account .woocommerce-MyAccount-content form em { font-size: 15px; }
+body.woocommerce-account .woocommerce-MyAccount-content .woocommerce-form-row,
+body.woocommerce-account .woocommerce-MyAccount-content .form-row { margin-bottom: 22px; }
+body.woocommerce-account .woocommerce-MyAccount-content button[type="submit"],
+body.woocommerce-account .woocommerce-MyAccount-content .woocommerce-Button { font-size: 15px; min-height: 58px; padding: 0 32px; }
+body.woocommerce-account .woocommerce-MyAccount-content table th { font-size: 12.5px; padding-bottom: 16px; padding-top: 16px; }
+body.woocommerce-account .woocommerce-MyAccount-content table td { font-size: 17px; }
+body.woocommerce-account .woocommerce-MyAccount-content .woocommerce-Message,
+body.woocommerce-account .woocommerce-MyAccount-content .woocommerce-info,
+body.woocommerce-account .woocommerce-notices-wrapper .woocommerce-message,
+body.woocommerce-account .woocommerce-notices-wrapper .woocommerce-info { font-size: 16px; }
 </style>
 	<?php
 }
@@ -449,6 +480,20 @@ add_filter( 'woocommerce_account_menu_items', 'gilda_account_menu_items' );
  * Lista de pedidos da cliente: coluna "Peças" com as fotos do que foi comprado (até 3; com mais, 2 e "+N").
  * Cada foto leva ao pedido. Peça apagada da loja: imagem padrão do WooCommerce.
  */
+// "Cancelar" (lista de pedidos e página do pedido) volta para a lista de pedidos. O WooCommerce mandava para a
+// página inicial da conta, que aqui redireciona para "Detalhes da conta".
+add_filter(
+	'woocommerce_my_account_my_orders_actions',
+	static function ( $actions, $order ) {
+		if ( isset( $actions['cancel'] ) && $order instanceof WC_Order ) {
+			$actions['cancel']['url'] = $order->get_cancel_order_url( wc_get_account_endpoint_url( 'orders' ) );
+		}
+		return $actions;
+	},
+	10,
+	2
+);
+
 add_filter(
 	'woocommerce_account_orders_columns',
 	static function ( $columns ) {
