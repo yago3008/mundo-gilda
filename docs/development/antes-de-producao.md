@@ -24,7 +24,10 @@ O passo a passo técnico está em [deploy.md](deploy.md); o que depende das dona
 - [x] Plugin do Mercado Pago instalado (versão fixa no `setup.sh`) e semente: cartão e Pix ligados, Checkout Pro e botão de login desligados.
 - [x] Plugin da SumUp instalado (versão fixa no `setup.sh`) e semente: título "Cartão ou Pix", até 4x e Pix ligados.
 - [x] Escolha Cartão (até 4x sem juros) / Pix (5% de desconto) no checkout, valor no Pix e parcelas na página da peça, e pedido com desconto de Pix pago com cartão vai para "Em espera" (`gilda-pix-desconto.php`).
-- [ ] Com a SumUp conectada num endereço público (ngrok ou produção antes da virada): compra com cartão (à vista e parcelado), Pix, estorno pelo painel da SumUp e ajuste fino do visual do widget.
+- [x] SumUp conectada no 8080 (ngrok): Pix pago e confirmado sozinho (#742 e #747), desconto de 5%, janela só com o método escolhido, tela que segue para "obrigada;", visual da janela no estilo da loja e estoque devolvido ao reembolsar (08/12/2026).
+- [ ] **Verificar estorno de cartão:** compra no cartão (à vista e em 4x) com a peça de teste e estorno pelo botão **Reembolso** do pedido (`gilda-sumup-refund.php`, API da SumUp). Conferir a nota "Estorno feito na SumUp", o status Reembolsado, o estoque e a venda estornada no painel da SumUp.
+- [ ] **Verificar estorno de Pix:** a SumUp recusou o estorno de Pix pela API (409, com a venda paga) e o painel web dela não mostra "Estornar" para Pix (só para cartão). Conferir no **app** da SumUp (Vendas → venda → ⋯) e confirmar com o **suporte** se existe estorno de Pix de venda online. Se não existir: definir a devolução manual (Pix da conta da loja para a cliente) e trocar o texto da janela do botão Reembolso e do guia das donas (hoje dizem "app ou site da SumUp").
+- [ ] Devolver os Pix de teste (#747 e #742, R$ 4,75 cada) e registrar no painel com "Reembolsar manualmente".
 - [ ] Depois do deploy: rodar `./scripts/security-check.sh https://www.mundogilda.com.br` e chegar em **0 FAIL e 0 WARN**.
 - [ ] (Opcional) Ambiente de teste online para as donas aprovarem antes da virada.
 
@@ -38,7 +41,7 @@ Detalhes de cada passo em [deploy.md, seção 8](deploy.md#8-virada-dia-d).
 
 - [ ] Congelar o Wix e importar o estoque do dia, os clientes e os pedidos em aberto.
 - [ ] Conectar a SumUp no domínio de produção (a conexão é presa ao endereço do site).
-- [ ] Fazer uma compra real de valor baixo e estornar (pelo painel da SumUp).
+- [ ] Fazer uma compra real de valor baixo no cartão e estornar pelo botão Reembolso do pedido (e, se definido, testar a devolução de Pix).
 - [ ] Conferir que os e-mails chegam fora do spam, o frete, o cupom e o Pixel.
 - [ ] Baixar o TTL do DNS um dia antes, apontar o domínio e conferir os redirecionamentos das URLs antigas do Wix.
 - [ ] No Registro.br, no mesmo dia: provedor de serviços → "Nenhum" e DNS apontando para a hospedagem (trocar o provedor antes pode tirar o Wix do ar).

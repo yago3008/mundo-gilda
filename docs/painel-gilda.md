@@ -201,7 +201,9 @@ O visual (logo, cores, letras, rodapé) é o mesmo em todos e segue os Dados da 
 A loja recebe pela **SumUp**, a mesma conta que vocês já usam. No checkout a cliente escolhe **Cartão ou Pix** e paga na janela da SumUp, sem sair do site da GILDA;.
 
 - O dinheiro das vendas cai na **conta SumUp** de vocês, junto com as vendas da maquininha.
-- **Estorno:** é feito no **app ou no site da SumUp** (o site da loja não estorna sozinho). Depois, no pedido, mudem o status para **Reembolsado**: as peças voltam sozinhas para o estoque.
+- **Estorno de compra no cartão (pelo painel):** no pedido, clique em **Reembolso**, confira o valor (dá para devolver só uma parte) e clique em **Reembolsar R$ … via Cartão ou Pix**. O dinheiro volta para o cartão da cliente, o pedido fica **Reembolsado** e as peças voltam para o estoque. Se a SumUp não aceitar (a tela mostra o motivo), façam como no Pix.
+- **Estorno de compra no Pix (pela SumUp):** a SumUp só estorna Pix pelo app ou site dela. Lá: **Vendas** → a venda → **Estornar**. Depois, no pedido, clique em **Reembolso**: abre uma janela lembrando que o estorno do Pix é na SumUp (com o código da venda e o botão **Abrir a SumUp**). Já estornou? Clique em **Já estornei, registrar aqui** → **Reembolsar manualmente**, para registrar na loja (a peça volta para o estoque).
+- **Não usem "Reembolsar manualmente" para devolver dinheiro:** ele só anota o reembolso na loja; o dinheiro não volta.
 - **Estoque e pedidos:** a peça sai do estoque quando o pedido é pago e volta quando ele é **cancelado** ou **reembolsado**. Se a peça **não** voltou para vocês (por exemplo, extravio nos Correios), depois do reembolso tirem a peça do estoque à mão. Numa **troca** sem reembolso, ajustem o estoque das duas peças à mão.
 - **Pix aguardando pagamento:** o pedido fica esperando o pagamento por até 24 horas; se não for pago, é cancelado sozinho. Enquanto espera, a peça continua à venda na loja (só sai do estoque quando o pagamento entra).
 - **Parcelas:** até 4x sem juros no cartão. O número máximo fica na tela do plugin (WooCommerce → Configurações → Pagamentos → SumUp).

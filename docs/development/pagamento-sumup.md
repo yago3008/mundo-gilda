@@ -46,8 +46,14 @@ dá certo). A semente só põe título, descrição, parcelas e Pix na primeira 
 
 ## O que muda em relação ao Mercado Pago
 
-- **Estorno:** é feito no **painel da SumUp** (pelo app ou em me.sumup.com), não pelo pedido no WooCommerce: o
-  plugin não tem estorno. Depois de estornar lá, marcar o pedido como **Reembolsado** no painel da loja.
+- **Estorno pelo painel da loja** (`gilda-sumup-refund.php`): o plugin oficial não estorna pelo WooCommerce (o botão
+  "Reembolso" só registrava; teste de 08/12/2026). O método `sumup` foi trocado por uma classe que estende a do
+  plugin e acrescenta o estorno pela API da SumUp (`POST /v1.0/merchants/{merchant_code}/payments/{transaction_id}/refunds`,
+  sem corpo = total, `amount` em centavos = parcial), com a chave da conta conectada. "Reembolsar manualmente"
+  continua só registrando (para quando o estorno foi feito no painel da SumUp). **Pix não tem estorno pela API**:
+  no teste de 08/12/2026 a SumUp respondeu 409 ("Refund failed") com a venda paga. Por isso, para pedido de Pix o
+  botão "via SumUp" não aparece (`can_refund_order`), a área de reembolso mostra como fazer, e o estorno é pelo
+  app/site da SumUp, registrado depois com "Reembolsar manualmente". Estorno de cartão pela API: a testar.
 - **Conexão sem chaves:** não há chave para colar. A dona clica em **Concluir configuração** no plugin, entra na SumUp
   dela e confirma. Ninguém precisa mandar senha nem chave.
 - **Avaliação do plugin:** nota baixa no wordpress.org e reclamações recentes. Por isso a compra de teste abaixo é
