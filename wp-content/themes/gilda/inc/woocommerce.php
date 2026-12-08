@@ -250,7 +250,7 @@ function gilda_variation_dropdown_args( $args ) {
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	$requested = isset( $_REQUEST['attribute_pa_cor'] ) ? sanitize_title( wp_unslash( $_REQUEST['attribute_pa_cor'] ) ) : '';
 	$product   = $args['product'] ?? null;
-	if ( 'pa_cor' === ( $args['attribute'] ?? '' ) && '' === (string) $args['selected'] && '' === $requested && $product instanceof WC_Product_Variable ) {
+	if ( 'pa_cor' === ( $args['attribute'] ?? '' ) && '' === (string) ( $args['selected'] ?? '' ) && '' === $requested && $product instanceof WC_Product_Variable ) {
 		$args['selected'] = gilda_first_color_slug( $product, (array) ( $args['options'] ?? array() ) );
 	}
 	return $args;
