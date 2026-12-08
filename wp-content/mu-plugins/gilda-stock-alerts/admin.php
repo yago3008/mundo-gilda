@@ -160,6 +160,11 @@ function gilda_stock_alerts_admin_page(): void {
 	}
 	uasort( $products, static fn( $a, $b ) => $b['pending'] <=> $a['pending'] );
 
+	// Foto da peça ao lado do nome (estilo só desta tabela).
+	echo '<style>.gilda-stock-alerts-summary .gilda-sa-product{display:flex;gap:14px;align-items:flex-start}'
+		. '.gilda-stock-alerts-summary .gilda-sa-thumb{flex:none;width:64px;height:84px;object-fit:cover;border-radius:2px;background:#E3DFD4;display:block}'
+		. '.gilda-stock-alerts-summary .gilda-sa-links{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px}'
+		. '.gilda-stock-alerts-summary tr.is-gone td{color:#676767}</style>';
 	echo '<table class="widefat striped gilda-stock-alerts-summary"><thead><tr>';
 	echo '<th>' . esc_html__( 'Produto', 'gilda' ) . '</th>';
 	echo '<th>' . esc_html__( 'Cor / tamanho', 'gilda' ) . '</th>';
@@ -172,24 +177,31 @@ function gilda_stock_alerts_admin_page(): void {
 
 	foreach ( $products as $pid => $group ) {
 		$product = wc_get_product( $pid );
-		$name    = $product ? $product->get_name() : '#' . $pid;
+		/* translators: %d: ID da peça apagada */
+		$name    = $product ? $product->get_name() : sprintf( __( 'Peça apagada (#%d)', 'gilda' ), $pid );
+		$image   = $product && $product->get_image_id() ? wp_get_attachment_image_url( $product->get_image_id(), 'thumbnail' ) : '';
 		$first   = true;
 		foreach ( $group['rows'] as $row ) {
 			$vid    = (int) $row->variation_id;
 			$target = wc_get_product( $vid ?: $pid );
-			echo '<tr>';
+			echo '<tr' . ( $product ? '' : ' class="is-gone"' ) . '>';
 			if ( $first ) {
+				$links = '<a href="' . esc_url( gilda_stock_alerts_admin_url( array( 'product_id' => $pid ) ) ) . '">' . esc_html__( 'Ver quem pediu', 'gilda' ) . '</a>';
+				if ( $product ) {
+					$links .= '<a href="' . esc_url( get_edit_post_link( $pid ) ) . '">' . esc_html__( 'Repor estoque', 'gilda' ) . '</a>';
+				}
 				printf(
-					'<td rowspan="%d"><strong><a href="%s">%s</a></strong><br><span class="description">%s</span></td>',
+					'<td rowspan="%1$d"><div class="gilda-sa-product">%2$s<div><strong>%3$s</strong><br><span class="description">%4$s</span><div class="gilda-sa-links">%5$s</div></div></div></td>',
 					count( $group['rows'] ),
-					esc_url( gilda_stock_alerts_admin_url( array( 'product_id' => $pid ) ) ),
+					$image ? '<img class="gilda-sa-thumb" src="' . esc_url( $image ) . '" alt="" loading="lazy">' : '<span class="gilda-sa-thumb" aria-hidden="true"></span>',
 					esc_html( $name ),
 					/* translators: %d: pessoas */
-					esc_html( sprintf( _n( '%d pessoa esperando', '%d pessoas esperando', $group['pending'], 'gilda' ), $group['pending'] ) )
+					esc_html( sprintf( _n( '%d pessoa esperando', '%d pessoas esperando', $group['pending'], 'gilda' ), $group['pending'] ) ),
+					$links // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- montado acima com esc_url/esc_html.
 				);
 				$first = false;
 			}
-			echo '<td>' . esc_html( gilda_stock_alerts_admin_variation_label( $vid ) ) . '</td>';
+			echo '<td>' . esc_html( $vid && ! $target ? __( 'combinação apagada', 'gilda' ) : gilda_stock_alerts_admin_variation_label( $vid ) ) . '</td>';
 			echo '<td>' . wp_kses_post( gilda_stock_alerts_admin_stock( $target ?: null ) ) . '</td>';
 			echo '<td style="text-align:right"><strong>' . (int) $row->pending . '</strong></td>';
 			echo '<td style="text-align:right">' . (int) $row->sent . '</td>';

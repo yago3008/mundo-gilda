@@ -523,3 +523,40 @@ body.gilda-owner .widefat { border-color: var(--g-sand); box-shadow: none; }
 
 /* Subitens que só existem para a tela abrir (ex.: "Nova peça", que já é botão na lista de Peças) */
 body.gilda-owner #adminmenu .wp-submenu li.gilda-menu-hidden { display: none !important; }
+
+/* ---------- Clientes (relatório do WooCommerce, React): resumo em cards grandes no alto ---------- */
+body.gilda-owner .woocommerce-report-table { background: transparent; box-shadow: none !important; overflow: visible; }
+body.gilda-owner .woocommerce-report-table > .components-elevation { display: none; }
+body.gilda-owner .woocommerce-report-table > div:first-child { display: flex; flex-direction: column; }
+body.gilda-owner .woocommerce-report-table .components-card__header { background: #FFFFFF; border: 1px solid var(--g-sand); border-bottom: 0; border-radius: 2px 2px 0 0; }
+body.gilda-owner .woocommerce-report-table .components-card__body { background: #FFFFFF; border: 1px solid var(--g-sand); border-radius: 0 0 2px 2px; }
+body.gilda-owner .woocommerce-report-table .components-card__footer { background: transparent; border: 0; margin: 0 0 24px; order: -1; padding: 0; }
+body.gilda-owner .woocommerce-table__summary { background: transparent; border: 0; box-sizing: border-box; display: grid; gap: 16px; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; width: 100%; }
+@media (max-width: 1100px) { body.gilda-owner .woocommerce-table__summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+body.gilda-owner .woocommerce-table__summary .woocommerce-table__summary-item { align-items: flex-start; background: #FFFFFF; border: 1px solid var(--g-sand); border-radius: 2px; box-sizing: border-box; display: flex; flex-direction: column-reverse; gap: 14px; justify-content: space-between; margin: 0; padding: 24px; text-align: left; } /* rótulo no topo, número no pé (alinhados entre os cards) */
+body.gilda-owner .woocommerce-table__summary .woocommerce-table__summary-value { color: var(--g-ink); font: 400 clamp(30px, 2.3vw, 48px)/1.05 var(--g-serif); white-space: nowrap; }
+body.gilda-owner .woocommerce-table__summary .woocommerce-table__summary-label { color: var(--g-graphite); font: 500 14px/1.3 var(--g-sans); letter-spacing: 1.5px; text-transform: uppercase; }
+body.gilda-owner .woocommerce-table__summary .woocommerce-table__summary-item:first-child { background: var(--g-terra); border-color: var(--g-terra); }
+body.gilda-owner .woocommerce-table__summary .woocommerce-table__summary-item:first-child .woocommerce-table__summary-value,
+body.gilda-owner .woocommerce-table__summary .woocommerce-table__summary-item:first-child .woocommerce-table__summary-label { color: var(--g-cream); }
+/* Tabela de clientes com letra de leitura */
+body.gilda-owner .woocommerce-table__table th,
+body.gilda-owner .woocommerce-table__table td,
+body.gilda-owner .woocommerce-table__table td a,
+body.gilda-owner .woocommerce-table__table th button { font-size: 15px; }
+body.gilda-owner .woocommerce-table__table td { padding-bottom: 14px; padding-top: 14px; }
+body.gilda-owner .woocommerce-report-table .components-card__header h2,
+body.gilda-owner .woocommerce-report-table .woocommerce-table__title { font: 400 22px var(--g-serif); }
+@media (max-width: 600px) {
+	body.gilda-owner .woocommerce-table__summary { gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	body.gilda-owner .woocommerce-table__summary .woocommerce-table__summary-item { padding: 16px; }
+	body.gilda-owner .woocommerce-table__summary .woocommerce-table__summary-value { font-size: 24px; }
+
+	body.gilda-owner .woocommerce-table__summary .woocommerce-table__summary-label { font-size: 13px; letter-spacing: 1px; }
+}
+
+/* Botões desligados (ex.: "Aplicar" sem ação escolhida): apagados e sem clique */
+body.gilda-owner.wp-core-ui .button:disabled,
+body.gilda-owner.wp-core-ui .button[disabled],
+body.gilda-owner .wp-core-ui .button:disabled { background: var(--g-linen) !important; border-color: var(--g-sand) !important; color: #6B6B6B !important; cursor: not-allowed; opacity: 1; }

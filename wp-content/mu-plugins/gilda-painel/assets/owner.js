@@ -317,6 +317,32 @@
 		return ask( 'prompt', message, value );
 	};
 
+	/* Listas: "Aplicar" das ações em massa só fica clicável depois de escolher uma ação (sem isso o
+	   WordPress mostrava "Please select a bulk action to perform."). */
+	function syncBulk( select ) {
+		var box = select.closest( '.bulkactions' ) || select.parentNode;
+		var button = box && box.querySelector( 'input.action, button.action' );
+		if ( ! button ) {
+			return;
+		}
+		var none = ! select.value || '-1' === select.value;
+		button.disabled = none;
+		button.title = none ? 'Escolha uma ação em "Ações em massa" primeiro' : '';
+	}
+	document.addEventListener( 'change', function ( event ) {
+		if ( event.target.matches && event.target.matches( '.bulkactions select' ) ) {
+			syncBulk( event.target );
+		}
+	} );
+	function syncAllBulk() {
+		document.querySelectorAll( '.bulkactions select' ).forEach( syncBulk );
+	}
+	if ( 'loading' === document.readyState ) {
+		document.addEventListener( 'DOMContentLoaded', syncAllBulk );
+	} else {
+		syncAllBulk();
+	}
+
 	/* Links das dicas: "Reembolso" leva até o botão e o destaca (data-gilda-scroll=".refund-items"). */
 	document.addEventListener( 'click', function ( event ) {
 		var link = event.target.closest && event.target.closest( '[data-gilda-scroll]' );
