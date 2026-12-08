@@ -187,6 +187,41 @@ body.woocommerce-account .woocommerce-MyAccount-content table td {
 }
 body.woocommerce-account .woocommerce-MyAccount-content table tr:last-child td { border-bottom: 0; }
 
+/* Lista de pedidos: fotos das peças de cada pedido (coluna "Peças", em leque) e botões compactos */
+body.woocommerce-account table.woocommerce-orders-table th,
+body.woocommerce-account table.woocommerce-orders-table td { padding-left: 10px; padding-right: 10px; }
+body.woocommerce-account table.woocommerce-orders-table .woocommerce-orders-table__header-gilda-items,
+body.woocommerce-account table.woocommerce-orders-table .woocommerce-orders-table__cell-gilda-items { white-space: nowrap; width: 1%; }
+body.woocommerce-account .gilda-order-thumbs { align-items: center; display: flex; padding-left: 14px; }
+body.woocommerce-account .gilda-order-thumbs > a { box-shadow: 0 0 0 2px var(--gilda-acc-cream), 0 2px 6px rgba(36, 26, 22, .12); flex: 0 0 auto; height: 60px; margin-left: -14px; position: relative; text-decoration: none; transition: transform .2s ease; width: 48px; }
+body.woocommerce-account .gilda-order-thumbs > a:hover { transform: translateY(-3px); z-index: 5; }
+body.woocommerce-account .woocommerce-MyAccount-content .gilda-order-thumbs > a,
+body.woocommerce-account .woocommerce-MyAccount-content .gilda-order-thumbs > a:hover { border-bottom: 0; color: var(--gilda-acc-ink); text-decoration: none !important; }
+/* Celular (a tabela vira lista com rótulo à esquerda): fotos à direita, como os outros valores */
+@media (max-width: 768px) {
+	body.woocommerce-account table.woocommerce-orders-table .woocommerce-orders-table__cell-gilda-items { width: auto; }
+	body.woocommerce-account .woocommerce-orders-table__cell-gilda-items .gilda-order-thumbs { justify-content: flex-end; }
+}
+body.woocommerce-account .gilda-order-thumbs .gilda-order-thumb { background: var(--gilda-acc-cream); display: block; overflow: hidden; }
+body.woocommerce-account .gilda-order-thumbs .gilda-order-thumb img { display: block; height: 100%; object-fit: cover; width: 100%; }
+body.woocommerce-account .gilda-order-thumbs .gilda-order-thumbs__more { align-items: center; background: var(--gilda-acc-linen); color: var(--gilda-acc-ink); display: flex; font: 500 13px/1 var(--gilda-acc-sans); justify-content: center; }
+body.woocommerce-account .woocommerce-orders-table__cell-order-actions { min-width: 120px; }
+body.woocommerce-account .woocommerce-orders-table__cell-order-actions .button {
+	align-items: center;
+	box-sizing: border-box;
+	display: flex;
+	font-size: 11.5px;
+	justify-content: center;
+	letter-spacing: 1.2px;
+	line-height: 1.2;
+	margin: 0 0 6px;
+	min-height: 38px;
+	padding: 8px 12px;
+	white-space: nowrap;
+	width: 100%;
+}
+body.woocommerce-account .woocommerce-orders-table__cell-order-actions .button:last-child { margin-bottom: 0; }
+
 /* Painel vazio / mensagens informativas */
 body.woocommerce-account .woocommerce-MyAccount-content .woocommerce-Message,
 body.woocommerce-account .woocommerce-MyAccount-content .woocommerce-info {
@@ -409,6 +444,59 @@ function gilda_account_menu_items( $items ) {
 	return $ordered;
 }
 add_filter( 'woocommerce_account_menu_items', 'gilda_account_menu_items' );
+
+/**
+ * Lista de pedidos da cliente: coluna "Peças" com as fotos do que foi comprado (até 3; com mais, 2 e "+N").
+ * Cada foto leva ao pedido. Peça apagada da loja: imagem padrão do WooCommerce.
+ */
+add_filter(
+	'woocommerce_account_orders_columns',
+	static function ( $columns ) {
+		$out = array();
+		foreach ( $columns as $key => $label ) {
+			$out[ $key ] = $label;
+			if ( 'order-number' === $key ) {
+				$out['gilda-items'] = __( 'Peças', 'gilda' );
+			}
+		}
+		return isset( $out['gilda-items'] ) ? $out : array( 'gilda-items' => __( 'Peças', 'gilda' ) ) + $columns;
+	}
+);
+
+add_action(
+	'woocommerce_my_account_my_orders_column_gilda-items',
+	static function ( $order ) {
+		if ( ! $order instanceof WC_Order ) {
+			return;
+		}
+		$items = array_values( $order->get_items() );
+		// Até 3 espaços: com até 3 peças, todas; com mais, 2 fotos e o "+N" (a tabela cabe na área da conta).
+		$shown = array_slice( $items, 0, count( $items ) > 3 ? 2 : 3 );
+		$url   = $order->get_view_order_url();
+		echo '<div class="gilda-order-thumbs">';
+		foreach ( $shown as $item ) {
+			$product = $item->get_product();
+			$name    = $item->get_name();
+			$image   = $product ? $product->get_image( 'woocommerce_thumbnail', array( 'alt' => $name, 'loading' => 'lazy' ) ) : wc_placeholder_img( 'woocommerce_thumbnail', array( 'alt' => $name ) );
+			printf(
+				'<a class="gilda-order-thumb" href="%1$s" title="%2$s">%3$s</a>',
+				esc_url( $url ),
+				esc_attr( sprintf( '%s × %d', $name, $item->get_quantity() ) ),
+				wp_kses_post( $image )
+			);
+		}
+		$more = count( $items ) - count( $shown );
+		if ( $more > 0 ) {
+			printf(
+				'<a class="gilda-order-thumbs__more" href="%1$s" title="%2$s">+%3$d</a>',
+				esc_url( $url ),
+				esc_attr( sprintf( /* translators: %d: number of other pieces */ _n( 'Mais %d peça', 'Mais %d peças', $more, 'gilda' ), $more ) ),
+				(int) $more
+			);
+		}
+		echo '</div>';
+	}
+);
 
 /**
  * Página inicial da conta: abre em "Detalhes da conta" no lugar do painel.
