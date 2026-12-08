@@ -3319,6 +3319,12 @@ body:has(#wc-sumup-payment-modal.modal:not(.disabled)) #gilda-consent { visibili
 /* QR Code do Pix: um pouco menor (o plugin fixa 250px) e com moldura fina */
 #wc-sumup-payment-modal div[data-testid="scannable-barcode"] { border: 1px solid var(--gilda-sand); display: inline-block; padding: 8px; background: var(--gilda-white); }
 #wc-sumup-payment-modal div[data-testid="scannable-barcode"] > img { height: 210px !important; }
+/* Depois de "Pagar", enquanto a SumUp processa (a janela dela fica vazia): checkout.js liga esta mensagem */
+#wc-sumup-payment-modal .gilda-sumup-loading { align-items: center; color: var(--gilda-ink); display: flex; flex-direction: column; font: 400 15px/1.5 var(--gilda-sans); gap: 14px; padding: 24px 8px 12px; text-align: center; }
+#wc-sumup-payment-modal .gilda-sumup-loading[hidden] { display: none; }
+#wc-sumup-payment-modal .gilda-sumup-loading__spinner { animation: gilda-sumup-spin .9s linear infinite; border: 3px solid var(--gilda-sand); border-radius: 50%; border-top-color: var(--gilda-terracotta); height: 32px; width: 32px; }
+@keyframes gilda-sumup-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #wc-sumup-payment-modal .gilda-sumup-loading__spinner { animation-duration: 3s; } }
 /* Pix: sem o "Mostrar" (exibia o código copia e cola em texto); o botão "Copiar código" continua */
 #wc-sumup-payment-modal [data-testid="pending_screen_content_to_reveal"] { display: none !important; }
 /* sem o "feito por SumUp" (o checkout.js também desliga pela opção showFooter da SumUp) */

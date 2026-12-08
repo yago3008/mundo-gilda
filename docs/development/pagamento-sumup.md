@@ -37,6 +37,12 @@ foi definido; o plugin não sabe dar desconto só no Pix. Por isso a escolha vem
   cobrança na SumUp (no máximo a cada 15 s por pedido, pelo mesmo caminho do aviso) e, pago, leva a cliente para
   "pedido recebido". No Pix, a janela avisa que a página segue sozinha depois do pagamento.
 - Janela no estilo da loja e sem o "feito por SumUp" (opção `showFooter` da SumUp e CSS em `theme.css`).
+- **Parcelas:** o plugin manda `showInstallments` como `"1"` (o WordPress converte `true` em `"1"`) e o script dele só
+  aceita `true`/`"true"`, então o seletor de parcelas nunca aparecia no checkout clássico. O `checkout.js` corrige ao
+  abrir a janela (só no cartão): `showInstallments: true` e `maxInstallments` da tela do plugin (4). Conferido em
+  08/12/2026: o campo "Parcelas" aparece com 1 a 4.
+- Depois de "Pagar", enquanto a SumUp processa (a janela dela fica vazia), aparece "Processando o pagamento… não
+  feche esta janela".
 - Só aparece com a SumUp conectada e o "Ativar PIX?" ligado. Desligando o Pix no plugin, some a escolha e o desconto.
 
 Os campos do cartão são da própria SumUp: o número do cartão vai direto para ela e nunca passa pelo nosso servidor.

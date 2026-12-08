@@ -38,6 +38,14 @@
 		S.mount = function ( conf ) {
 			conf = conf || {};
 			conf.showFooter = false; // sem o "feito por SumUp"
+			// Parcelas: o plugin manda showInstallments como "1" (o WordPress converte true em "1") e o script dele só
+			// aceita true/"true", então o seletor de parcelas nunca aparecia. Corrige aqui (só no cartão).
+			var params = window.sumup_gateway_params || {};
+			var wantsInstallments = [ true, 1, '1', 'true', 'yes' ].indexOf( params.showInstallments ) !== -1;
+			if ( wantsInstallments && choice() !== 'pix' ) {
+				conf.showInstallments = true;
+				conf.maxInstallments = parseInt( params.maxInstallments, 10 ) || 1;
+			}
 			var previous = conf.onPaymentMethodsLoad;
 			conf.onPaymentMethodsLoad = function ( e ) {
 				var ids = typeof previous === 'function' ? previous( e ) : undefined;
@@ -109,6 +117,48 @@
 			} );
 		}, 4000 );
 	}
+
+	/* Depois de "Pagar", a SumUp esvazia a janela enquanto processa o cartão (e prepara a verificação do banco):
+	 * sobrava só a moldura. Enquanto o conteúdo dela estiver vazio, mostra "Processando o pagamento…". */
+	var submitted = false;
+	document.addEventListener( 'click', function ( e ) {
+		if ( e.target.closest && e.target.closest( '#sumup-card [data-sumup-id="submit_button"]' ) ) {
+			submitted = true;
+		}
+	}, true );
+
+	function loader() {
+		var card = document.getElementById( 'sumup-card' );
+		if ( ! card ) {
+			return null;
+		}
+		var el = card.querySelector( '.gilda-sumup-loading' );
+		if ( ! el ) {
+			el = document.createElement( 'div' );
+			el.className = 'gilda-sumup-loading';
+			el.setAttribute( 'role', 'status' );
+			el.setAttribute( 'aria-live', 'polite' );
+			el.hidden = true;
+			el.innerHTML = '<span class="gilda-sumup-loading__spinner" aria-hidden="true"></span><span class="gilda-sumup-loading__text">Processando o pagamento… não feche esta janela.</span>';
+			card.appendChild( el );
+		}
+		return el;
+	}
+
+	setInterval( function () {
+		var el = loader();
+		if ( ! el ) {
+			return;
+		}
+		if ( ! modalOpen() ) {
+			submitted = false;
+			el.hidden = true;
+			return;
+		}
+		var widget = document.querySelector( '#sumup-card [data-sumup-id="widget__container"]' );
+		var empty = ! widget || ! widget.offsetParent || widget.getBoundingClientRect().height < 60;
+		el.hidden = ! ( submitted && empty );
+	}, 300 );
 
 	if ( ! patchSumUp() ) {
 		var tries = 0;
