@@ -115,6 +115,10 @@
 .gilda-tag { border-radius: 2px; font-size: 13px; font-weight: 500; letter-spacing: 1px; padding: 6px 10px; text-transform: uppercase; white-space: nowrap; }
 .gilda-tag--ok { background: var(--g-ok-bg); color: var(--g-ok); }
 .gilda-tag--draft { background: var(--g-linen); color: var(--g-ink); }
+.gilda-tag--err { background: #FBEAEA; color: var(--g-err); }
+.gilda-maintenance.is-on { border-color: var(--g-err); box-shadow: inset 4px 0 0 var(--g-err); }
+.gilda-maintenance__status { font-size: 16px; line-height: 1.5; margin: 0; }
+.gilda-maintenance__status .gilda-tag { margin-right: 6px; }
 .gilda-pill { background: var(--g-cream); border: 1px solid var(--g-terra); border-radius: 2px; color: var(--g-terra); font-size: 15px; font-weight: 500; padding: 8px 12px; white-space: nowrap; }
 .gilda-pill.is-ok { border-color: var(--g-ok); color: var(--g-ok); }
 

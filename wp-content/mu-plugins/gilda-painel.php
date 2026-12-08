@@ -35,6 +35,7 @@ require GILDA_PAINEL_DIR . 'role.php';
 require GILDA_PAINEL_DIR . 'login.php';
 require GILDA_PAINEL_DIR . 'traducoes.php';
 require GILDA_PAINEL_DIR . 'vendas.php';
+require GILDA_PAINEL_DIR . 'manutencao.php';
 
 if ( is_admin() ) {
 	require GILDA_PAINEL_DIR . 'admin-skin.php';

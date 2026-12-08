@@ -260,8 +260,10 @@ function gilda_store_screen(): void {
 					<button type="submit" class="gilda-btn gilda-btn--big">Salvar dados da loja</button>
 					<p class="gilda-publish__note">O rodapé, a faixa de avisos e o logo mudam na hora, em todas as páginas.</p>
 				</section>
+				<?php do_action( 'gilda_store_side' ); // cartão "Site em manutenção" (manutencao.php) ?>
 			</aside>
 		</form>
+		<?php do_action( 'gilda_store_after_form' ); // formulário próprio da manutenção (fora do principal) ?>
 	</div>
 	<?php
 }

@@ -180,6 +180,16 @@ Clique em **Salvar dados da loja**. O site já mostra as informações novas.
 
 O logo, o WhatsApp, o e-mail, o Instagram, a razão social e o CNPJ também vão no **rodapé de todos os e-mails** da loja.
 
+## Site em manutenção
+
+Em **Dados da loja**, na coluna da direita, o cartão **Site em manutenção** fecha a loja por um tempo, com uma tela da GILDA; ("estamos ajustando a costura;") e os botões de WhatsApp e Instagram.
+
+- Marque **Mostrar a tela de manutenção para as clientes**, escreva (se quiser) a **Previsão de volta** e clique em **Salvar manutenção**. O painel pede confirmação antes de fechar a loja.
+- Enquanto estiver ligado, as clientes não conseguem comprar. Vocês, logadas, continuam vendo o site normal, com um selo no canto avisando, e o painel mostra um aviso no alto de todas as telas.
+- Para desligar, desmarque e salve de novo.
+- **Ver como fica a tela ↗** mostra a tela de manutenção sem fechar a loja.
+- Os pagamentos e avisos da SumUp continuam chegando, e o Google entende que é uma parada rápida (não tira a loja da busca).
+
 ## E-mails
 
 **E-mails** mostra tudo o que o site manda por e-mail, separado em **Para a cliente** (pedido confirmado, envio pelos Correios, reembolso, avise-me, boas-vindas, senha…) e **Para vocês** (nova venda, pedido cancelado, pagamento não aprovado).
