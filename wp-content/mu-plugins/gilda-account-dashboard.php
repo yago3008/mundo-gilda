@@ -399,6 +399,78 @@ body.woocommerce-account .woocommerce-MyAccount-content .woocommerce-Message,
 body.woocommerce-account .woocommerce-MyAccount-content .woocommerce-info,
 body.woocommerce-account .woocommerce-notices-wrapper .woocommerce-message,
 body.woocommerce-account .woocommerce-notices-wrapper .woocommerce-info { font-size: 16px; }
+
+/* ----- Cartões (12/2026: "muito chapada, só uma cor ao fundo e as informações jogadas") -----
+ * Detalhes da conta e Senha num cartão claro sobre o creme: título curto, campos em grupos com título e o
+ * botão num rodapé. A coluna da esquerda vira um painel em tom linho (só no computador; no celular ela é
+ * a fileira de abas). Modelos em mu-plugins/gilda-account-details/. */
+body.woocommerce-account .gilda-account-card {
+	background: var(--gilda-acc-white);
+	border: 1px solid var(--gilda-sand, #d9d3c2);
+	border-radius: 2px;
+	box-shadow: 0 1px 0 rgba(36, 26, 22, .03), 0 18px 40px -28px rgba(36, 26, 22, .22);
+	box-sizing: border-box;
+	margin: 0 !important;
+	padding: clamp(24px, 3.4vw, 44px) clamp(20px, 3.4vw, 48px) 0;
+}
+body.woocommerce-account .gilda-account-card__head { border-bottom: 1px solid var(--gilda-acc-linen); margin: 0 0 30px; padding: 0 0 22px; }
+body.woocommerce-account .woocommerce-MyAccount-content .gilda-account-card__eyebrow { color: var(--gilda-acc-terracotta); font: 500 13px/1.2 var(--gilda-acc-sans); letter-spacing: .18em; margin: 0 0 10px; text-transform: uppercase; }
+body.woocommerce-account .woocommerce-MyAccount-content .gilda-account-card__lead { color: var(--gilda-acc-ink-soft); font: italic 400 19px/1.45 var(--gilda-acc-serif); margin: 0; max-width: 56ch; }
+body.woocommerce-account .woocommerce-MyAccount-content .gilda-account-card fieldset.gilda-account-card__group { background: none; border: 0 !important; border-radius: 0; box-shadow: none; margin: 0 0 12px !important; min-width: 0; padding: 0 !important; }
+body.woocommerce-account .woocommerce-MyAccount-content .gilda-account-card fieldset.gilda-account-card__group + fieldset.gilda-account-card__group { border-top: 1px solid var(--gilda-acc-linen) !important; padding-top: 28px !important; }
+body.woocommerce-account .gilda-account-card__group > legend:not(.screen-reader-text) {
+	align-items: center;
+	color: var(--gilda-acc-ink);
+	display: flex;
+	float: left; /* legenda dentro do fluxo: o primeiro campo vem logo abaixo */
+	font: 400 22px/1.2 var(--gilda-acc-display);
+	gap: 12px;
+	margin: 0 0 20px;
+	padding: 0;
+	width: 100%;
+}
+body.woocommerce-account .gilda-account-card__group > legend:not(.screen-reader-text)::before { background: var(--gilda-acc-terracotta); border-radius: 50%; content: ""; flex: none; height: 7px; width: 7px; }
+body.woocommerce-account .gilda-account-card__group > legend + * { clear: both; }
+/* Campos em duas colunas (grade, sem os floats do WooCommerce) */
+body.woocommerce-account .gilda-account-card__group { column-gap: 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+body.woocommerce-account .gilda-account-card__group > legend,
+body.woocommerce-account .gilda-account-card__group > .clear,
+body.woocommerce-account .gilda-account-card__group > .form-row-wide,
+body.woocommerce-account .gilda-account-card__group > :not(.form-row) { grid-column: 1 / -1; }
+body.woocommerce-account .gilda-account-card__group > .clear { display: none; }
+body.woocommerce-account .gilda-account-card .form-row { float: none !important; margin-bottom: 22px; width: auto !important; }
+body.woocommerce-account .gilda-account-card .form-row label { color: var(--gilda-acc-ink); font-weight: 500; }
+body.woocommerce-account .woocommerce-MyAccount-content .gilda-account-card input.input-text { background: #FFFFFF; border: 1px solid var(--gilda-sand, #d9d3c2); border-radius: 2px; transition: border-color .15s, box-shadow .15s; }
+body.woocommerce-account .woocommerce-MyAccount-content .gilda-account-card input.input-text:hover { border-color: #b9ae97; }
+body.woocommerce-account .woocommerce-MyAccount-content .gilda-account-card input.input-text:focus { border-color: var(--gilda-acc-terracotta); box-shadow: 0 0 0 3px rgba(119, 39, 12, .12); outline: none; }
+body.woocommerce-account .gilda-account-card .form-row em { color: var(--gilda-acc-ink-soft); display: block; margin-top: 8px; }
+/* Rodapé do cartão: botão à direita, fundo levemente diferente */
+body.woocommerce-account .woocommerce-MyAccount-content .gilda-account-card__foot {
+	align-items: center;
+	background: var(--gilda-acc-cream);
+	border-top: 1px solid var(--gilda-acc-linen);
+	display: flex;
+	justify-content: flex-end;
+	margin: 18px calc(-1 * clamp(20px, 3.4vw, 48px)) 0;
+	padding: 20px clamp(20px, 3.4vw, 48px);
+}
+body.woocommerce-account .woocommerce-MyAccount-content .gilda-account-card__foot .woocommerce-Button { margin: 0 !important; min-width: 260px; width: auto; }
+/* Coluna da esquerda: painel em tom linho */
+@media (min-width: 783px) {
+	body.woocommerce-account .gilda-account-side {
+		background: color-mix(in srgb, var(--gilda-acc-linen) 55%, var(--gilda-acc-cream));
+		border: 1px solid var(--gilda-acc-linen);
+		border-radius: 2px;
+		box-sizing: border-box;
+		padding: 30px 18px 18px;
+	}
+	body.woocommerce-account .gilda-account-side__hello { border-bottom-color: rgba(36, 26, 22, .12); margin-left: 8px; margin-right: 8px; }
+}
+@media (max-width: 782px) {
+	body.woocommerce-account .gilda-account-card__group { grid-template-columns: minmax(0, 1fr); }
+	body.woocommerce-account .woocommerce-MyAccount-content .gilda-account-card__foot .woocommerce-Button { min-width: 0; width: 100%; }
+	body.woocommerce-account .gilda-account-card__group > legend:not(.screen-reader-text) { font-size: 20px; }
+}
 </style>
 	<?php
 }
