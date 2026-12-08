@@ -317,6 +317,587 @@
 		return ask( 'prompt', message, value );
 	};
 
+	/* ------------------------------------------------------------------------------------------
+	 * Caixa de seleção da GILDA; (a mesma ideia do filtro de capítulo do site, gilda.js
+	 * initCustomSelect): botão + lista no visual da marca. O <select> continua no formulário,
+	 * escondido: é ele que vai no envio, que os scripts leem e que recebe o "change".
+	 * Teclado: setas, Home/End, PageUp/PageDown, Enter/Espaço escolhem, Esc fecha, letras pulam
+	 * para a opção. Leitores de tela: listbox/option com aria-activedescendant.
+	 * Fica de fora: seleção múltipla, campos com busca do WooCommerce (select2), a edição rápida, a
+	 * biblioteca de mídia e o endereço do pedido (o WooCommerce mexe neles por script).
+	 * ------------------------------------------------------------------------------------------ */
+	var SKIP_SELECT = [
+		'[multiple]', '[data-gilda-native]', '.select2-hidden-accessible', '.wc-enhanced-select',
+		'.wc-customer-search', '.enhanced', '.gilda-select-native',
+		'#inlineedit select', '.inline-edit-row select', '.media-modal select', '.media-frame select',
+		'#order_data select', '.woocommerce_order_items select', '.wc-backbone-modal select', '.gilda-dialog select',
+	].join( ',' );
+	var FULL_WIDTH = '.gilda-input, .gilda-field select, .gilda-label select, .form-field select, .form-table select, .gilda-panel select, #woocommerce-order-actions select, #woocommerce-order-notes select, .postbox select';
+	// (nas listas a caixa tem pelo menos a largura do select original e cresce com o texto)
+	var selectUid = 0;
+
+	function plain( text ) {
+		return String( text || '' ).normalize( 'NFD' ).replace( /[̀-ͯ]/g, '' ).toLowerCase();
+	}
+
+	function enhanceSelect( select ) {
+		if ( select.dataset.gildaSelect || select.matches( SKIP_SELECT ) || ( select.size && select.size > 1 ) || 'none' === getComputedStyle( select ).display ) {
+			return; // escondido de propósito (ex.: filtros técnicos em owner.css): continua escondido
+		}
+		select.dataset.gildaSelect = '1';
+		var uid = 'gilda-select-' + ++selectUid;
+		var full = select.matches( FULL_WIDTH );
+		var width = select.getBoundingClientRect().width;
+
+		var wrap = document.createElement( 'span' );
+		wrap.className = 'gilda-select' + ( full ? ' gilda-select--full' : '' );
+		if ( ! full && width ) {
+			wrap.style.minWidth = Math.max( 120, Math.ceil( width ) ) + 'px';
+		}
+		var button = document.createElement( 'button' );
+		button.type = 'button';
+		button.className = 'gilda-select__button';
+		button.id = uid + '-button';
+		button.setAttribute( 'aria-haspopup', 'listbox' );
+		button.setAttribute( 'aria-expanded', 'false' );
+		button.setAttribute( 'aria-controls', uid + '-list' );
+		var list = document.createElement( 'ul' );
+		list.className = 'gilda-select__list';
+		list.id = uid + '-list';
+		list.setAttribute( 'role', 'listbox' );
+		list.tabIndex = -1;
+		list.hidden = true;
+
+		// Nome: o <label> do campo (for="id" ou em volta), senão o aria-label/title do select.
+		var label = ( select.id && document.querySelector( 'label[for="' + CSS.escape( select.id ) + '"]' ) ) || select.closest( 'label' );
+		var name = '';
+		if ( label ) {
+			var copy = label.cloneNode( true );
+			copy.querySelectorAll( 'select, .gilda-select, .description, small' ).forEach( function ( n ) { n.remove(); } );
+			name = copy.textContent.replace( /\s+/g, ' ' ).trim();
+			if ( label.htmlFor === select.id && select.id ) {
+				label.htmlFor = button.id; // clicar no rótulo abre a caixa
+			}
+		}
+		name = name || select.getAttribute( 'aria-label' ) || select.title || '';
+		var nameEl = null;
+		if ( name ) {
+			nameEl = document.createElement( 'span' );
+			nameEl.className = 'screen-reader-text';
+			nameEl.id = uid + '-name';
+			nameEl.textContent = name;
+			button.setAttribute( 'aria-labelledby', nameEl.id + ' ' + button.id );
+			list.setAttribute( 'aria-labelledby', nameEl.id );
+		}
+
+		// "Capítulo 2 — Nome": a primeira parte vira um rótulo pequeno (como no site).
+		function parts( text ) {
+			var i = text.indexOf( ' — ' );
+			return i > 0 ? [ text.slice( 0, i ), text.slice( i + 3 ) ] : [ '', text ];
+		}
+		function fill( el, text ) {
+			var p = parts( text );
+			el.textContent = '';
+			if ( p[ 0 ] ) {
+				var k = document.createElement( 'span' );
+				k.className = 'gilda-select__kicker';
+				k.textContent = p[ 0 ];
+				el.appendChild( k );
+			}
+			var n = document.createElement( 'span' );
+			n.className = 'gilda-select__name';
+			n.textContent = p[ 1 ];
+			el.appendChild( n );
+		}
+
+		var items = []; // { li, index }
+		var active = -1;
+		function build() {
+			list.textContent = '';
+			items = [];
+			Array.prototype.forEach.call( select.children, function ( child ) {
+				if ( 'OPTGROUP' === child.tagName ) {
+					var head = document.createElement( 'li' );
+					head.className = 'gilda-select__group';
+					head.setAttribute( 'role', 'presentation' );
+					head.textContent = child.label;
+					list.appendChild( head );
+					Array.prototype.forEach.call( child.children, addOption );
+				} else if ( 'OPTION' === child.tagName ) {
+					addOption( child );
+				}
+			} );
+		}
+		function addOption( opt ) {
+			if ( opt.hidden ) {
+				return;
+			}
+			var li = document.createElement( 'li' );
+			li.className = 'gilda-select__option';
+			li.id = uid + '-opt-' + opt.index;
+			li.setAttribute( 'role', 'option' );
+			if ( opt.disabled ) {
+				li.setAttribute( 'aria-disabled', 'true' );
+			}
+			fill( li, opt.textContent.replace( /\s+/g, ' ' ).trim() );
+			list.appendChild( li );
+			items.push( { li: li, index: opt.index } );
+		}
+		function render() {
+			var opt = select.options[ select.selectedIndex ];
+			var value = document.createElement( 'span' );
+			value.className = 'gilda-select__value';
+			fill( value, opt ? opt.textContent.replace( /\s+/g, ' ' ).trim() : '' );
+			button.textContent = '';
+			button.appendChild( value );
+			button.insertAdjacentHTML( 'beforeend', '<svg class="gilda-select__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>' );
+			button.classList.toggle( 'is-placeholder', ! select.value || '-1' === select.value );
+			button.disabled = select.disabled;
+			items.forEach( function ( item ) {
+				item.li.setAttribute( 'aria-selected', item.index === select.selectedIndex ? 'true' : 'false' );
+			} );
+		}
+		function enabledFrom( pos, step ) {
+			for ( var i = pos; i >= 0 && i < items.length; i += step ) {
+				if ( 'true' !== items[ i ].li.getAttribute( 'aria-disabled' ) ) {
+					return i;
+				}
+			}
+			return -1;
+		}
+		function setActive( pos, step ) {
+			pos = Math.max( 0, Math.min( items.length - 1, pos ) );
+			var found = enabledFrom( pos, step || 1 );
+			if ( found < 0 ) {
+				found = enabledFrom( pos, -( step || 1 ) );
+			}
+			if ( found < 0 ) {
+				return;
+			}
+			active = found;
+			items.forEach( function ( item, k ) { item.li.classList.toggle( 'is-active', k === active ); } );
+			list.setAttribute( 'aria-activedescendant', items[ active ].li.id );
+			// Rola só a lista (scrollIntoView rolaria também as caixas do WordPress em volta).
+			var li = items[ active ].li;
+			if ( li.offsetTop < list.scrollTop ) {
+				list.scrollTop = li.offsetTop - 6;
+			} else if ( li.offsetTop + li.offsetHeight > list.scrollTop + list.clientHeight ) {
+				list.scrollTop = li.offsetTop + li.offsetHeight - list.clientHeight + 6;
+			}
+		}
+		// A lista aberta fica presa à tela (position: fixed), por cima de tudo: as caixas do WordPress e
+		// do WooCommerce cortavam o que passava da borda delas.
+		function positionList() {
+			var box = button.getBoundingClientRect();
+			var below = window.innerHeight - box.bottom;
+			var height = Math.min( list.scrollHeight, 340 );
+			var up = below < height + 16 && box.top > below;
+			wrap.classList.toggle( 'is-up', up );
+			list.style.minWidth = box.width + 'px';
+			list.style.left = Math.max( 8, Math.min( box.left, window.innerWidth - list.offsetWidth - 8 ) ) + 'px';
+			list.style.top = up ? 'auto' : ( box.bottom + 6 ) + 'px';
+			list.style.bottom = up ? ( window.innerHeight - box.top + 6 ) + 'px' : 'auto';
+		}
+		function follow() {
+			if ( list.hidden ) {
+				return;
+			}
+			var box = button.getBoundingClientRect();
+			if ( box.bottom < 0 || box.top > window.innerHeight ) {
+				close( false );
+			} else {
+				positionList();
+			}
+		}
+		window.addEventListener( 'scroll', follow, true );
+		window.addEventListener( 'resize', follow );
+		function open() {
+			if ( ! list.hidden || select.disabled ) {
+				return;
+			}
+			closeOthers( wrap );
+			render();
+			list.hidden = false;
+			wrap.classList.add( 'is-open' );
+			button.setAttribute( 'aria-expanded', 'true' );
+			positionList();
+			var current = -1;
+			items.forEach( function ( item, k ) { if ( item.index === select.selectedIndex ) { current = k; } } );
+			setActive( Math.max( 0, current ) );
+			list.focus( { preventScroll: true } );
+		}
+		function close( focusButton ) {
+			if ( list.hidden ) {
+				return;
+			}
+			list.hidden = true;
+			wrap.classList.remove( 'is-open', 'is-up' );
+			button.setAttribute( 'aria-expanded', 'false' );
+			if ( false !== focusButton ) {
+				button.focus( { preventScroll: true } );
+			}
+		}
+		wrap.gildaClose = close;
+		function choose( pos ) {
+			var item = items[ pos ];
+			if ( ! item || 'true' === item.li.getAttribute( 'aria-disabled' ) ) {
+				return;
+			}
+			if ( select.selectedIndex !== item.index ) {
+				select.selectedIndex = item.index;
+				select.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+				select.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+			}
+			render();
+			close();
+		}
+
+		var typed = '';
+		var typedAt = 0;
+		function typeahead( key ) {
+			var now = Date.now();
+			typed = ( now - typedAt > 700 ? '' : typed ) + plain( key );
+			typedAt = now;
+			var start = typed.length > 1 ? active : active + 1;
+			for ( var n = 0; n < items.length; n++ ) {
+				var k = ( start + n ) % items.length;
+				if ( plain( items[ k ].li.textContent ).indexOf( typed ) === 0 && 'true' !== items[ k ].li.getAttribute( 'aria-disabled' ) ) {
+					setActive( k );
+					return;
+				}
+			}
+		}
+
+		button.addEventListener( 'click', function () {
+			if ( list.hidden ) { open(); } else { close(); }
+		} );
+		button.addEventListener( 'keydown', function ( e ) {
+			if ( [ 'ArrowDown', 'ArrowUp', 'Enter', ' ' ].indexOf( e.key ) > -1 ) {
+				e.preventDefault();
+				open();
+			}
+		} );
+		list.addEventListener( 'keydown', function ( e ) {
+			var keys = { ArrowDown: [ active + 1, 1 ], ArrowUp: [ active - 1, -1 ], Home: [ 0, 1 ], End: [ items.length - 1, -1 ], PageDown: [ active + 6, 1 ], PageUp: [ active - 6, -1 ] };
+			if ( e.key in keys ) {
+				e.preventDefault();
+				setActive( keys[ e.key ][ 0 ], keys[ e.key ][ 1 ] );
+			} else if ( 'Enter' === e.key || ' ' === e.key ) {
+				e.preventDefault();
+				choose( active );
+			} else if ( 'Escape' === e.key ) {
+				e.preventDefault();
+				e.stopPropagation();
+				close();
+			} else if ( 'Tab' === e.key ) {
+				close( false );
+			} else if ( 1 === e.key.length && ! e.ctrlKey && ! e.metaKey && ! e.altKey ) {
+				typeahead( e.key );
+			}
+		} );
+		list.addEventListener( 'mousemove', function ( e ) {
+			var li = e.target.closest( '.gilda-select__option' );
+			var pos = li ? items.findIndex( function ( item ) { return item.li === li; } ) : -1;
+			if ( pos > -1 && pos !== active && 'true' !== li.getAttribute( 'aria-disabled' ) ) {
+				setActive( pos );
+			}
+		} );
+		list.addEventListener( 'click', function ( e ) {
+			// A caixa pode estar dentro de um <label>: sem isto, o clique na opção "clicava" o rótulo, que
+			// abria a lista de novo.
+			e.preventDefault();
+			var li = e.target.closest( '.gilda-select__option' );
+			if ( li ) {
+				choose( items.findIndex( function ( item ) { return item.li === li; } ) );
+			}
+		} );
+		select.addEventListener( 'change', render );
+		if ( select.form ) {
+			select.form.addEventListener( 'reset', function () { setTimeout( render, 0 ); } );
+		}
+		// Opções trocadas por script (ex.: categorias novas) ou campo desligado: refaz a lista.
+		new MutationObserver( function () { build(); render(); } ).observe( select, { childList: true, subtree: true, attributes: true, attributeFilter: [ 'disabled', 'label' ] } );
+
+		select.classList.add( 'gilda-select__native' );
+		select.tabIndex = -1;
+		select.setAttribute( 'aria-hidden', 'true' );
+		select.before( wrap );
+		if ( nameEl ) {
+			wrap.appendChild( nameEl );
+		}
+		wrap.append( button, list, select );
+		build();
+		render();
+	}
+
+	function closeOthers( except ) {
+		document.querySelectorAll( '.gilda-select.is-open' ).forEach( function ( other ) {
+			if ( other !== except && other.gildaClose ) {
+				other.gildaClose( false );
+			}
+		} );
+	}
+	document.addEventListener( 'pointerdown', function ( e ) {
+		if ( ! e.target.closest || ! e.target.closest( '.gilda-select' ) ) {
+			closeOthers( null );
+		}
+	} );
+
+	function enhanceSelects( root ) {
+		( root || document ).querySelectorAll( '#wpbody-content select' ).forEach( function ( select ) {
+			try {
+				enhanceSelect( select );
+			} catch ( err ) {
+				// Se algo der errado, o <select> do navegador continua funcionando.
+			}
+		} );
+	}
+	window.gildaSelect = { enhance: enhanceSelects };
+	if ( 'loading' === document.readyState ) {
+		document.addEventListener( 'DOMContentLoaded', function () { enhanceSelects(); } );
+	} else {
+		enhanceSelects();
+	}
+
+	/* ------------------------------------------------------------------------------------------
+	 * Explicações num botão "?" ao lado do título ou do rótulo, em vez de texto solto na tela.
+	 * O texto original fica na página, escondido: o campo continua apontando para ele
+	 * (aria-describedby) e o "?" mostra o conteúdo atual dele (textos que mudam sozinhos, como o do
+	 * Envio da peça, aparecem atualizados). Ficam visíveis os textos de situação (role="status",
+	 * data-gilda-keep, número do capítulo) e notas com links.
+	 * ------------------------------------------------------------------------------------------ */
+	var HELP = [
+		'.gilda-page-head > .gilda-lead:not(.gilda-chapter-number)',
+		'.gilda-card__intro > span',
+		'.gilda-card__head > .gilda-muted',
+		'.gilda-help:not([role="status"]):not([data-gilda-keep])',
+		'.gilda-publish__note',
+		'.gilda-field .description',
+		'.gilda-field > .gilda-muted',
+		'.gilda-card > p.gilda-muted',
+		'.form-field p.description',
+		'.form-wrap .form-field > p',
+		'.form-field td > p.description',
+		'.form-table td > p.description',
+		'#col-left > .col-wrap > p:first-child',
+		'.form-wrap.edit-term-notes',
+		'.notice.gilda-tip',
+	].join( ',' );
+	var helpUid = 0;
+	var openTip = null;
+
+	function pageTitle() {
+		var all = document.querySelectorAll( '.wrap h1.gilda-display, .wrap h1.wp-heading-inline, .wrap > h1, .woocommerce-layout__header-heading' );
+		for ( var i = 0; i < all.length; i++ ) {
+			if ( all[ i ].offsetParent ) {
+				return all[ i ];
+			}
+		}
+		return all[ 0 ] || null;
+	}
+
+	/** Onde o "?" fica: título da página, rótulo do campo ou título do card. */
+	function helpAnchor( el ) {
+		if ( el.matches( '.gilda-tip, .gilda-page-head > .gilda-lead, #col-left > .col-wrap > p:first-child, .edit-term-notes' ) ) {
+			return pageTitle();
+		}
+		var label = el.closest( '.gilda-label' );
+		if ( label && label !== el ) {
+			return label;
+		}
+		var field = el.closest( '.gilda-field, .form-field, .form-table tr' );
+		if ( field ) {
+			return field.querySelector( ':scope > label, :scope > .gilda-label, :scope > th' ) || field.querySelector( 'label, th, legend' );
+		}
+		var box = el.closest( '.gilda-card__intro, .gilda-card__head' );
+		if ( box ) {
+			return box.querySelector( 'h2, h3' );
+		}
+		var set = el.closest( 'fieldset, .gilda-fieldset' );
+		if ( set ) {
+			var legend = set.querySelector( 'legend, .gilda-label' );
+			if ( legend ) {
+				return legend;
+			}
+		}
+		var card = el.closest( '.postbox, .gilda-card' );
+		if ( card ) {
+			return card.querySelector( '.hndle, .gilda-h2, h2' );
+		}
+		return null;
+	}
+
+	function anchorName( anchor ) {
+		var copy = anchor.cloneNode( true );
+		copy.querySelectorAll( 'input, select, textarea, .gilda-select, .gilda-qm, .screen-reader-text, .gilda-guide__unit, .gilda-help, .gilda-help-source, .description, .gilda-chips, .gilda-sizes, .gilda-stock' ).forEach( function ( n ) { n.remove(); } );
+		return copy.textContent.replace( /\s+/g, ' ' ).trim().replace( /;$/, '' );
+	}
+
+	function closeTip( focusButton ) {
+		if ( ! openTip ) {
+			return;
+		}
+		var tip = openTip;
+		openTip = null;
+		tip.pop.hidden = true;
+		tip.button.setAttribute( 'aria-expanded', 'false' );
+		if ( focusButton ) {
+			tip.button.focus( { preventScroll: true } );
+		}
+	}
+
+	function placeTip( tip ) {
+		var box = tip.button.getBoundingClientRect();
+		var pop = tip.pop;
+		var width = Math.min( 400, window.innerWidth - 24 );
+		pop.style.width = width + 'px';
+		var left = Math.max( 12, Math.min( box.left + box.width / 2 - 28, window.innerWidth - width - 12 ) );
+		pop.style.left = left + 'px';
+		pop.style.setProperty( '--gilda-qm-arrow', Math.max( 14, box.left + box.width / 2 - left - 7 ) + 'px' );
+		var below = window.innerHeight - box.bottom;
+		var up = below < pop.offsetHeight + 16 && box.top > below;
+		pop.classList.toggle( 'is-up', up );
+		pop.style.top = up ? 'auto' : ( box.bottom + 10 ) + 'px';
+		pop.style.bottom = up ? ( window.innerHeight - box.top + 10 ) + 'px' : 'auto';
+	}
+
+	function makeTip( anchor ) {
+		if ( anchor.gildaTip ) {
+			return anchor.gildaTip;
+		}
+		var id = 'gilda-qm-' + ++helpUid;
+		var name = anchorName( anchor );
+		var button = document.createElement( 'button' );
+		button.type = 'button';
+		button.className = 'gilda-qm';
+		button.setAttribute( 'aria-expanded', 'false' );
+		button.setAttribute( 'aria-controls', id );
+		button.setAttribute( 'aria-label', name ? 'Ajuda: ' + name : 'Ajuda' );
+		button.innerHTML = '<span aria-hidden="true">?</span>';
+		var pop = document.createElement( 'div' );
+		pop.className = 'gilda-qm__pop';
+		pop.id = id;
+		pop.setAttribute( 'role', 'note' );
+		pop.hidden = true;
+		var tip = { anchor: anchor, button: button, pop: pop, sources: [], name: name };
+
+		// Botão logo depois do texto do rótulo/título (antes do campo, quando o rótulo envolve o campo).
+		var control = anchor.querySelector( 'input, select, textarea, .gilda-select, .gilda-chips, .gilda-sizes' );
+		if ( control && anchor.contains( control ) && 'LABEL' === anchor.tagName ) {
+			var first = control.closest( '.gilda-select' ) || control;
+			while ( first.parentNode !== anchor ) {
+				first = first.parentNode;
+			}
+			anchor.insertBefore( button, first );
+		} else {
+			anchor.appendChild( button );
+		}
+		anchor.classList.add( 'gilda-has-qm' );
+		// A caixa vai logo depois do título/rótulo: com Tab, quem usa teclado chega nos links dela.
+		anchor.after( pop );
+
+		button.addEventListener( 'click', function ( e ) {
+			e.preventDefault();
+			e.stopPropagation(); // não abre/fecha a caixa do WordPress (postbox) nem foca o campo do rótulo
+			if ( openTip === tip ) {
+				closeTip( false );
+				return;
+			}
+			closeTip( false );
+			pop.innerHTML = '';
+			if ( name ) {
+				var head = document.createElement( 'p' );
+				head.className = 'gilda-qm__title';
+				head.textContent = name;
+				pop.appendChild( head );
+			}
+			tip.sources.forEach( function ( src ) {
+				var part = document.createElement( 'div' );
+				part.className = 'gilda-qm__text';
+				part.innerHTML = src.innerHTML;
+				part.querySelectorAll( '[id]' ).forEach( function ( n ) { n.removeAttribute( 'id' ); } );
+				part.querySelectorAll( '.gilda-tip__title, .notice-dismiss' ).forEach( function ( n ) { n.remove(); } );
+				pop.appendChild( part );
+			} );
+			pop.hidden = false;
+			button.setAttribute( 'aria-expanded', 'true' );
+			openTip = tip;
+			placeTip( tip );
+		} );
+		button.addEventListener( 'mousedown', function ( e ) { e.stopPropagation(); } );
+		anchor.gildaTip = tip;
+		return tip;
+	}
+
+	function helpTips() {
+		document.querySelectorAll( '#wpbody-content' ).forEach( function ( root ) {
+			root.querySelectorAll( HELP ).forEach( function ( el ) {
+				if ( el.dataset.gildaHelp || el.closest( '.gilda-qm__pop, #inlineedit, .inline-edit-row, .media-modal' ) || ! el.textContent.trim() ) {
+					return;
+				}
+				// Notas com links (ex.: "Ver na loja") e a promoção de hoje continuam na tela.
+				if ( el.matches( '.gilda-publish__note' ) && el.querySelector( 'a' ) ) {
+					return;
+				}
+				var anchor = helpAnchor( el );
+				if ( ! anchor ) {
+					return;
+				}
+				el.dataset.gildaHelp = '1';
+				// Botão de ação que estava dentro da dica (ex.: "Escolher a promoção em destaque") fica à mostra.
+				el.querySelectorAll( '.gilda-tip__go' ).forEach( function ( go ) {
+					var action = go.cloneNode( true );
+					action.className = 'page-title-action gilda-title-action';
+					( pageTitle() || el ).insertAdjacentElement( 'afterend', action );
+				} );
+				var tip = makeTip( anchor );
+				el.id = el.id || 'gilda-help-' + ++helpUid;
+				tip.sources.push( el );
+				el.classList.add( 'gilda-help-source' );
+				el.hidden = true;
+				// O campo continua com a explicação para leitores de tela.
+				var field = el.closest( '.gilda-label, .gilda-field, .form-field, .form-table tr' );
+				var control = field && ( field.querySelector( '.gilda-select__button' ) || field.querySelector( 'input:not([type="hidden"]), select:not(.gilda-select__native), textarea' ) );
+				if ( control ) {
+					var ids = ( control.getAttribute( 'aria-describedby' ) || '' ).split( /\s+/ ).filter( Boolean );
+					if ( ids.indexOf( el.id ) < 0 ) {
+						ids.push( el.id );
+					}
+					control.setAttribute( 'aria-describedby', ids.join( ' ' ) );
+				}
+			} );
+		} );
+	}
+
+	document.addEventListener( 'click', function ( e ) {
+		if ( openTip && ! openTip.pop.contains( e.target ) && ! openTip.button.contains( e.target ) ) {
+			closeTip( false );
+		}
+	} );
+	document.addEventListener( 'keydown', function ( e ) {
+		if ( 'Escape' === e.key && openTip ) {
+			var inside = openTip.pop.contains( document.activeElement ) || openTip.button === document.activeElement;
+			closeTip( inside );
+		}
+	} );
+	window.addEventListener( 'scroll', function () {
+		if ( openTip ) {
+			var box = openTip.button.getBoundingClientRect();
+			if ( box.bottom < 0 || box.top > window.innerHeight ) {
+				closeTip( false );
+			} else {
+				placeTip( openTip );
+			}
+		}
+	}, true );
+	window.addEventListener( 'resize', function () { closeTip( false ); } );
+	window.gildaHelp = { refresh: helpTips };
+	if ( 'loading' === document.readyState ) {
+		document.addEventListener( 'DOMContentLoaded', helpTips );
+	} else {
+		helpTips();
+	}
+
 	/* Listas: "Aplicar" das ações em massa só fica clicável depois de escolher uma ação (sem isso o
 	   WordPress mostrava "Please select a bulk action to perform."). */
 	function syncBulk( select ) {

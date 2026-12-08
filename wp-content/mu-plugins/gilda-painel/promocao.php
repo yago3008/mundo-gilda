@@ -182,7 +182,7 @@ function gilda_promo_screen(): void {
 						</select>
 					</label>
 					<p class="gilda-help">Para mudar o desconto, edite o próprio cupom em Cupons: a faixa e o banner acompanham. Cupom vencido ou esgotado deixa de ser anunciado sozinho.</p>
-					<p class="gilda-help"><strong>Hoje o site mostra:</strong> <?php echo $promo ? esc_html( gilda_promo_message() ) : 'nenhum cupom (a faixa e o banner ficam sem a mensagem de cupom).'; ?></p>
+					<p class="gilda-help" data-gilda-keep><strong>Hoje o site mostra:</strong> <?php echo $promo ? esc_html( gilda_promo_message() ) : 'nenhum cupom (a faixa e o banner ficam sem a mensagem de cupom).'; ?></p>
 				</section>
 			</div>
 			<aside class="gilda-edit__side">

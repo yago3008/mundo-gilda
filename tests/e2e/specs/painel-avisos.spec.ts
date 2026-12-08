@@ -50,20 +50,28 @@ test('letra grande, dicas e ações à mostra nas telas do WooCommerce', async (
   await expect(page.locator('#adminmenu a.menu-top').first()).toHaveCSS('font-size', '15px');
 
   await page.goto('/wp-admin/edit.php?post_type=product');
-  await expect(page.locator('h1.wp-heading-inline')).toHaveText('Peças');
+  await expect(page.locator('h1.wp-heading-inline')).toContainText('Peças');
   await expect(page.locator('.page-title-action').first()).toHaveText('+ Nova peça');
   await expect(page.locator('.page-title-action', { hasText: 'Importar' })).toBeHidden();
-  await expect(page.locator('[data-gilda-tip="products"]')).toBeVisible();
+  // A explicação da tela fica no "?" ao lado do título (owner.js, helpTips).
+  await expect(page.locator('[data-gilda-tip="products"]')).toBeHidden();
+  const help = page.locator('h1 .gilda-qm');
+  await help.click();
+  await expect(help).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('.gilda-qm__pop:visible')).toContainText('+ Nova peça');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.gilda-qm__pop:visible')).toHaveCount(0);
   await expect(page.locator('#adminmenu .wp-submenu a', { hasText: 'Avise-me' })).toBeVisible();
   const firstRow = page.locator('.wp-list-table tbody tr').first();
   await expect(firstRow.locator('.row-actions .edit a')).toBeVisible(); // sem passar o mouse
   await expect(firstRow.locator('td.column-price')).toHaveCSS('font-size', '16px');
 
   await page.goto('/wp-admin/edit.php?post_type=shop_coupon');
-  await expect(page.locator('[data-gilda-tip="coupons"] a', { hasText: 'promoção em destaque' })).toHaveAttribute('href', /page=gilda-promocao/);
+  await expect(page.locator('.gilda-title-action', { hasText: 'promoção em destaque' })).toHaveAttribute('href', /page=gilda-promocao/);
 
   await page.goto('/wp-admin/edit.php?post_type=shop_order');
-  await expect(page.locator('[data-gilda-tip="orders"]')).toContainText('Processando');
+  await page.locator('h1 .gilda-qm').click();
+  await expect(page.locator('.gilda-qm__pop:visible')).toContainText('Processando');
   await expect(page.locator('.wp-list-table thead th#origin')).toBeHidden();
   await expect(page.locator('.wp-list-table thead th#shipping_address')).toBeVisible();
 });
@@ -125,5 +133,37 @@ test('confirmação da GILDA;: cancelar não faz nada, confirmar segue com a aç
     return out;
   });
   expect(result).toEqual({ hashBefore: '', hashAfter: '#apagado', prompt: 'Ferrugem', alertTitle: 'Algo deu errado', left: 0 });
+  expect(native).toEqual([]);
+});
+
+test('caixa de seleção da GILDA; e "?" nos campos da tela Nova peça', async ({ page }) => {
+  const native = forbidNativeDialogs(page);
+  await loginAsOwner(page, owner);
+  await page.goto('/wp-admin/admin.php?page=gilda-peca');
+  // Categoria: botão + lista da GILDA; (o <select> continua no formulário, escondido).
+  const box = page.locator('.gilda-select', { has: page.locator('#gilda-peca-category') });
+  const button = box.locator('.gilda-select__button');
+  await expect(button).toBeVisible();
+  await button.click();
+  const list = box.getByRole('listbox');
+  await expect(list).toBeVisible();
+  await list.getByRole('option', { name: 'Camisas' }).click();
+  await expect(list).toBeHidden();
+  await expect(page.locator('#gilda-peca-category option:checked')).toHaveText('Camisas');
+  await expect(button).toContainText('Camisas');
+  // Teclado: abre com seta, escolhe com Enter.
+  await button.focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(list).toBeVisible();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#gilda-peca-category option:checked')).not.toHaveText('Camisas');
+
+  // Dica do SKU: no "?" do rótulo, e o campo continua descrito por ela.
+  const sku = page.getByRole('button', { name: 'Ajuda: Código da peça (SKU)' });
+  await sku.click();
+  await expect(page.locator('.gilda-qm__pop:visible')).toContainText('Gerado sozinho');
+  await page.keyboard.press('Escape');
+  await expect(sku).toBeFocused();
   expect(native).toEqual([]);
 });

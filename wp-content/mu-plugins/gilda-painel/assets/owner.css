@@ -560,3 +560,183 @@ body.gilda-owner .woocommerce-report-table .woocommerce-table__title { font: 400
 body.gilda-owner.wp-core-ui .button:disabled,
 body.gilda-owner.wp-core-ui .button[disabled],
 body.gilda-owner .wp-core-ui .button:disabled { background: var(--g-linen) !important; border-color: var(--g-sand) !important; color: #6B6B6B !important; cursor: not-allowed; opacity: 1; }
+
+/* ==========================================================================
+   Caixa de seleção da GILDA; (owner.js, enhanceSelect) — o mesmo desenho do filtro de capítulo do site
+   ========================================================================== */
+.gilda-select { display: inline-block; letter-spacing: 0; max-width: 100%; position: relative; text-transform: none; vertical-align: middle; }
+.gilda-select__list, .gilda-select__option, .gilda-select__value { letter-spacing: 0; text-transform: none; }
+/* Ações do pedido: caixa + botão da setinha lado a lado */
+body.gilda-owner #woocommerce-order-actions #actions { align-items: center; display: flex; gap: 8px; }
+body.gilda-owner #woocommerce-order-actions .inside,
+body.gilda-owner #woocommerce-order-actions .order_actions,
+body.gilda-owner #woocommerce-order-actions .order_actions li { overflow: visible; }
+body.gilda-owner #woocommerce-order-actions #actions .gilda-select { flex: 1; min-width: 0; }
+body.gilda-owner #woocommerce-order-actions #actions .button { flex: none; float: none; margin: 0; }
+.gilda-select--full { display: block; width: 100%; }
+.gilda-select__native { border: 0 !important; height: 1px !important; left: 0; margin: 0 !important; min-height: 0 !important; opacity: 0; overflow: hidden; padding: 0 !important; pointer-events: none; position: absolute !important; top: 0; width: 1px !important; }
+body.gilda-owner .gilda-select__button {
+	align-items: center;
+	background: #FFFFFF;
+	border: 1px solid var(--g-ink);
+	border-radius: 2px;
+	box-shadow: none;
+	box-sizing: border-box;
+	color: var(--g-ink);
+	cursor: pointer;
+	display: flex;
+	font: 400 16px/1.25 var(--g-sans);
+	gap: 10px;
+	justify-content: space-between;
+	letter-spacing: 0;
+	margin: 0;
+	min-height: 42px;
+	padding: 6px 12px 6px 14px;
+	text-align: left;
+	text-transform: none;
+	transition: border-color .2s;
+	width: 100%;
+}
+body.gilda-owner .gilda-select--full .gilda-select__button { min-height: 52px; }
+body.gilda-owner .tablenav .gilda-select__button,
+body.gilda-owner .search-box .gilda-select__button { border-color: var(--g-sand); }
+body.gilda-owner .gilda-select__button:hover,
+body.gilda-owner .gilda-select.is-open .gilda-select__button { border-color: var(--g-terra); }
+body.gilda-owner .gilda-select__button:focus-visible { outline: 2px solid var(--g-terra); outline-offset: 2px; }
+body.gilda-owner .gilda-select__button:disabled { background: var(--g-linen); color: #6B6B6B; cursor: not-allowed; }
+.gilda-select__value { display: flex; align-items: baseline; gap: 8px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gilda-select__value .gilda-select__name { overflow: hidden; text-overflow: ellipsis; }
+.gilda-select__button .gilda-select__kicker { color: var(--g-terra); flex: none; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.gilda-select__button.is-placeholder { color: var(--g-graphite); }
+.gilda-select__chevron { color: var(--g-terra); flex: 0 0 18px; height: 18px; transition: transform .25s ease; width: 18px; }
+.gilda-select.is-open .gilda-select__chevron { transform: rotate(180deg); }
+.gilda-select__list {
+	background: #FFFFFF;
+	border: 1px solid var(--g-terra);
+	box-shadow: 0 18px 40px rgb(36 26 22 / 14%);
+	box-sizing: border-box;
+	left: 0;
+	list-style: none;
+	max-height: 340px;
+	overflow-y: auto;
+	padding: 6px;
+	position: fixed; /* coordenadas em owner.js (positionList) */
+	top: 0;
+	width: max-content;
+	max-width: min(520px, 92vw);
+	z-index: 100050;
+}
+.gilda-select__list { margin: 0; }
+.gilda-select__list[hidden] { display: none; }
+.gilda-select__list:focus { outline: none; }
+.gilda-select.is-open .gilda-select__list { animation: gilda-select-in .18s ease; }
+@keyframes gilda-select-in { from { opacity: 0; transform: translateY(-4px); } }
+.gilda-select__group { color: var(--g-graphite); font: 500 12px/1 var(--g-sans); letter-spacing: .14em; margin: 0; padding: 12px 12px 6px; text-transform: uppercase; }
+.gilda-select__option { cursor: pointer; display: flex; flex-direction: column; gap: 3px; margin: 0; padding: 10px 36px 10px 12px; position: relative; }
+.gilda-select__option.is-active { background: var(--g-linen); }
+.gilda-select__option[aria-disabled="true"] { cursor: not-allowed; opacity: .45; }
+.gilda-select__option .gilda-select__kicker { color: var(--g-graphite); font: 500 12px/1 var(--g-sans); letter-spacing: .14em; text-transform: uppercase; }
+.gilda-select__option .gilda-select__name { color: var(--g-ink); font: 400 16px/1.3 var(--g-sans); }
+.gilda-select__option[aria-selected="true"] .gilda-select__kicker,
+.gilda-select__option[aria-selected="true"] .gilda-select__name { color: var(--g-terra); font-weight: 500; }
+.gilda-select__option[aria-selected="true"]::after { border: solid var(--g-terra); border-width: 0 1.5px 1.5px 0; content: ""; height: 10px; margin-top: -7px; position: absolute; right: 14px; top: 50%; transform: rotate(45deg); width: 5px; }
+@media (prefers-reduced-motion: reduce) { .gilda-select.is-open .gilda-select__list { animation: none; } .gilda-select__chevron { transition: none; } }
+@media screen and (max-width: 782px) {
+	.gilda-select { max-width: 100%; }
+	.gilda-select__list { max-width: calc(100vw - 32px); }
+	.gilda-select__option { padding-bottom: 12px; padding-top: 12px; }
+}
+
+/* ==========================================================================
+   Botão "?" de ajuda (owner.js, helpTips) no lugar dos textos de explicação
+   ========================================================================== */
+.gilda-help-source[hidden] { display: none !important; }
+body.gilda-owner .gilda-qm {
+	align-items: center;
+	background: #FFFFFF;
+	border: 1.5px solid var(--g-terra);
+	border-radius: 50%;
+	box-shadow: none;
+	box-sizing: border-box;
+	color: var(--g-terra);
+	cursor: pointer;
+	display: inline-flex;
+	flex: none;
+	font: italic 500 15px/1 var(--g-serif);
+	height: 24px;
+	justify-content: center;
+	letter-spacing: 0;
+	margin: 0 0 0 10px;
+	min-height: 0;
+	padding: 0 0 1px;
+	position: relative;
+	text-transform: none;
+	top: -1px;
+	transition: background .15s, color .15s;
+	vertical-align: middle;
+	width: 24px;
+}
+body.gilda-owner .gilda-qm::after { content: ""; inset: -10px; position: absolute; } /* área de toque de 44 px */
+body.gilda-owner .gilda-qm:hover,
+body.gilda-owner .gilda-qm[aria-expanded="true"] { background: var(--g-terra); color: var(--g-cream); }
+body.gilda-owner .gilda-qm:focus-visible { outline: 2px solid var(--g-terra); outline-offset: 3px; }
+body.gilda-owner h1 .gilda-qm,
+body.gilda-owner .woocommerce-layout__header-heading .gilda-qm { font-size: 18px; height: 30px; margin-left: 14px; top: -6px; width: 30px; }
+body.gilda-owner .gilda-label.gilda-has-qm,
+body.gilda-owner .gilda-field > label.gilda-has-qm { align-items: flex-start; }
+/* rótulo que envolve o campo (coluna): texto e "?" na mesma linha */
+body.gilda-owner .gilda-label.gilda-has-qm { display: grid; grid-template-columns: auto 1fr; column-gap: 0; row-gap: 8px; }
+body.gilda-owner .gilda-label.gilda-has-qm > .gilda-qm { justify-self: start; }
+body.gilda-owner .gilda-label.gilda-has-qm > :not(.gilda-qm) { grid-column: 1 / -1; }
+body.gilda-owner .gilda-label.gilda-has-qm > .gilda-qm { grid-column: 2; grid-row: 1; margin-left: 8px; }
+
+.gilda-qm__pop {
+	--gilda-qm-arrow: 20px;
+	background: var(--g-cream);
+	border: 1px solid var(--g-sand);
+	border-top: 4px solid var(--g-terra);
+	box-shadow: 0 18px 44px rgb(36 26 22 / 20%);
+	box-sizing: border-box;
+	color: var(--g-ink);
+	font: 400 16px/1.5 var(--g-sans);
+	letter-spacing: 0;
+	padding: 16px 20px 18px;
+	position: fixed;
+	text-align: left;
+	text-transform: none;
+	z-index: 100060;
+}
+.gilda-qm__pop[hidden] { display: none; }
+.gilda-qm__pop::before { border: 8px solid transparent; border-bottom-color: var(--g-terra); content: ""; left: var(--gilda-qm-arrow); position: absolute; top: -20px; }
+.gilda-qm__pop.is-up { border-bottom: 4px solid var(--g-terra); border-top: 1px solid var(--g-sand); }
+.gilda-qm__pop.is-up::before { border-bottom-color: transparent; border-top-color: var(--g-terra); bottom: -20px; top: auto; }
+body.gilda-owner .gilda-qm__pop .gilda-qm__title { color: var(--g-terra); font: italic 400 20px/1.2 var(--g-serif); margin: 0 0 8px; }
+body.gilda-owner .gilda-qm__pop .gilda-qm__text,
+body.gilda-owner .gilda-qm__pop .gilda-qm__text p,
+body.gilda-owner .gilda-qm__pop .gilda-qm__text li { color: var(--g-ink); font-size: 16px; line-height: 1.5; margin: 0; }
+body.gilda-owner .gilda-qm__pop .gilda-qm__text + .gilda-qm__text { border-top: 1px solid var(--g-sand); margin-top: 10px; padding-top: 10px; }
+body.gilda-owner .gilda-qm__pop ul { display: flex; flex-direction: column; gap: 8px; list-style: none; margin: 0; padding: 0; }
+body.gilda-owner .gilda-qm__pop ul li { padding-left: 16px; position: relative; }
+body.gilda-owner .gilda-qm__pop ul li::before { color: var(--g-terra); content: "·"; font-weight: 700; left: 2px; position: absolute; }
+body.gilda-owner .gilda-qm__pop a { color: var(--g-terra); font-weight: 500; }
+@media (prefers-reduced-motion: no-preference) {
+	.gilda-qm__pop:not([hidden]) { animation: gilda-select-in .16s ease; }
+}
+
+/* Botão que estava dentro da dica de Cupons, agora ao lado do título */
+body.gilda-owner .page-title-action.gilda-title-action { background: #FFFFFF; color: var(--g-terra) !important; margin-left: 8px; }
+body.gilda-owner .page-title-action.gilda-title-action:hover { background: var(--g-cream); }
+
+/* "?" do próprio WooCommerce (ex.: Histórico do cliente, tela do cupom) no mesmo desenho */
+body.gilda-owner .woocommerce-help-tip { align-items: center; border: 1.5px solid var(--g-terra); border-radius: 50%; box-sizing: border-box; color: var(--g-terra); display: inline-flex; height: 22px; justify-content: center; margin: 0 0 0 6px; vertical-align: middle; width: 22px; }
+body.gilda-owner .woocommerce-help-tip::after { color: var(--g-terra); content: "?" !important; font: italic 500 14px/1 var(--g-serif) !important; height: auto; left: auto; position: static; width: auto; }
+body.gilda-owner .woocommerce-help-tip:hover { background: var(--g-terra); }
+body.gilda-owner .woocommerce-help-tip:hover::after { color: var(--g-cream); }
+body.gilda-owner #tiptip_holder #tiptip_content { background: var(--g-ink); border-radius: 2px; font: 400 15px/1.45 var(--g-sans); max-width: 320px; padding: 10px 14px; }
+/* "?" na mesma linha do rótulo/título */
+body.gilda-owner .gilda-field > label.gilda-has-qm,
+body.gilda-owner .gilda-field > .gilda-label.gilda-has-qm { align-items: center; display: flex; flex-direction: row; gap: 0; }
+body.gilda-owner .postbox-header .hndle.gilda-has-qm,
+body.gilda-owner #poststuff .postbox-header h2.hndle.gilda-has-qm { align-items: center; display: flex; justify-content: flex-start; }
+body.gilda-owner .form-field > label.gilda-has-qm,
+body.gilda-owner .form-table th.gilda-has-qm label { display: inline; }

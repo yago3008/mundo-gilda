@@ -35,7 +35,9 @@ Sua conta tem o perfil **Dona da loja**. O menu, em terracota, mostra só:
 
 Embaixo do menu: **Ver o site ↗** (abre a loja numa aba nova) e **Sair**.
 
-No alto de **Pedidos**, de cada pedido, de **Peças** e de **Cupons** há uma caixinha com o que cada coisa quer dizer e onde ficam as ações importantes (reembolso, etiqueta, rastreio, promoção em destaque). Nas listas, as ações de cada linha (**Editar**, **Lixeira**, **Ver**) ficam sempre à mostra, e em **Pedidos** cada pedido tem os botões **✓ Marcar como concluído**, **Etiqueta** e **Rastreio**.
+**Botão "?":** as explicações ficam num botão **?** ao lado do título da tela, do card ou do campo (por exemplo, o que é o código SKU, como ler os status dos pedidos, onde ficam reembolso, etiqueta e rastreio). Clique no **?** para abrir; clique fora ou aperte **Esc** para fechar. Nas listas, as ações de cada linha (**Editar**, **Lixeira**, **Ver**) ficam sempre à mostra, e em **Pedidos** cada pedido tem os botões **✓ Marcar como concluído**, **Etiqueta** e **Rastreio**.
+
+**Caixas de escolha** (categoria, capítulo, estado, ações em massa…) abrem uma lista da GILDA;: clique e escolha, ou use as setas e **Enter**; digitar a primeira letra pula para a opção.
 
 **Avisos e confirmações:** quando o painel precisa confirmar algo (apagar, reembolsar, voltar um e-mail ao padrão) ou avisar de um erro, abre uma janela da GILDA; no meio da tela. Em ações que apagam ou devolvem dinheiro, o botão vem em vermelho e o cursor começa em **Cancelar**; **Esc** também cancela.
 
