@@ -1,6 +1,7 @@
 /**
- * GILDA; Pix com desconto (SumUp): escolha "Cartão" / "Pix" dentro do quadro da SumUp no checkout e janela
- * da SumUp só com o método escolhido. Ver gilda-pix-desconto.php.
+ * GILDA; Pix com desconto (SumUp): escolha "Cartão" / "Pix" dentro do quadro da SumUp no checkout, janela
+ * da SumUp só com o método escolhido e sem o "feito por SumUp", e a tela que segue sozinha para "pedido
+ * recebido" quando o pagamento entra. Ver gilda-pix-desconto.php.
  */
 ( function ( $ ) {
 	'use strict';
@@ -36,6 +37,7 @@
 		var original = S.mount;
 		S.mount = function ( conf ) {
 			conf = conf || {};
+			conf.showFooter = false; // sem o "feito por SumUp"
 			var previous = conf.onPaymentMethodsLoad;
 			conf.onPaymentMethodsLoad = function ( e ) {
 				var ids = typeof previous === 'function' ? previous( e ) : undefined;
@@ -51,10 +53,61 @@
 					return want === 'pix' ? isPix( id ) : ! isPix( id ) && ! isBoleto( id );
 				} );
 			};
+			watchPayment();
 			return original.apply( this, [ conf ].concat( Array.prototype.slice.call( arguments, 1 ) ) );
 		};
 		S.__gildaPix = true;
 		return true;
+	}
+
+	/* Pedido em pagamento: vem da resposta do checkout (o plugin devolve orderId/orderKey) ou, na página
+	 * "pagar pedido", do PHP. */
+	var order = { id: cfg.orderId || 0, key: cfg.orderKey || '' };
+	$( 'form.checkout' ).on( 'checkout_place_order_success', function ( e, result ) {
+		if ( result && result.orderId && result.orderKey ) {
+			order.id = result.orderId;
+			order.key = result.orderKey;
+		}
+	} );
+
+	function modal() {
+		return document.getElementById( 'wc-sumup-payment-modal' );
+	}
+
+	function modalOpen() {
+		var m = modal();
+		return !! m && ! m.classList.contains( 'disabled' );
+	}
+
+	/* Com a janela aberta, pergunta ao site a cada 4 s se o pedido foi pago (o Pix não avisa a tela). */
+	var polling = null;
+	function watchPayment() {
+		var m = modal();
+		if ( m ) {
+			m.setAttribute( 'data-gilda-metodo', choice() );
+		}
+		if ( polling || ! cfg.statusUrl ) {
+			return;
+		}
+		var started = Date.now();
+		polling = setInterval( function () {
+			// Para quando a janela fecha (a cliente pode reabrir pelo botão) ou depois de 30 min.
+			if ( ! order.id || ! order.key ) {
+				return;
+			}
+			if ( ! modalOpen() || Date.now() - started > 30 * 60 * 1000 ) {
+				clearInterval( polling );
+				polling = null;
+				return;
+			}
+			$.post( cfg.statusUrl, { order_id: order.id, order_key: order.key } ).done( function ( r ) {
+				if ( r && r.success && r.data && r.data.paid && r.data.redirect ) {
+					clearInterval( polling );
+					polling = null;
+					window.location.href = r.data.redirect;
+				}
+			} );
+		}, 4000 );
 	}
 
 	if ( ! patchSumUp() ) {

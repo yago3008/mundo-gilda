@@ -3319,8 +3319,17 @@ body:has(#wc-sumup-payment-modal.modal:not(.disabled)) #gilda-consent { visibili
 /* QR Code do Pix: um pouco menor (o plugin fixa 250px) e com moldura fina */
 #wc-sumup-payment-modal div[data-testid="scannable-barcode"] { border: 1px solid var(--gilda-sand); display: inline-block; padding: 8px; background: var(--gilda-white); }
 #wc-sumup-payment-modal div[data-testid="scannable-barcode"] > img { height: 210px !important; }
-#wc-sumup-payment-modal [data-testid="footer"] { opacity: .7; }
-#wc-sumup-payment-modal [data-testid="footer"] span { color: var(--gilda-ink-soft); font: 400 12px/1 var(--gilda-sans); }
+/* sem o "feito por SumUp" (o checkout.js também desliga pela opção showFooter da SumUp) */
+#wc-sumup-payment-modal [data-testid="footer"] { display: none !important; }
+/* Pix: a tela segue sozinha depois do pagamento (gilda-pix-desconto) */
+#wc-sumup-payment-modal[data-gilda-metodo="pix"] #sumup-card::after {
+	color: var(--gilda-ink-soft);
+	content: "Depois de pagar no app do banco, esta página segue sozinha para a confirmação do pedido (pode levar até 1 minuto).";
+	display: block;
+	font: 400 13px/1.5 var(--gilda-sans);
+	margin-top: 14px;
+	text-align: center;
+}
 @media (max-width: 600px) {
 	#wc-sumup-payment-modal.wc-sumup-modal:not(.no-modal) { align-items: flex-end; padding: 0; }
 	#wc-sumup-payment-modal #sumup-card { border-width: 1px 0 0; max-height: 92vh; padding: 24px 18px 16px; width: 100%; }

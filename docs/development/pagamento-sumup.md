@@ -31,6 +31,12 @@ foi definido; o plugin não sabe dar desconto só no Pix. Por isso a escolha vem
   com uma nota para as donas cobrarem a diferença ou estornarem. Se não der para confirmar o método, o pedido segue
   normal com uma nota pedindo para conferir no painel da SumUp.
 - O título do pagamento no pedido diz **"Pix (SumUp)"** ou **"Cartão de crédito ou débito (SumUp)"**.
+- **A tela segue sozinha depois do pagamento:** o plugin deixa o QR Code do Pix na janela e não acompanha o
+  pagamento, e o aviso da SumUp (webhook) entra numa fila de 60 s do WordPress. Com a janela aberta, a página
+  pergunta ao site a cada 4 s (`wc-ajax=gilda_sumup_status`, com o número e a chave do pedido); o site confere a
+  cobrança na SumUp (no máximo a cada 15 s por pedido, pelo mesmo caminho do aviso) e, pago, leva a cliente para
+  "pedido recebido". No Pix, a janela avisa que a página segue sozinha depois do pagamento.
+- Janela no estilo da loja e sem o "feito por SumUp" (opção `showFooter` da SumUp e CSS em `theme.css`).
 - Só aparece com a SumUp conectada e o "Ativar PIX?" ligado. Desligando o Pix no plugin, some a escolha e o desconto.
 
 Os campos do cartão são da própria SumUp: o número do cartão vai direto para ela e nunca passa pelo nosso servidor.

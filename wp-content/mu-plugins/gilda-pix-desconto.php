@@ -235,9 +235,17 @@ add_action(
 			return;
 		}
 		$order_choice = '';
+		$order_id     = 0;
+		$order_key    = '';
 		if ( is_wc_endpoint_url( 'order-pay' ) ) {
-			$order        = wc_get_order( absint( get_query_var( 'order-pay' ) ) );
-			$order_choice = $order ? (string) $order->get_meta( '_gilda_sumup_metodo' ) : '';
+			$order = wc_get_order( absint( get_query_var( 'order-pay' ) ) );
+			// Só com a chave certa no endereço (é o que o WooCommerce exige para pagar o pedido).
+			$given = isset( $_GET['key'] ) ? sanitize_text_field( wp_unslash( $_GET['key'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+			if ( $order && '' !== $given && hash_equals( $order->get_order_key(), $given ) ) {
+				$order_choice = (string) $order->get_meta( '_gilda_sumup_metodo' );
+				$order_id     = $order->get_id();
+				$order_key    = $order->get_order_key();
+			}
 		}
 		wp_enqueue_script(
 			'gilda-pix-desconto',
@@ -252,6 +260,62 @@ add_action(
 			array(
 				'gateway'     => GILDA_PIX_GATEWAY,
 				'orderChoice' => 'pix' === $order_choice ? 'pix' : ( 'cartao' === $order_choice ? 'cartao' : '' ),
+				'orderId'     => $order_id,
+				'orderKey'    => $order_key,
+				'statusUrl'   => WC_AJAX::get_endpoint( 'gilda_sumup_status' ),
+			)
+		);
+	}
+);
+
+/* ---------------------------------------------------------------------------
+ * A tela segue sozinha depois do pagamento
+ *
+ * O plugin da SumUp deixa o QR Code do Pix na janela e não acompanha o pagamento: a cliente pagava e a tela
+ * ficava parada. E o aviso da SumUp (webhook) entra numa fila de 60 s que depende do agendamento do
+ * WordPress. Então, com a janela aberta, o checkout.js pergunta aqui a cada 4 s se o pedido já foi pago
+ * (com o número e a chave do pedido, que só a cliente tem). Com o pedido ainda aguardando, este endpoint
+ * confere a cobrança na SumUp (no máximo a cada 15 s por pedido) pelo mesmo caminho do aviso
+ * (handle_webhook_order_with_retry, que consulta a API e trava o pedido), e responde com a página de
+ * pedido recebido quando estiver pago.
+ * ------------------------------------------------------------------------ */
+add_action(
+	'wc_ajax_gilda_sumup_status',
+	static function () {
+		$order_id  = isset( $_POST['order_id'] ) ? absint( $_POST['order_id'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification -- a chave do pedido é a credencial.
+		$order_key = isset( $_POST['order_key'] ) ? sanitize_text_field( wp_unslash( $_POST['order_key'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+		$order     = $order_id ? wc_get_order( $order_id ) : false;
+		if ( ! $order || '' === $order_key || ! hash_equals( $order->get_order_key(), $order_key ) || GILDA_PIX_GATEWAY !== $order->get_payment_method() ) {
+			wp_send_json_error( null, 403 );
+		}
+		if ( $order->has_status( 'pending' ) ) {
+			$throttle = 'gilda_sumup_poll_' . $order->get_id();
+			if ( ! get_transient( $throttle ) ) {
+				set_transient( $throttle, 1, 15 );
+				$checkout = $order->get_meta( '_sumup_checkout_data' );
+				$id       = is_array( $checkout ) ? (string) ( $checkout['id'] ?? '' ) : '';
+				$gateway  = WC()->payment_gateways()->payment_gateways()[ GILDA_PIX_GATEWAY ] ?? null;
+				if ( '' !== $id && $gateway && method_exists( $gateway, 'handle_webhook_order_with_retry' ) ) {
+					try {
+						// Tentativa "99": se der erro, não agenda novas tentativas (a fila do aviso continua valendo).
+						$gateway->handle_webhook_order_with_retry(
+							array(
+								'id'         => $id,
+								'event_type' => 'CHECKOUT_STATUS_CHANGED',
+							),
+							99
+						);
+					} catch ( Throwable $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch -- a próxima pergunta tenta de novo.
+					}
+					$order = wc_get_order( $order->get_id() );
+				}
+			}
+		}
+		$done = $order->is_paid() || $order->has_status( 'on-hold' );
+		wp_send_json_success(
+			array(
+				'paid'     => $done,
+				'redirect' => $done ? $order->get_checkout_order_received_url() : '',
 			)
 		);
 	}
