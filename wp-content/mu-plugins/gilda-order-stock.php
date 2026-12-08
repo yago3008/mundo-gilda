@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: GILDA; Estoque nos pedidos
- * Description: Pedido marcado como "Reembolsado" devolve as peças ao estoque, e pedido da SumUp aguardando Pix não é cancelado sozinho enquanto a cobrança da SumUp ainda vale.
+ * Description: Pedido marcado como "Reembolsado" devolve as peças ao estoque, e pedido da SumUp aguardando Pix não é cancelado sozinho antes de a cobrança vencer (ou de 24 h, quando a SumUp não informa a validade).
  *
  * Como o WooCommerce mexe no estoque (conferido no 8080):
  * - baixa quando o pedido é pago (Processando), concluído ou fica Em espera;
@@ -15,7 +15,7 @@
  * Pix da SumUp: o WooCommerce cancela pedidos não pagos depois do tempo de "manter estoque" (60 min). Se a
  * cliente pagasse o Pix depois disso, o plugin da SumUp ignoraria o aviso (pedido cancelado) e o pedido
  * ficaria cancelado com o dinheiro recebido. Enquanto a cobrança da SumUp (valid_until) ainda vale, o pedido
- * não é cancelado; depois que ela vence, segue a regra normal.
+ * não é cancelado; sem validade informada, espera 24 h desde a criação. Depois, segue a regra normal.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -30,8 +30,14 @@ add_filter(
 		if ( ! $cancel || ! $order instanceof WC_Order || 'sumup' !== $order->get_payment_method() ) {
 			return $cancel;
 		}
+		// A cobrança da SumUp nem sempre traz a validade (o Pix de teste de 12/2026 veio sem valid_until). Sem ela,
+		// o pedido espera 24 h (filtro gilda_sumup_unpaid_hours) antes de ser cancelado. Aguardando pagamento não
+		// baixa o estoque, então esperar não prende peça nenhuma.
 		$checkout = $order->get_meta( '_sumup_checkout_data' );
 		$until    = is_array( $checkout ) && is_string( $checkout['valid_until'] ?? null ) ? strtotime( $checkout['valid_until'] ) : false;
+		if ( false === $until && $order->get_date_created() ) {
+			$until = $order->get_date_created()->getTimestamp() + (int) apply_filters( 'gilda_sumup_unpaid_hours', 24 ) * HOUR_IN_SECONDS;
+		}
 		return ( false !== $until && $until > time() ) ? false : $cancel;
 	},
 	10,

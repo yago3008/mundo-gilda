@@ -108,8 +108,8 @@ Na call:
    - **Cartão à vista** e **cartão em 4x:** a janela mostra só cartão (sem Pix), no máximo 4 parcelas e sem juros
      para a cliente; o pedido vai para **Processando**.
 4. **Estornar** as compras pelo painel da SumUp e marcar os pedidos como **Reembolsado**: a peça de teste deve
-   voltar ao estoque (`gilda-order-stock.php`). Anotar quanto tempo o Pix da SumUp vale (`valid_until` da cobrança):
-   o pedido não é cancelado sozinho antes disso.
+   voltar ao estoque (`gilda-order-stock.php`). A cobrança Pix da SumUp veio sem `valid_until` no teste de 08/12/2026:
+   sem validade, o pedido aguardando pagamento só é cancelado sozinho depois de 24 h (`gilda_sumup_unpaid_hours`).
 5. Se alguma nota disser que "não deu para confirmar o método", guardar o número do pedido: ajusto a leitura do
    método (`gilda_pix_paid_method()` em `gilda-pix-desconto.php`) com o retorno real da SumUp.
 

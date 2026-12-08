@@ -203,7 +203,7 @@ A loja recebe pela **SumUp**, a mesma conta que vocês já usam. No checkout a c
 - O dinheiro das vendas cai na **conta SumUp** de vocês, junto com as vendas da maquininha.
 - **Estorno:** é feito no **app ou no site da SumUp** (o site da loja não estorna sozinho). Depois, no pedido, mudem o status para **Reembolsado**: as peças voltam sozinhas para o estoque.
 - **Estoque e pedidos:** a peça sai do estoque quando o pedido é pago e volta quando ele é **cancelado** ou **reembolsado**. Se a peça **não** voltou para vocês (por exemplo, extravio nos Correios), depois do reembolso tirem a peça do estoque à mão. Numa **troca** sem reembolso, ajustem o estoque das duas peças à mão.
-- **Pix aguardando pagamento:** o pedido fica esperando enquanto o Pix da SumUp ainda vale; depois disso, se não for pago, é cancelado sozinho e a peça volta para a loja.
+- **Pix aguardando pagamento:** o pedido fica esperando o pagamento por até 24 horas; se não for pago, é cancelado sozinho. Enquanto espera, a peça continua à venda na loja (só sai do estoque quando o pagamento entra).
 - **Parcelas:** até 4x sem juros no cartão. O número máximo fica na tela do plugin (WooCommerce → Configurações → Pagamentos → SumUp).
 - **Pix com 5% de desconto:** a cliente escolhe Pix ou cartão antes de pagar, e o desconto já aparece no total (só nos produtos, não no frete). No pedido, o pagamento aparece como "Pix (SumUp)" ou "Cartão de crédito ou débito (SumUp)".
 - **Pedido "Em espera" com aviso de Pix:** quer dizer que o pedido teve o desconto do Pix mas foi pago com cartão. Não enviem antes de cobrar a diferença da cliente ou estornar pela SumUp (a nota do pedido explica).
