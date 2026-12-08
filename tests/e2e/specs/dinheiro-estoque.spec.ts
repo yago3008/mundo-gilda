@@ -300,9 +300,18 @@ test('cupom novo da dona: "só na primeira compra", Promoção em destaque na fa
   await page.locator('#discount_type').selectOption('percent');
   await page.locator('#coupon_amount').fill('15');
   await page.locator('#_gilda_first_purchase_only').check();
-  // Sair do campo do código dispara o rascunho automático, que desliga "Publicar" por um instante.
+  // Sair do campo do código dispara o rascunho automático (200 ms depois), que desliga "Publicar" enquanto salva;
+  // um clique nessa janela é ignorado pelo WordPress. Espera o rascunho terminar e, se a página não sair do
+  // "novo cupom", clica de novo.
+  await page.waitForTimeout(400);
   await expect(page.locator('#publish')).not.toHaveClass(/disabled/);
-  await Promise.all([page.waitForURL(/post\.php\?post=\d+&action=edit/, { timeout: 60_000 }), page.locator('#publish').click()]);
+  await expect(async () => {
+    if (!/post\.php\?post=\d+&action=edit/.test(page.url())) {
+      await expect(page.locator('#publish')).not.toHaveClass(/disabled/);
+      await page.locator('#publish').click();
+    }
+    await page.waitForURL(/post\.php\?post=\d+&action=edit/, { timeout: 10_000 });
+  }).toPass({ timeout: 60_000 });
   await expect(page.locator('#message')).toBeVisible();
   created.couponId = Number(new URL(page.url()).searchParams.get('post'));
   const api = await AdminApi.login();
