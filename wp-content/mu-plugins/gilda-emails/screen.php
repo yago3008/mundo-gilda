@@ -156,7 +156,7 @@ $gilda_me     = wp_get_current_user()->user_email;
 				<button type="submit" class="gilda-btn gilda-btn--big gilda-btn--block">Salvar e-mail</button>
 				<button type="submit" name="action" value="gilda_email_test" class="gilda-btn gilda-btn--ghost gilda-btn--block">Enviar teste para mim</button>
 				<p class="gilda-publish__note">O teste vai para <?php echo esc_html( $gilda_me ); ?>, com os textos que estão na tela (mesmo sem salvar).</p>
-				<p><a class="gilda-link" href="<?php echo esc_url( $gilda_reset ); ?>" onclick="return confirm('Voltar o assunto, o título e o texto deste e-mail para o padrão?');">Voltar aos textos padrão</a></p>
+				<p><a class="gilda-link" href="<?php echo esc_url( $gilda_reset ); ?>" onclick="return confirm('Voltar o assunto, o título e o texto deste e-mail para o padrão?');" data-gilda-title="Voltar aos textos padrão?" data-gilda-ok="Voltar ao padrão" data-gilda-tone="danger">Voltar aos textos padrão</a></p>
 			</section>
 		</aside>
 	</form>

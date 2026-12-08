@@ -179,9 +179,12 @@ function gilda_painel_screen(): void {
 	$name     = $user->first_name ? $user->first_name : $user->display_name;
 	$kpis     = gilda_painel_kpis();
 	$orders   = function_exists( 'wc_get_orders' ) ? wc_get_orders( array( 'status' => 'processing', 'limit' => 6, 'orderby' => 'date', 'order' => 'DESC' ) ) : array();
-	$low      = array_slice( gilda_low_stock_items(), 0, 6 );
+	$low_all  = gilda_low_stock_items();
+	$low      = array_slice( $low_all, 0, 10 );
 	$chapters = function_exists( 'gilda_chapters' ) ? count( gilda_chapters() ) : 0;
 	$date     = wp_date( 'l, j \d\e F' );
+	$alerts   = defined( 'GILDA_STOCK_ALERTS_PAGE' ) ? admin_url( 'admin.php?page=' . GILDA_STOCK_ALERTS_PAGE ) : '';
+	$promo    = function_exists( 'gilda_promo_message' ) ? gilda_promo_message() : '';
 	?>
 	<div class="wrap gilda-panel gilda-home">
 		<header class="gilda-page-head gilda-page-head--split">
@@ -200,25 +203,38 @@ function gilda_painel_screen(): void {
 				<span class="gilda-eyebrow">Para separar e enviar</span>
 				<span class="gilda-kpi__value"><?php echo (int) $kpis['to_ship']; ?></span>
 				<span class="gilda-kpi__note">pedidos pagos esperando envio</span>
+				<span class="gilda-kpi__go" aria-hidden="true">Ver pedidos →</span>
 			</a>
-			<div class="gilda-kpi" data-kpi="week">
+			<a class="gilda-kpi" href="<?php echo esc_url( admin_url( gilda_orders_menu_slug() ) ); ?>" data-kpi="week">
 				<span class="gilda-eyebrow">Vendas da semana</span>
 				<span class="gilda-kpi__value"><?php echo esc_html( gilda_money( $kpis['week_total'] ) ); ?></span>
 				<span class="gilda-kpi__note"><?php echo esc_html( sprintf( _n( '%d pedido', '%d pedidos', $kpis['week_count'], 'gilda' ), $kpis['week_count'] ) ); ?> nos últimos 7 dias</span>
-			</div>
-			<div class="gilda-kpi" data-kpi="low-stock">
+				<span class="gilda-kpi__go" aria-hidden="true">Todos os pedidos →</span>
+			</a>
+			<a class="gilda-kpi" href="#gilda-lowstock" data-kpi="low-stock">
 				<span class="gilda-eyebrow">Acabando</span>
 				<span class="gilda-kpi__value"><?php echo (int) $kpis['low_stock']; ?></span>
 				<span class="gilda-kpi__note">combinações com 1 ou 2 peças</span>
-			</div>
-			<div class="gilda-kpi" data-kpi="alerts">
+				<span class="gilda-kpi__go" aria-hidden="true">Ver quais →</span>
+			</a>
+			<?php if ( $alerts ) : ?>
+				<a class="gilda-kpi" href="<?php echo esc_url( $alerts ); ?>" data-kpi="alerts">
+			<?php else : ?>
+				<div class="gilda-kpi" data-kpi="alerts">
+			<?php endif; ?>
 				<span class="gilda-eyebrow">Avise-me</span>
 				<span class="gilda-kpi__value"><?php echo (int) $kpis['alerts']; ?></span>
 				<span class="gilda-kpi__note">clientes esperando peças voltarem</span>
-			</div>
+				<?php if ( $alerts ) : ?>
+					<span class="gilda-kpi__go" aria-hidden="true">Ver quem pediu →</span>
+				</a>
+			<?php else : ?>
+				</div>
+			<?php endif; ?>
 		</section>
 
 		<div class="gilda-home__cols">
+			<div class="gilda-home__main">
 			<section class="gilda-card gilda-orders" aria-labelledby="gilda-orders-t">
 				<div class="gilda-card__head">
 					<h2 id="gilda-orders-t" class="gilda-h2">Pedidos para enviar</h2>
@@ -254,24 +270,38 @@ function gilda_painel_screen(): void {
 				<?php endif; ?>
 			</section>
 
+				<section class="gilda-lowstock" id="gilda-lowstock" tabindex="-1" aria-labelledby="gilda-lowstock-t">
+					<h2 id="gilda-lowstock-t" class="gilda-eyebrow">Acabando no estoque<?php echo $low_all ? ' · ' . count( $low_all ) : ''; ?></h2>
+					<?php if ( ! $low ) : ?>
+						<span>Nenhuma combinação com 1 ou 2 peças.</span>
+					<?php else : ?>
+						<ul class="gilda-lowstock__list">
+							<?php foreach ( $low as $item ) : ?>
+								<li><a href="<?php echo esc_url( $item['url'] ); ?>"><?php echo esc_html( $item['label'] ); ?> — <strong><?php echo esc_html( 1 === $item['stock'] ? 'resta 1' : 'restam ' . $item['stock'] ); ?></strong></a></li>
+							<?php endforeach; ?>
+						</ul>
+						<?php if ( count( $low_all ) > count( $low ) ) : ?>
+							<a class="gilda-lowstock__more" href="<?php echo esc_url( admin_url( 'edit.php?post_type=product' ) ); ?>">e mais <?php echo (int) ( count( $low_all ) - count( $low ) ); ?> — ver as peças →</a>
+						<?php endif; ?>
+					<?php endif; ?>
+				</section>
+			</div>
+
 			<section class="gilda-shortcuts" aria-labelledby="gilda-shortcuts-t">
 				<h2 id="gilda-shortcuts-t" class="gilda-h2">Atalhos</h2>
 				<div class="gilda-shortcuts__grid">
+					<a class="gilda-shortcut" href="<?php echo esc_url( admin_url( 'edit.php?post_type=product' ) ); ?>"><strong>Peças</strong><span>preço, fotos e estoque</span></a>
+					<a class="gilda-shortcut" href="<?php echo esc_url( admin_url( 'admin.php?page=' . GILDA_PROMO_PAGE ) ); ?>"><strong>Promoção em destaque</strong><span><?php echo esc_html( $promo ? $promo : 'nenhum cupom anunciado' ); ?></span></a>
 					<a class="gilda-shortcut" href="<?php echo esc_url( admin_url( 'edit.php?post_type=shop_coupon' ) ); ?>"><strong>Cupons</strong><span><?php echo esc_html( gilda_coupon_summary() ); ?></span></a>
 					<a class="gilda-shortcut" href="<?php echo esc_url( admin_url( 'edit.php?post_type=' . GILDA_CHAPTER_CPT ) ); ?>"><strong>Capítulos</strong><span><?php echo esc_html( sprintf( '%d no site', $chapters ) ); ?></span></a>
 					<a class="gilda-shortcut" href="<?php echo esc_url( admin_url( 'admin.php?page=gilda-dados-da-loja' ) ); ?>"><strong>Dados da loja</strong><span>contatos e endereço</span></a>
+					<?php if ( defined( 'GILDA_EMAILS_PAGE' ) ) : ?>
+						<a class="gilda-shortcut" href="<?php echo esc_url( admin_url( 'admin.php?page=' . GILDA_EMAILS_PAGE ) ); ?>"><strong>E-mails</strong><span>o que a cliente recebe</span></a>
+					<?php endif; ?>
 					<a class="gilda-shortcut" href="<?php echo esc_url( admin_url( 'edit.php?post_type=page' ) ); ?>"><strong>Páginas</strong><span>políticas, dúvidas</span></a>
 				</div>
-				<div class="gilda-lowstock">
-					<span class="gilda-eyebrow">Acabando no estoque</span>
-					<?php if ( ! $low ) : ?>
-						<span>Nenhuma combinação com 1 ou 2 peças.</span>
-					<?php endif; ?>
-					<?php foreach ( $low as $item ) : ?>
-						<a href="<?php echo esc_url( $item['url'] ); ?>"><?php echo esc_html( $item['label'] ); ?> — <strong><?php echo esc_html( 1 === $item['stock'] ? 'resta 1' : 'restam ' . $item['stock'] ); ?></strong></a>
-					<?php endforeach; ?>
-				</div>
 			</section>
+
 		</div>
 	</div>
 	<?php

@@ -32,6 +32,9 @@ add_action(
 		}
 		gilda_painel_enqueue_ui();
 		wp_enqueue_style( 'gilda-owner', GILDA_PAINEL_URL . 'assets/owner.css', array( 'gilda-painel-ui' ), gilda_painel_ver( 'assets/owner.css' ) );
+		// Avisos e confirmações da GILDA; no lugar de alert/confirm/prompt do navegador. No <head>, antes
+		// dos scripts do WordPress e do WooCommerce.
+		wp_enqueue_script( 'gilda-owner', GILDA_PAINEL_URL . 'assets/owner.js', array(), gilda_painel_ver( 'assets/owner.js' ), false );
 	}
 );
 

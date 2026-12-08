@@ -78,7 +78,9 @@ test('login da GILDA; e Início com os números da loja', async ({ page }) => {
   await expect(page.locator('[data-kpi="low-stock"] .gilda-kpi__value')).toHaveText(/^\d+$/);
   await expect(page.locator('[data-kpi="alerts"] .gilda-kpi__value')).toHaveText(/^\d+$/);
   await expect(page.locator('.gilda-orders')).toBeVisible();
-  await expect(page.locator('.gilda-shortcut')).toHaveCount(4);
+  await expect(page.locator('.gilda-shortcut')).toHaveCount(7);
+  await expect(page.locator('.gilda-shortcut', { hasText: 'Promoção em destaque' })).toHaveAttribute('href', /page=gilda-promocao/);
+  await expect(page.locator('a[data-kpi="alerts"]')).toHaveAttribute('href', /page=gilda-stock-alerts/);
 });
 
 test('a dona cadastra uma peça variável e ela aparece na loja, no capítulo e na página dela', async ({ page, browser }) => {

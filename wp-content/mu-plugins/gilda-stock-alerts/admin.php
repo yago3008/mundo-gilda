@@ -115,11 +115,18 @@ function gilda_stock_alerts_admin_page(): void {
 	}
 
 	$email_settings = admin_url( 'admin.php?page=wc-settings&tab=email&section=gilda_email_back_in_stock' );
+	$email_label    = __( 'Configurações → E-mails → Avise-me', 'gilda' );
+	// A Dona da loja não abre as configurações do WooCommerce: o texto do e-mail fica na tela E-mails do painel.
+	if ( function_exists( 'gilda_is_owner' ) && gilda_is_owner() && defined( 'GILDA_EMAILS_PAGE' ) ) {
+		$email_settings = admin_url( 'admin.php?page=' . GILDA_EMAILS_PAGE . '&email=gilda_back_in_stock' );
+		$email_label    = __( 'E-mails → Avise-me', 'gilda' );
+	}
 	echo '<p>' . wp_kses_post(
 		sprintf(
-			/* translators: %s: link das configurações do e-mail */
-			__( 'Quem pediu aviso de um item esgotado recebe um e-mail automático assim que o estoque volta (texto e ativação em <a href="%s">Configurações → E-mails → Avise-me</a>). Avisos enviados são apagados depois de 30 dias e pedidos não atendidos depois de 180 (LGPD).', 'gilda' ),
-			esc_url( $email_settings )
+			/* translators: 1: link das configurações do e-mail, 2: nome da tela */
+			__( 'Quem pediu aviso de um item esgotado recebe um e-mail automático assim que o estoque volta (texto e ativação em <a href="%1$s">%2$s</a>). Avisos enviados são apagados depois de 30 dias e pedidos não atendidos depois de 180 (LGPD).', 'gilda' ),
+			esc_url( $email_settings ),
+			esc_html( $email_label )
 		)
 	) . '</p>';
 
@@ -229,7 +236,8 @@ function gilda_stock_alerts_admin_detail( int $product_id ): void {
 		echo '<td>' . esc_html( gilda_stock_alerts_format_date( $row->created_at, 'd/m/Y H:i' ) ) . '</td>';
 		echo '<td>' . esc_html( gilda_stock_alerts_format_date( $row->sent_at, 'd/m/Y H:i' ) ) . '</td>';
 		printf(
-			'<td><a href="%s" class="submitdelete" onclick="return confirm(%s)">%s</a></td>',
+			'<td><a href="%s" class="submitdelete" onclick="return confirm(%s)" data-gilda-title="Apagar o pedido de aviso?" data-gilda-ok="Apagar" data-gilda-tone="danger">%s</a></td>',
+
 			esc_url( gilda_stock_alerts_admin_action_url( 'delete', (int) $row->id, $product_id ) ),
 			esc_attr( wp_json_encode( __( 'Apagar este pedido de aviso?', 'gilda' ) ) ),
 			esc_html__( 'Apagar', 'gilda' )

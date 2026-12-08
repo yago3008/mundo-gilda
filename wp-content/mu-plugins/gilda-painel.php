@@ -41,4 +41,6 @@ if ( is_admin() ) {
 	require GILDA_PAINEL_DIR . 'home.php';
 	require GILDA_PAINEL_DIR . 'chapters-admin.php';
 	require GILDA_PAINEL_DIR . 'peca.php';
+	require GILDA_PAINEL_DIR . 'dicas.php';
 }
+

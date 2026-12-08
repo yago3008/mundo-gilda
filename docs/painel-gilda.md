@@ -11,13 +11,14 @@ Este guia é para as donas da loja. Tudo o que vocês mudam no painel aparece so
 Você cai no **Início** do painel:
 
 - **olá, <seu nome>;** e os botões **+ Nova peça** e **Novo capítulo**.
-- Quatro números, sempre atualizados:
+- Quatro números, sempre atualizados (todos são clicáveis):
   - **Para separar e enviar:** pedidos pagos que ainda não foram enviados. Clique para ver a lista.
   - **Vendas da semana:** o total e quantos pedidos pagos entraram nos últimos 7 dias.
   - **Acabando:** quantas combinações (cor e tamanho) têm só 1 ou 2 peças.
-  - **Avise-me:** quantas clientes estão esperando uma peça voltar ao estoque.
+  - **Avise-me:** quantas clientes estão esperando uma peça voltar ao estoque. Clique para ver quem pediu (a mesma tela de **Peças → Avise-me**).
 - **Pedidos para enviar:** os últimos pedidos pagos, com a peça, a cor, o tamanho, o frete e o total. Clique no pedido para abrir.
-- **Atalhos** (Cupons, Capítulos, Dados da loja, Páginas) e **Acabando no estoque**, com as combinações quase no fim. Clique numa delas para abrir a peça e repor.
+- **Acabando no estoque**, logo abaixo, com as combinações quase no fim. Clique numa delas para abrir a peça e repor.
+- **Atalhos:** Peças, **Promoção em destaque** (mostra qual cupom o site anuncia hoje), Cupons, Capítulos, Dados da loja, E-mails e Páginas.
 
 Sua conta tem o perfil **Dona da loja**. O menu, em terracota, mostra só:
 
@@ -25,14 +26,18 @@ Sua conta tem o perfil **Dona da loja**. O menu, em terracota, mostra só:
 |---|---|
 | **Início** | A página inicial do painel. |
 | **Pedidos** | Pedidos da loja (o número ao lado é quantos esperam envio). Em **Pedidos → Clientes**, as contas das clientes. |
-| **Peças** | Todas as peças e **Nova peça**. |
+| **Peças** | Todas as peças (com o botão **+ Nova peça**) e **Avise-me** (quem pediu aviso de peça esgotada). |
 | **Capítulos** | Os capítulos do Livro GILDA; (ver abaixo). |
 | **Categorias e cores** | Categorias das peças (camisas, calças…), as cores e os tamanhos. |
-| **Cupons** | Cupons de desconto e a **Promoção em destaque** (qual cupom o site anuncia). |
+| **Cupons** | Cupons de desconto. No alto da tela, o botão **Escolher a promoção em destaque** (qual cupom o site anuncia). |
 | **Dados da loja** | Razão social, CNPJ, endereço, telefone, WhatsApp, e-mail, Instagram e logo. |
 | **Páginas** | Política de privacidade, trocas e devoluções, cuidados com as peças, dúvidas frequentes. |
 
 Embaixo do menu: **Ver o site ↗** (abre a loja numa aba nova) e **Sair**.
+
+No alto de **Pedidos**, de cada pedido, de **Peças** e de **Cupons** há uma caixinha com o que cada coisa quer dizer e onde ficam as ações importantes (reembolso, etiqueta, rastreio, promoção em destaque). Nas listas, as ações de cada linha (**Editar**, **Lixeira**, **Ver**) ficam sempre à mostra, e em **Pedidos** cada pedido tem os botões **✓ Marcar como concluído**, **Etiqueta** e **Rastreio**.
+
+**Avisos e confirmações:** quando o painel precisa confirmar algo (apagar, reembolsar, voltar um e-mail ao padrão) ou avisar de um erro, abre uma janela da GILDA; no meio da tela. Em ações que apagam ou devolvem dinheiro, o botão vem em vermelho e o cursor começa em **Cancelar**; **Esc** também cancela.
 
 Plugins, tema e configurações técnicas não aparecem para o seu perfil, de propósito: assim nada quebra o site sem querer.
 
@@ -50,7 +55,7 @@ Cada capítulo aparece em cinco lugares, todos ao mesmo tempo:
 
 ### Criar um capítulo
 
-**Capítulos → Novo capítulo** (ou **Novo capítulo** no Início). O topo da tela diz qual número o capítulo vai ter.
+**Capítulos** → botão **Novo capítulo** (ou **Novo capítulo** no Início). O topo da tela diz qual número o capítulo vai ter.
 
 - **Nome**: por exemplo "Ritual Brasileiro". O **número** é dado sozinho, na ordem de criação ("Este será o CAPÍTULO 4"). Não precisa digitar.
 - **Textos**: um parágrafo por caixa. Cada parágrafo é um passo da narrativa, e a foto troca a cada passo.
@@ -90,7 +95,7 @@ Na tela do capítulo, clique em **Tirar do site** (na caixa Publicar). Ele vira 
 
 ### Cadastrar uma peça
 
-**+ Nova peça** (no Início) ou **Peças → Nova peça**.
+**+ Nova peça** (no Início ou no alto da lista de **Peças**).
 
 - **A peça:**
   - **Nome** e **preço**: escreva como na etiqueta, por exemplo `429,00`.
@@ -150,7 +155,7 @@ Nas outras abas dá para pôr data de validade e limite de usos. Clique em **Pub
 
 ### Promoção em destaque
 
-Em **Cupons → Promoção em destaque**, escolha qual cupom o site anuncia, ou **Nenhum**. A faixa de avisos do topo e a fita do banner da página inicial mostram o código e o desconto lidos do próprio cupom, por exemplo "15% OFF na primeira compra com o cupom natal15".
+Em **Cupons**, clique em **Escolher a promoção em destaque** (ou no atalho **Promoção em destaque** do Início) e escolha qual cupom o site anuncia, ou **Nenhum**. A faixa de avisos do topo e a fita do banner da página inicial mostram o código e o desconto lidos do próprio cupom, por exemplo "15% OFF na primeira compra com o cupom natal15".
 - Mudou o desconto no cupom? A faixa e o banner acompanham sozinhos.
 - Cupom vencido ou com o limite de usos atingido deixa de ser anunciado sozinho.
 - Com **Nenhum**, a faixa e o banner ficam sem mensagem de cupom.

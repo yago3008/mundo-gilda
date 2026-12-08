@@ -189,22 +189,22 @@ add_action(
 		}
 		$menu = $new; // phpcs:ignore WordPress.WP.GlobalVariablesOverride
 
-		// Peças: só "Todas as peças" e "Nova peça".
+		// Submenus só com o que não tem botão na própria tela: "Nova peça", "Novo capítulo" e "Promoção em
+		// destaque" já são botões (na lista de Peças, de Capítulos e de Cupons, e no Início), então não se
+		// repetem aqui. Submenu que ficaria com um item só ("Todos os…", igual ao próprio menu) some.
+		// "Nova peça" continua no submenu, escondido (classe gilda-menu-hidden, owner.css): o WordPress só
+		// abre uma tela de plugin que esteja no menu.
 		if ( isset( $menu[15] ) ) {
 			$menu[15][0] = 'Peças'; // phpcs:ignore WordPress.WP.GlobalVariablesOverride
 		}
 		$submenu['edit.php?post_type=product'] = array( // phpcs:ignore WordPress.WP.GlobalVariablesOverride
 			array( 'Todas as peças', 'edit_products', 'edit.php?post_type=product', 'Peças' ),
-			array( 'Nova peça', 'edit_products', GILDA_PECA_PAGE, 'Nova peça' ),
+			array( 'Nova peça', 'edit_products', GILDA_PECA_PAGE, 'Nova peça', 'gilda-menu-hidden' ),
 		);
-		// Cupons: a lista e a "Promoção em destaque" (promocao.php).
-		$submenu['edit.php?post_type=shop_coupon'] = array( // phpcs:ignore WordPress.WP.GlobalVariablesOverride
-			array( 'Todos os cupons', 'edit_shop_coupons', 'edit.php?post_type=shop_coupon', 'Cupons' ),
-			array( 'Promoção em destaque', 'edit_shop_coupons', 'admin.php?page=' . GILDA_PROMO_PAGE, 'Promoção em destaque' ),
-		);
-		$submenu['edit.php?post_type=page'] = array( // phpcs:ignore WordPress.WP.GlobalVariablesOverride
-			array( 'Todas as páginas', 'edit_pages', 'edit.php?post_type=page', 'Páginas' ),
-		);
+		if ( defined( 'GILDA_STOCK_ALERTS_PAGE' ) ) {
+			$submenu['edit.php?post_type=product'][] = array( 'Avise-me', 'manage_woocommerce', 'admin.php?page=' . GILDA_STOCK_ALERTS_PAGE, 'Avise-me' ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride
+		}
+		unset( $submenu['edit.php?post_type=shop_coupon'], $submenu['edit.php?post_type=page'], $submenu[ 'edit.php?post_type=' . GILDA_CHAPTER_CPT ] );
 	},
 	9999
 );
@@ -226,6 +226,7 @@ add_filter(
 		if ( 'shop_coupon' === $screen->post_type ) {
 			return 'edit.php?post_type=shop_coupon';
 		}
+
 		if ( 'shop_order' === $screen->post_type || in_array( $screen->id, array( 'woocommerce_page_wc-orders', 'shop_order' ), true ) ) {
 			$submenu_file = 'edit.php?post_type=shop_order'; // phpcs:ignore WordPress.WP.GlobalVariablesOverride
 			return 'edit.php?post_type=shop_order';
@@ -327,27 +328,47 @@ add_action(
 );
 
 /*
- * Nas telas do próprio WooCommerce (pedidos com a tabela nova, clientes) o WordPress recalcula o menu
- * "pai" depois do filtro parent_file. Aqui só acende "Pedidos" no menu da dona.
+ * Nas telas do próprio WooCommerce (pedidos com a tabela nova, clientes, cupons, Avise-me) e nas telas sem
+ * subitem visível (Nova peça, Promoção em destaque) o WordPress/WooCommerce recalcula o menu "pai" depois do
+ * filtro parent_file. Aqui só acende o item certo no menu da dona.
  */
 add_action(
 	'admin_footer',
 	static function () {
 		$screen = get_current_screen();
-		if ( ! gilda_is_owner() || ! $screen || ! in_array( $screen->id, array( 'woocommerce_page_wc-orders', 'woocommerce_page_wc-admin' ), true ) ) {
+		global $plugin_page;
+		// Tela (id da tela ou página de plugin) => [ item do menu, subitem ('' = nenhum) ].
+		$targets = array(
+			'woocommerce_page_wc-orders' => array( 'edit.php?post_type=shop_order', 'shop_order' ),
+			'woocommerce_page_wc-admin'  => array( 'edit.php?post_type=shop_order', 'customers' ),
+			'edit-shop_coupon'           => array( 'edit.php?post_type=shop_coupon', '' ),
+			'shop_coupon'                => array( 'edit.php?post_type=shop_coupon', '' ),
+			GILDA_PROMO_PAGE             => array( 'edit.php?post_type=shop_coupon', '' ),
+			GILDA_PECA_PAGE              => array( 'edit.php?post_type=product', '' ),
+		);
+		if ( defined( 'GILDA_STOCK_ALERTS_PAGE' ) ) {
+			$targets[ GILDA_STOCK_ALERTS_PAGE ] = array( 'edit.php?post_type=product', GILDA_STOCK_ALERTS_PAGE );
+		}
+		$key = $plugin_page && isset( $targets[ $plugin_page ] ) ? $plugin_page : ( $screen ? $screen->id : '' );
+		if ( ! gilda_is_owner() || ! isset( $targets[ $key ] ) ) {
 			return;
 		}
+		list( $top, $sub ) = $targets[ $key ];
 		?>
 		<script>
 		( function () {
-			var item = document.querySelector( '#adminmenu a[href="edit.php?post_type=shop_order"]' );
+			var item = document.querySelector( '#adminmenu a[href="<?php echo esc_js( $top ); ?>"]' );
 			var li = item && item.closest( 'li.menu-top' );
-			if ( ! li || document.querySelector( '#adminmenu li.wp-has-current-submenu' ) ) { return; }
+			if ( ! li || li.classList.contains( 'wp-has-current-submenu' ) || li.classList.contains( 'current' ) ) { return; }
+			document.querySelectorAll( '#adminmenu li.wp-has-current-submenu' ).forEach( function ( other ) {
+				other.classList.remove( 'wp-has-current-submenu', 'wp-menu-open' );
+				other.classList.add( 'wp-not-current-submenu' );
+			} );
 			li.classList.remove( 'wp-not-current-submenu' );
 			li.classList.add( 'wp-has-current-submenu', 'wp-menu-open' );
 			item.classList.add( 'wp-has-current-submenu' );
-			var sub = li.querySelector( '.wp-submenu a[href*="' + ( location.search.indexOf( 'customers' ) > -1 ? 'customers' : 'shop_order' ) + '"]' );
-			if ( sub ) { sub.parentNode.classList.add( 'current' ); }
+			var sub = '<?php echo esc_js( $sub ); ?>' && li.querySelector( '.wp-submenu a[href*="<?php echo esc_js( $sub ); ?>"]' );
+			if ( sub ) { sub.parentNode.classList.add( 'current' ); sub.setAttribute( 'aria-current', 'page' ); }
 		} )();
 		</script>
 		<?php
