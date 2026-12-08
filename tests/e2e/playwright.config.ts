@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import path from 'node:path';
 import { BASE_URL } from './helpers/env';
 
 /**
@@ -20,6 +21,8 @@ export default defineConfig({
     : [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: BASE_URL,
+    // Cookie gilda_e2e=1 (gravado pelo global-setup): libera o "Pagamento de teste" no checkout.
+    storageState: path.join(__dirname, '.state', 'e2e.json'),
     locale: 'pt-BR',
     timezoneId: 'America/Sao_Paulo',
     trace: 'retain-on-failure',
