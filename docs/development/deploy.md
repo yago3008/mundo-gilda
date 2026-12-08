@@ -5,14 +5,15 @@ Roteiro para levar a loja do ambiente local para a hospedagem definitiva. O que 
 ## 0. Hostinger (instalado em 08/12/2026)
 
 - **Site:** cadastrado no hPanel como `mundogilda.com.br`, mas o domínio **ainda aponta para o Wix**. Enquanto isso, o site
-  abre pelo endereço temporário `https://concise-ivory-emu-92.hostingersite.com` (mu-plugin `hostinger-preview-domain`,
-  da Hostinger, que fica). WordPress em `~/domains/mundogilda.com.br/public_html`; PHP 8.3; WP-CLI disponível.
+  abre pelo endereço temporário `*.hostingersite.com` que aparece no hPanel (Sites → mundogilda.com.br) (mu-plugin
+  `hostinger-preview-domain`, da Hostinger, que fica). O repositório é público: endereço temporário, usuário do SSH e
+  login do administrador não ficam escritos aqui. WordPress em `~/domains/mundogilda.com.br/public_html`; PHP 8.3; WP-CLI disponível.
 - **Ambiente `staging`** (`WP_ENVIRONMENT_TYPE` no `wp-config.php`) até a virada: o robots.txt fecha o site para o Google,
   o Meta Pixel e o HSTS ficam desligados e o "Pagamento de teste" fica escondido de visitantes. Na virada: `production`
   (seção 2) e, com isso, a bateria de segurança passa de "77 PASS, 2 FAIL" (robots e HSTS) para 0 FAIL.
 - **Acesso:** SSH por chave (hPanel → Avançado → Acesso SSH → Chaves SSH), sem senha. `usuário@ip` e porta ficam no `.env`
-  (`DEPLOY_SSH_HOST`, `DEPLOY_SSH_PORT`), fora do git. Login do WordPress: `gestao-gilda` (o `admin` do instalador foi
-  renomeado); a senha é a que foi definida no hPanel.
+  (`DEPLOY_SSH_HOST`, `DEPLOY_SSH_PORT`), fora do git. O login `admin` criado pelo instalador da Hostinger foi renomeado
+  para um nome que não é `admin` e não é publicado; a senha é a que foi definida no hPanel.
 - **Publicar o código:** `./scripts/deploy-hostinger.sh` envia o **commit** (padrão `HEAD`) do tema e dos mu-plugins e as
   pastas de carga para `~/gilda-deploy`, fora da pasta pública. Arquivos locais fora do git não sobem. `SETUP=1` também
   reaplica `setup-store.php` (semente, não desfaz o painel). Fluxo: mudar e testar no 8080 → commit/push → publicar.
