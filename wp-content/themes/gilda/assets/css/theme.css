@@ -3319,6 +3319,8 @@ body:has(#wc-sumup-payment-modal.modal:not(.disabled)) #gilda-consent { visibili
 /* QR Code do Pix: um pouco menor (o plugin fixa 250px) e com moldura fina */
 #wc-sumup-payment-modal div[data-testid="scannable-barcode"] { border: 1px solid var(--gilda-sand); display: inline-block; padding: 8px; background: var(--gilda-white); }
 #wc-sumup-payment-modal div[data-testid="scannable-barcode"] > img { height: 210px !important; }
+/* Pix: sem o "Mostrar" (exibia o código copia e cola em texto); o botão "Copiar código" continua */
+#wc-sumup-payment-modal [data-testid="pending_screen_content_to_reveal"] { display: none !important; }
 /* sem o "feito por SumUp" (o checkout.js também desliga pela opção showFooter da SumUp) */
 #wc-sumup-payment-modal [data-testid="footer"] { display: none !important; }
 /* Pix: a tela segue sozinha depois do pagamento (gilda-pix-desconto) */
