@@ -27,6 +27,14 @@
 		return;
 	}
 
+	// Os textos de explicação ficam escondidos desde o primeiro desenho da página (owner.css,
+	// html.gilda-help-pending) até virarem o botão "?": sem isso eles apareciam e sumiam ao carregar.
+	document.documentElement.classList.add( 'gilda-help-pending' );
+	function helpReady() {
+		document.documentElement.classList.remove( 'gilda-help-pending' );
+	}
+	window.addEventListener( 'load', function () { setTimeout( helpReady, 0 ); } ); // segurança: nunca some de vez
+
 	var native = { alert: window.alert, confirm: window.confirm, prompt: window.prompt };
 	var queue = Promise.resolve();
 	var answer = null; // resposta pronta para a próxima confirm/prompt (o clique refeito)
@@ -928,10 +936,17 @@
 	}, true );
 	window.addEventListener( 'resize', function () { closeTip( false ); } );
 	window.gildaHelp = { refresh: helpTips };
+	function helpTipsReady() {
+		try {
+			helpTips();
+		} finally {
+			helpReady();
+		}
+	}
 	if ( 'loading' === document.readyState ) {
-		document.addEventListener( 'DOMContentLoaded', helpTips );
+		document.addEventListener( 'DOMContentLoaded', helpTipsReady );
 	} else {
-		helpTips();
+		helpTipsReady();
 	}
 
 	/* Listas: "Aplicar" das ações em massa só fica clicável depois de escolher uma ação (sem isso o
