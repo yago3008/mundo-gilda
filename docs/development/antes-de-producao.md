@@ -33,13 +33,14 @@ O passo a passo técnico está em [deploy.md](deploy.md); o que depende das dona
 - [x] **SumUp conectada na Hostinger** (08/12/2026): Cartão ou Pix ligado, até 4x, Pix e desconto de 5%.
 - [x] **Contas do painel na Hostinger:** Clara, Giulia e Yago como "Dona da loja", com senha aleatória que ninguém viu (08/12/2026). O administrador recupera a senha pelo e-mail do Yago.
 - [x] Senhas das contas yago, clara e giulia geradas no servidor e mostradas só para o Yago (09/12/2026); o admin antigo foi removido e a conta yago é a administradora.
-- [ ] **Compra de teste na Hostinger** com a peça de teste oculta (SKU `TESTE-SUMUP`, R$ 5): Pix, cartão em 4x e estorno. Conferir que a tela segue para "obrigada;" e que o aviso da SumUp chega ao servidor. Apagar a peça depois.
+- [ ] **Compra de teste na Hostinger** com a peça de teste oculta (SKU `TESTE-SUMUP`, R$ 5). Cartão em 4x feito (pedido #185, 09/12/2026): pago na SumUp, tela "obrigada;" apareceu e o estorno pelo botão Reembolso funcionou. **Falta o Pix.**
+- [ ] **Confirmação automática da SumUp:** no #185 o pedido ficou "Pendente" com o pagamento aprovado (nem a volta da cliente nem o aviso da SumUp aprovaram). Foi aprovado reenviando o aviso ao site. Log da SumUp ligado na Hostinger para achar a causa no teste do Pix; desligar no lançamento.
 - [ ] hPanel: desligar as **atualizações automáticas de plugins** (as versões são fixas de propósito).
 - [x] Hostinger: avisos de nova venda, pedido cancelado, pedido com falha e estoque baixo para a Clara e a Giulia (09/12/2026).
 - [ ] Hostinger: remetente dos Correios digitado no plugin (endereço, CEP e telefone já confirmados).
 - [x] Redirecionamentos das URLs antigas do Wix conferidos (09/12/2026). No domínio só valem depois de desligar a manutenção, que responde 503 para visitantes.
 - [ ] Hostinger: **cron pelo hPanel** (as tarefas agendadas não podem depender de visitas) e conferir os backups.
-- [ ] Testar compra no cartão **em 4x**: o seletor de parcelas não aparecia por um defeito do plugin (corrigido no `checkout.js`, 08/12/2026). Conferir com compra real que as 4x saem **sem juros** para a cliente.
+- [x] Testar compra no cartão **em 4x** (feito na Hostinger, pedido #185, 09/12/2026): o seletor de parcelas não aparecia por um defeito do plugin (corrigido no `checkout.js`, 08/12/2026). Conferir com compra real que as 4x saem **sem juros** para a cliente.
 - [ ] **Verificar estorno de Pix:** a SumUp recusou o estorno de Pix pela API (409, com a venda paga) e o painel web dela não mostra "Estornar" para Pix (só para cartão). Conferir no **app** da SumUp (Vendas → venda → ⋯) e confirmar com o **suporte** se existe estorno de Pix de venda online. Se não existir: definir a devolução manual (Pix da conta da loja para a cliente) e trocar o texto da janela do botão Reembolso e do guia das donas (hoje dizem "app ou site da SumUp").
 - [ ] Devolver os Pix de teste (#747 e #742, R$ 4,75 cada) e registrar no painel com "Reembolsar manualmente".
 - [ ] Depois do deploy: rodar `./scripts/security-check.sh https://www.mundogilda.com.br` e chegar em **0 FAIL e 0 WARN**.
@@ -52,6 +53,9 @@ O passo a passo técnico está em [deploy.md](deploy.md); o que depende das dona
 - [x] Contas da Clara e da Giulia como "Dona da loja", sem senha definida por nós (criadas na Hostinger em 08/12/2026; falta cada uma definir a senha, seção 2).
 - [ ] WordPress da Hostinger em `production`, endereço oficial `https://www.mundogilda.com.br` e **desligar a manutenção** (Dados da loja → Site em manutenção).
 - [ ] Desconectar a SumUp do 8080 (fica só a da produção) e apagar a peça de teste `TESTE-SUMUP`.
+- [ ] Limpar os testes: apagar os pedidos de teste (#185 e outros feitos com a conta do Yago) e tirar o Yago da lista de Clientes das Análises, para os números começarem do zero.
+- [ ] `.htaccess` da Hostinger: o bloco padrão tem `ExpiresDefault "access plus 1 weeks"`, que faz o navegador guardar páginas e respostas da API por 1 semana. Antes de desligar a manutenção, não guardar HTML e JSON (fora do bloco do WordPress) e manter o cache só de imagens, CSS e JS.
+- [ ] Desligar o log da SumUp na Hostinger.
 
 Detalhes de cada passo em [deploy.md, seção 8](deploy.md#8-virada-dia-d).
 
