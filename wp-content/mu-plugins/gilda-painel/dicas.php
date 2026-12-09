@@ -173,7 +173,7 @@ add_action(
 				<ul>
 					<li>Para cadastrar, use <a href="<?php echo esc_url( gilda_peca_edit_url() ); ?>"><strong>+ Nova peça</strong></a>.</li>
 					<li>Clique no <strong>nome</strong> (ou em <em>Editar</em>) para mudar fotos, preço, cores, tamanhos e estoque.</li>
-					<li><strong>Destaque no início</strong>: clique na estrela para pôr ou tirar a peça da página inicial.</li>
+					<li><strong>Destaque no início</strong>: clique na estrela para pôr ou tirar a peça da página inicial (até 3 aparecem lado a lado; com mais, viram um carrossel com setas).</li>
 					<li>Quem pediu aviso de peça esgotada: <a href="<?php echo esc_url( admin_url( 'admin.php?page=gilda-stock-alerts' ) ); ?>">Avise-me</a>.</li>
 				</ul>
 				<?php

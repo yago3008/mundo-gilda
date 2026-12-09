@@ -521,7 +521,10 @@ body.gilda-has-hero .gilda-hero {
 @media (max-width: 767px) {
 	.gilda-carousel .wc-block-product-template > li { flex-basis: 82%; }
 }
-.gilda-carousel--3 .wc-block-product-template > li { flex-basis: calc((100% - 2 * var(--wp--preset--spacing--60)) / 3); }
+/* 3 por vez só no computador: no tablet e no celular valem as larguras acima (2 e 82%). */
+@media (min-width: 1024px) {
+	.gilda-carousel--3 .wc-block-product-template > li { flex-basis: calc((100% - 2 * var(--wp--preset--spacing--60)) / 3); }
+}
 
 .gilda-carousel__controls { display: flex; gap: 8px; justify-content: flex-end; margin-top: var(--wp--preset--spacing--40); }
 .gilda-arrow {
@@ -541,8 +544,12 @@ body.gilda-has-hero .gilda-hero {
 
 /* Featured on home: grid on desktop, carousel below 768 */
 @media (min-width: 768px) {
-	.gilda-featured.gilda-carousel .wc-block-product-template { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; overflow: visible; }
-	.gilda-featured .gilda-carousel__controls { display: none; }
+	/* Até 3 destaques: grade fixa, sem setas. Mais de 3 (--many): continua carrossel, 3 por vez, com as setas. */
+	.gilda-featured.gilda-carousel:not(.gilda-featured--many) .wc-block-product-template { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; overflow: visible; }
+	.gilda-featured:not(.gilda-featured--many) .gilda-carousel__controls { display: none; }
+	/* 1 ou 2 destaques: centralizados, cada card com a largura de um terço (igual a quando são 3). */
+	.gilda-featured.gilda-featured--n1.gilda-carousel .wc-block-product-template { grid-template-columns: minmax(0, calc((100% - 2 * var(--wp--preset--spacing--60)) / 3)) !important; justify-content: center; }
+	.gilda-featured.gilda-featured--n2.gilda-carousel .wc-block-product-template { grid-template-columns: repeat(2, minmax(0, calc((100% - 2 * var(--wp--preset--spacing--60)) / 3))) !important; justify-content: center; }
 }
 
 /* ---------- Product card (3.2, 4.6, 11.2) ---------- */
