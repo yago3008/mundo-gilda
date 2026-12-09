@@ -70,3 +70,9 @@ export async function runCron(page: Page): Promise<void> {
   // Sem parâmetro: o wp-cron.php pega a trava e roda o que estiver vencido (inclui a fila do WooCommerce).
   await page.request.get('/wp-cron.php').catch(() => undefined);
 }
+
+/** Recusa o banner de cookies, se estiver aberto. */
+export async function refuseCookies(page: Page): Promise<void> {
+  const refuse = page.getByRole('dialog', { name: /cookies/i }).getByRole('button', { name: 'Recusar' });
+  if (await refuse.isVisible().catch(() => false)) await refuse.click();
+}
