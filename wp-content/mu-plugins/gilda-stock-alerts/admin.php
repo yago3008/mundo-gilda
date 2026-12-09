@@ -98,7 +98,20 @@ function gilda_stock_alerts_admin_page(): void {
 	$product_id = absint( $_GET['product_id'] ?? 0 ); // phpcs:ignore WordPress.Security.NonceVerification
 	$msg        = sanitize_key( wp_unslash( $_GET['msg'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification
 
-	echo '<style>.gilda-stock-alerts-admin mark{background:none;font-weight:600}.gilda-stock-alerts-admin mark.instock{color:#008a20}.gilda-stock-alerts-admin mark.outofstock{color:#b32d2e}</style>';
+	echo '<style>.gilda-stock-alerts-admin mark{background:none;font-weight:600}.gilda-stock-alerts-admin mark.instock{color:#008a20}.gilda-stock-alerts-admin mark.outofstock{color:#b32d2e}'
+		// Texto de abertura curto, estado vazio em cartão e a nota da LGPD pequena, sempre com largura de leitura.
+		. '.gilda-stock-alerts-admin .gilda-sa-lead{font-size:17px;line-height:1.5;margin:6px 0 24px;max-width:62ch}'
+		. '.gilda-sa-empty{align-items:center;background:#fff;border:1px solid #D9D3C2;border-radius:2px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;margin:8px 0 18px;max-width:640px;padding:44px 40px 40px;text-align:center}'
+		. '.gilda-sa-empty__icon{align-items:center;background:#F7F5E9;border-radius:50%;color:#77270C;display:flex;height:72px;justify-content:center;width:72px}'
+		. '.gilda-sa-empty__icon svg{height:34px;width:34px}'
+		. '.gilda-stock-alerts-admin .gilda-sa-empty__title{color:#241A16;font:italic 300 30px/1.15 Fraunces,Georgia,serif;margin:4px 0 0}'
+		. '.gilda-stock-alerts-admin .gilda-sa-empty__text{color:#4A403B;font-size:16px;line-height:1.55;margin:0;max-width:46ch}'
+		. '.gilda-stock-alerts-admin .gilda-sa-empty__action{align-items:center;background:#77270C;border-radius:2px;color:#F7F5E9;display:inline-flex;font:500 14px Jost,sans-serif;letter-spacing:.1em;margin-top:6px;min-height:48px;padding:0 22px;text-decoration:none;text-transform:uppercase}'
+		. '.gilda-stock-alerts-admin .gilda-sa-empty__action:hover,.gilda-stock-alerts-admin .gilda-sa-empty__action:focus{background:#4E1A08;color:#F7F5E9}'
+		. '.gilda-stock-alerts-admin .gilda-sa-note{color:#676767;font-size:13.5px;line-height:1.5;margin:14px 0 0;max-width:72ch}'
+		. '.gilda-stock-alerts-admin .gilda-sa-empty .gilda-sa-note{margin:6px 0 0;max-width:52ch}'
+		. '.gilda-stock-alerts-admin .gilda-sa-note a{color:#77270C}'
+		. '</style>';
 	echo '<div class="wrap gilda-stock-alerts-admin"><h1 class="wp-heading-inline">' . esc_html__( 'Avise-me', 'gilda' ) . '</h1>';
 	if ( $product_id ) {
 		echo ' <a class="page-title-action" href="' . esc_url( gilda_stock_alerts_admin_url() ) . '">' . esc_html__( '← Todos os produtos', 'gilda' ) . '</a>';
@@ -121,10 +134,11 @@ function gilda_stock_alerts_admin_page(): void {
 		$email_settings = admin_url( 'admin.php?page=' . GILDA_EMAILS_PAGE . '&email=gilda_back_in_stock' );
 		$email_label    = __( 'E-mails → Avise-me', 'gilda' );
 	}
-	echo '<p>' . wp_kses_post(
+	echo '<p class="gilda-sa-lead">' . esc_html__( 'Quem pede aviso de uma peça esgotada recebe um e-mail automático assim que ela volta ao estoque.', 'gilda' ) . '</p>';
+	$note = '<p class="gilda-sa-note">' . wp_kses_post(
 		sprintf(
 			/* translators: 1: link das configurações do e-mail, 2: nome da tela */
-			__( 'Quem pediu aviso de um item esgotado recebe um e-mail automático assim que o estoque volta (texto e ativação em <a href="%1$s">%2$s</a>). Avisos enviados são apagados depois de 30 dias e pedidos não atendidos depois de 180 (LGPD).', 'gilda' ),
+			__( 'Texto e ativação do e-mail em <a href="%1$s">%2$s</a>. Avisos enviados são apagados depois de 30 dias; pedidos não atendidos, depois de 180 (LGPD).', 'gilda' ),
 			esc_url( $email_settings ),
 			esc_html( $email_label )
 		)
@@ -132,7 +146,7 @@ function gilda_stock_alerts_admin_page(): void {
 
 	if ( $product_id ) {
 		gilda_stock_alerts_admin_detail( $product_id );
-		echo '</div>';
+		echo $note . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- montado acima.
 		return;
 	}
 
@@ -147,7 +161,14 @@ function gilda_stock_alerts_admin_page(): void {
 	);
 
 	if ( ! $rows ) {
-		echo '<p><em>' . esc_html__( 'Ninguém pediu aviso ainda.', 'gilda' ) . '</em></p></div>';
+		// Estado vazio: sino, a frase principal, como funciona, o e-mail como ação e a LGPD em nota.
+		echo '<section class="gilda-sa-empty" aria-labelledby="gilda-sa-empty-title">';
+		echo '<span class="gilda-sa-empty__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></span>';
+		echo '<h2 class="gilda-sa-empty__title" id="gilda-sa-empty-title">' . esc_html__( 'Ninguém pediu aviso ainda', 'gilda' ) . '</h2>';
+		echo '<p class="gilda-sa-empty__text">' . esc_html__( 'Quando uma combinação de cor e tamanho esgota, a página da peça mostra o botão “Avise-me”. Os pedidos aparecem aqui, e o e-mail sai sozinho quando você repõe o estoque.', 'gilda' ) . '</p>';
+		echo '<a class="gilda-sa-empty__action" href="' . esc_url( $email_settings ) . '">' . esc_html__( 'Ver o e-mail do Avise-me', 'gilda' ) . '</a>';
+		echo '<p class="gilda-sa-note">' . esc_html__( 'Avisos enviados são apagados depois de 30 dias; pedidos não atendidos, depois de 180 (LGPD).', 'gilda' ) . '</p>';
+		echo '</section></div>';
 		return;
 	}
 
@@ -213,7 +234,8 @@ function gilda_stock_alerts_admin_page(): void {
 			echo '</td></tr>';
 		}
 	}
-	echo '</tbody></table></div>';
+	echo '</tbody></table>';
+	echo $note . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- montado acima.
 }
 
 function gilda_stock_alerts_admin_detail( int $product_id ): void {
