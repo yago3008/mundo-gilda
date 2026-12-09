@@ -222,3 +222,26 @@ function gilda_render_logo( $content, $block ) {
 	return sprintf( '<div class="wp-block-site-title %1$s has-logo">%2$s</div>', esc_attr( $class ), $img );
 }
 add_filter( 'render_block_core/site-title', 'gilda_render_logo', 10, 2 );
+
+/**
+ * Ícone do site (aba do navegador, favoritos, tela inicial do celular): o ponto e vírgula da marca,
+ * creme sobre terracota, em assets/images/icone/. Vale enquanto ninguém escolher outro em
+ * Aparência → Personalizar → Identidade do site (aí o escolhido lá tem prioridade).
+ * O WordPress usa este endereço no <head> do site, do painel e do login, e no /favicon.ico.
+ */
+function gilda_site_icon_url( $url, $size ) {
+	// Só o ícone escolhido no WordPress passa na frente (o /favicon.ico chega aqui com o "W" do WordPress como reserva).
+	if ( $url && (int) get_option( 'site_icon' ) ) {
+		return $url;
+	}
+	$sizes = array( 32, 180, 192, 270, 512 );
+	$pick  = 512;
+	foreach ( $sizes as $candidate ) {
+		if ( $candidate >= (int) $size ) {
+			$pick = $candidate;
+			break;
+		}
+	}
+	return GILDA_URI . '/assets/images/icone/icone-' . $pick . '.png';
+}
+add_filter( 'get_site_icon_url', 'gilda_site_icon_url', 10, 2 );

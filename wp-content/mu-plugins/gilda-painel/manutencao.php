@@ -267,8 +267,9 @@ add_action(
 			<?php if ( 'on' === $state || 'off' === $state ) : ?>
 				<p class="gilda-notice gilda-notice--ok"><?php echo 'on' === $state ? 'Manutenção ligada.' : 'Manutenção desligada: o site voltou para as clientes.'; ?></p>
 			<?php endif; ?>
-			<label class="gilda-check">
-				<input type="checkbox" name="gilda_maintenance_on" value="1" form="gilda-maintenance-form" <?php checked( $config['on'] ); ?>>
+			<label class="gilda-switch">
+				<input type="checkbox" role="switch" name="gilda_maintenance_on" value="1" form="gilda-maintenance-form" <?php checked( $config['on'] ); ?>>
+				<span class="gilda-switch__track" aria-hidden="true"></span>
 				<span>Mostrar a tela de manutenção para as clientes</span>
 			</label>
 			<label class="gilda-label">Previsão de volta (opcional)

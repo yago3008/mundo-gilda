@@ -783,10 +783,10 @@ body.gilda-owner.woocommerce-embed-page #wpbody-content > .woocommerce-layout { 
 
 /* ==========================================================================
    Caixinhas de marcar e opções redondas no visual da GILDA; (no lugar do azul do WordPress).
-   Ficam de fora as que são escondidas de propósito (bolinhas de cor e tamanhos da Nova peça).
+   Ficam de fora as que são escondidas de propósito (bolinhas de cor e tamanhos da Nova peça) e as chaves liga/desliga (.gilda-switch).
    ========================================================================== */
-body.gilda-owner input[type="checkbox"]:not(.gilda-chip *):not(.gilda-size *),
-body.gilda-owner input[type="radio"]:not(.gilda-chip *):not(.gilda-size *) {
+body.gilda-owner input[type="checkbox"]:not(.gilda-chip *):not(.gilda-size *):not(.gilda-switch *),
+body.gilda-owner input[type="radio"]:not(.gilda-chip *):not(.gilda-size *):not(.gilda-switch *) {
 	-webkit-appearance: none;
 	appearance: none;
 	background: #FFFFFF;
@@ -807,18 +807,18 @@ body.gilda-owner input[type="radio"]:not(.gilda-chip *):not(.gilda-size *) {
 	vertical-align: middle;
 	width: 20px;
 }
-body.gilda-owner input[type="checkbox"]:not(.gilda-chip *):not(.gilda-size *) { border-radius: 4px; }
-body.gilda-owner input[type="radio"]:not(.gilda-chip *):not(.gilda-size *) { border-radius: 50%; }
-body.gilda-owner input[type="checkbox"]:not(.gilda-chip *):not(.gilda-size *):hover,
-body.gilda-owner input[type="radio"]:not(.gilda-chip *):not(.gilda-size *):hover { border-color: var(--g-terra); box-shadow: 0 0 0 3px rgb(119 39 12 / 10%); }
-body.gilda-owner input[type="checkbox"]:not(.gilda-chip *):not(.gilda-size *):focus,
-body.gilda-owner input[type="radio"]:not(.gilda-chip *):not(.gilda-size *):focus { border-color: var(--g-terra); box-shadow: none; outline: none; }
-body.gilda-owner input[type="checkbox"]:not(.gilda-chip *):not(.gilda-size *):focus-visible,
-body.gilda-owner input[type="radio"]:not(.gilda-chip *):not(.gilda-size *):focus-visible { outline: 2px solid var(--g-terra); outline-offset: 2px; }
+body.gilda-owner input[type="checkbox"]:not(.gilda-chip *):not(.gilda-size *):not(.gilda-switch *) { border-radius: 4px; }
+body.gilda-owner input[type="radio"]:not(.gilda-chip *):not(.gilda-size *):not(.gilda-switch *) { border-radius: 50%; }
+body.gilda-owner input[type="checkbox"]:not(.gilda-chip *):not(.gilda-size *):not(.gilda-switch *):hover,
+body.gilda-owner input[type="radio"]:not(.gilda-chip *):not(.gilda-size *):not(.gilda-switch *):hover { border-color: var(--g-terra); box-shadow: 0 0 0 3px rgb(119 39 12 / 10%); }
+body.gilda-owner input[type="checkbox"]:not(.gilda-chip *):not(.gilda-size *):not(.gilda-switch *):focus,
+body.gilda-owner input[type="radio"]:not(.gilda-chip *):not(.gilda-size *):not(.gilda-switch *):focus { border-color: var(--g-terra); box-shadow: none; outline: none; }
+body.gilda-owner input[type="checkbox"]:not(.gilda-chip *):not(.gilda-size *):not(.gilda-switch *):focus-visible,
+body.gilda-owner input[type="radio"]:not(.gilda-chip *):not(.gilda-size *):not(.gilda-switch *):focus-visible { outline: 2px solid var(--g-terra); outline-offset: 2px; }
 /* Marcada: terracota com um ✓ creme desenhado */
-body.gilda-owner input[type="checkbox"]:not(.gilda-chip *):not(.gilda-size *):checked { background: var(--g-terra); border-color: var(--g-terra); }
-body.gilda-owner input[type="checkbox"]:not(.gilda-chip *):not(.gilda-size *)::before { content: none; }
-body.gilda-owner input[type="checkbox"]:not(.gilda-chip *):not(.gilda-size *):checked::before {
+body.gilda-owner input[type="checkbox"]:not(.gilda-chip *):not(.gilda-size *):not(.gilda-switch *):checked { background: var(--g-terra); border-color: var(--g-terra); }
+body.gilda-owner input[type="checkbox"]:not(.gilda-chip *):not(.gilda-size *):not(.gilda-switch *)::before { content: none; }
+body.gilda-owner input[type="checkbox"]:not(.gilda-chip *):not(.gilda-size *):not(.gilda-switch *):checked::before {
 	border: solid var(--g-cream);
 	border-width: 0 0 2px 2px;
 	box-sizing: content-box;
@@ -830,16 +830,16 @@ body.gilda-owner input[type="checkbox"]:not(.gilda-chip *):not(.gilda-size *):ch
 	width: 10px;
 }
 /* "Marcar todos" pela metade */
-body.gilda-owner input[type="checkbox"]:not(.gilda-chip *):not(.gilda-size *):indeterminate { background: #FFFFFF; border-color: var(--g-terra); }
-body.gilda-owner input[type="checkbox"]:not(.gilda-chip *):not(.gilda-size *):indeterminate::before { background: var(--g-terra); border: 0; content: ""; height: 2px; margin: 0; transform: none; width: 10px; }
+body.gilda-owner input[type="checkbox"]:not(.gilda-chip *):not(.gilda-size *):not(.gilda-switch *):indeterminate { background: #FFFFFF; border-color: var(--g-terra); }
+body.gilda-owner input[type="checkbox"]:not(.gilda-chip *):not(.gilda-size *):not(.gilda-switch *):indeterminate::before { background: var(--g-terra); border: 0; content: ""; height: 2px; margin: 0; transform: none; width: 10px; }
 /* Opção redonda marcada: bolinha terracota no meio */
-body.gilda-owner input[type="radio"]:not(.gilda-chip *):not(.gilda-size *):checked { border-color: var(--g-terra); }
-body.gilda-owner input[type="radio"]:not(.gilda-chip *):not(.gilda-size *)::before { content: none; }
-body.gilda-owner input[type="radio"]:not(.gilda-chip *):not(.gilda-size *):checked::before { background: var(--g-terra); border-radius: 50%; content: ""; float: none; height: 10px; margin: 0; width: 10px; }
+body.gilda-owner input[type="radio"]:not(.gilda-chip *):not(.gilda-size *):not(.gilda-switch *):checked { border-color: var(--g-terra); }
+body.gilda-owner input[type="radio"]:not(.gilda-chip *):not(.gilda-size *):not(.gilda-switch *)::before { content: none; }
+body.gilda-owner input[type="radio"]:not(.gilda-chip *):not(.gilda-size *):not(.gilda-switch *):checked::before { background: var(--g-terra); border-radius: 50%; content: ""; float: none; height: 10px; margin: 0; width: 10px; }
 /* Desligada */
-body.gilda-owner input[type="checkbox"]:not(.gilda-chip *):not(.gilda-size *):disabled,
-body.gilda-owner input[type="radio"]:not(.gilda-chip *):not(.gilda-size *):disabled { background: var(--g-linen); border-color: var(--g-sand); box-shadow: none; cursor: not-allowed; }
-body.gilda-owner input[type="checkbox"]:not(.gilda-chip *):not(.gilda-size *):checked:disabled { background: #B9A99B; border-color: #B9A99B; }
+body.gilda-owner input[type="checkbox"]:not(.gilda-chip *):not(.gilda-size *):not(.gilda-switch *):disabled,
+body.gilda-owner input[type="radio"]:not(.gilda-chip *):not(.gilda-size *):not(.gilda-switch *):disabled { background: var(--g-linen); border-color: var(--g-sand); box-shadow: none; cursor: not-allowed; }
+body.gilda-owner input[type="checkbox"]:not(.gilda-chip *):not(.gilda-size *):not(.gilda-switch *):checked:disabled { background: #B9A99B; border-color: #B9A99B; }
 /* Listas: centralizada na coluna */
 body.gilda-owner .wp-list-table .check-column input[type="checkbox"] { margin: 0 0 0 4px; }
 body.gilda-owner .wp-list-table thead .check-column,
@@ -852,8 +852,8 @@ body.gilda-owner .gilda-emails__toggle input[type="checkbox"] { height: 22px; mi
 	body.gilda-owner input[type="checkbox"], body.gilda-owner input[type="radio"] { transition: none; }
 }
 @media screen and (max-width: 782px) {
-	body.gilda-owner input[type="checkbox"]:not(.gilda-chip *):not(.gilda-size *),
-	body.gilda-owner input[type="radio"]:not(.gilda-chip *):not(.gilda-size *) { height: 24px; min-width: 24px; width: 24px; }
-	body.gilda-owner input[type="checkbox"]:not(.gilda-chip *):not(.gilda-size *):checked::before { height: 6px; width: 12px; }
-	body.gilda-owner input[type="radio"]:not(.gilda-chip *):not(.gilda-size *):checked::before { height: 12px; width: 12px; }
+	body.gilda-owner input[type="checkbox"]:not(.gilda-chip *):not(.gilda-size *):not(.gilda-switch *),
+	body.gilda-owner input[type="radio"]:not(.gilda-chip *):not(.gilda-size *):not(.gilda-switch *) { height: 24px; min-width: 24px; width: 24px; }
+	body.gilda-owner input[type="checkbox"]:not(.gilda-chip *):not(.gilda-size *):not(.gilda-switch *):checked::before { height: 6px; width: 12px; }
+	body.gilda-owner input[type="radio"]:not(.gilda-chip *):not(.gilda-size *):not(.gilda-switch *):checked::before { height: 12px; width: 12px; }
 }
