@@ -110,14 +110,19 @@ test.beforeAll(async () => {
 });
 
 test.afterAll(async () => {
-  const api = await AdminApi.login();
+  // O relatório primeiro: se a limpeza falhar (site fora do ar), a varredura não se perde.
+  fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(findings, null, 2));
+  fs.writeFileSync(path.join(OUT, 'report.md'), markdown());
+  const api = await AdminApi.login().catch(() => null);
+  if (!api) {
+    console.warn(`Não consegui apagar os usuários de teste (${owner.username}, ${customer.username}): apague à mão.`);
+    return;
+  }
   try {
     for (const id of users) await api.deleteUser(id).catch(() => {});
   } finally {
     await api.dispose();
   }
-  fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(findings, null, 2));
-  fs.writeFileSync(path.join(OUT, 'report.md'), markdown());
 });
 
 /** Medidas automáticas da tela aberta. */
@@ -196,7 +201,7 @@ for (const device of DEVICES) {
         await page.locator('#username').fill(customer.username);
         await page.locator('#password').fill(customer.password);
         await page.locator('button[name="login"]').click();
-        await page.waitForURL(/minha-conta\/(editar-conta|$)/);
+        await page.locator('.woocommerce-MyAccount-navigation').waitFor(); // logada de verdade (a URL já casava antes do envio)
       }
       await page.close();
       contexts[area] = ctx;
@@ -211,9 +216,15 @@ for (const device of DEVICES) {
         await page.goto(screen.url, { waitUntil: 'load' });
         await refuseCookies(page);
         if (screen.prepare) await screen.prepare(page);
+        // Rede parada e imagens decodificadas: sem isso, fotos ainda trocando de tamanho (srcset) saíam em branco.
+        await page.waitForLoadState('networkidle', { timeout: 6_000 }).catch(() => {});
+        await page.evaluate(() => Promise.race([
+          Promise.all(Array.from(document.images).filter((i) => i.complete && i.naturalWidth > 0).map((i) => i.decode().catch(() => {}))),
+          new Promise((done) => setTimeout(done, 3000)), // imagem preguiçosa fora da tela não termina nunca
+        ])).catch(() => {});
         await page.waitForTimeout(700); // animações de entrada e fontes
         const shot = `${device.name}/${screen.name}.png`;
-        await page.screenshot({ path: path.join(OUT, shot), fullPage: true });
+        await page.screenshot({ path: path.join(OUT, shot), fullPage: true, timeout: 60_000 }); // páginas longas e animadas (Capítulos)
         findings.push({ device: device.name, screen: screen.name, url: screen.url, screenshot: shot, ...(await measure(page)), errors });
       } catch (err) {
         findings.push({ device: device.name, screen: screen.name, url: screen.url, screenshot: '', overflow: [], smallText: [], smallTargets: [], brokenImages: [], errors: [...errors, `a tela não abriu: ${(err as Error).message.split('\n')[0]}`] });
@@ -222,5 +233,7 @@ for (const device of DEVICES) {
       }
     }
     for (const ctx of Object.values(contexts)) await ctx?.close();
+    fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(findings, null, 2));
+    fs.writeFileSync(path.join(OUT, 'report.md'), markdown());
   });
 }
