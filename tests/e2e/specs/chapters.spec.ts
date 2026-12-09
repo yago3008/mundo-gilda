@@ -87,7 +87,7 @@ async function visitor(browser: Browser) {
 test('a dona vê só o menu do painel e não abre as telas técnicas', async ({ page }) => {
   await loginAsOwner(page);
   const menu = page.locator('#adminmenu > li.menu-top .wp-menu-name');
-  const labels = (await menu.allTextContents()).map((t) => t.replace(/\s*\d+\s*$/, '').trim());
+  const labels = (await menu.allTextContents()).map((t) => t.replace(/(\s*\d+)+\s*$/, '').trim());
   expect(labels).toEqual([
     'Início',
     'Pedidos',

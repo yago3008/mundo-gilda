@@ -65,11 +65,16 @@ async function newOrder(opts: { done?: boolean; deliveredDaysAgo?: number } = {}
 }
 
 async function loginCustomer(page: Page) {
-  await page.goto('/wp-login.php');
-  await page.locator('#user_login').fill(customer.username);
-  await page.locator('#user_pass').fill(customer.password);
+  await page.goto('/wp-login.php', { waitUntil: 'load' });
+  // O wp-login foca e seleciona o campo de usuário logo depois de carregar: confere os dois campos.
+  await expect(async () => {
+    await page.locator('#user_login').fill(customer.username);
+    await page.locator('#user_pass').fill(customer.password);
+    await expect(page.locator('#user_login')).toHaveValue(customer.username, { timeout: 500 });
+    await expect(page.locator('#user_pass')).toHaveValue(customer.password, { timeout: 500 });
+  }).toPass({ timeout: 10_000 });
   await page.locator('#wp-submit').click();
-  await page.waitForLoadState('load');
+  await page.waitForURL((u) => !u.pathname.includes('wp-login'));
 }
 
 async function asCustomer(browser: Browser) {
@@ -149,6 +154,25 @@ test('cliente pede cancelamento de pedido Processando e a dona aprova: reembolso
   await expect(item).toContainText('Cancelamento solicitado');
   await expect(item).toContainText('Comprei o tamanho errado.');
   await o.page.screenshot({ path: testInfo.outputPath('dona-fila.png'), fullPage: true });
+  // Selo do menu: o texto é só o número (o rótulo do menu continua "Pedidos N").
+  await expect(o.page.locator('#adminmenu .gilda-sol-count--menu').first()).toHaveText(/^\s*\d+\s*$/);
+
+  // Celular (390 px): cartão empilhado, nº e etiqueta numa linha, cliente/data/motivo na largura toda.
+  await o.page.setViewportSize({ width: 390, height: 844 });
+  const num = item.locator('.gilda-sol-admin__num');
+  const tag = item.locator('.gilda-sol-admin__tipo');
+  const who = item.locator('.gilda-sol-admin__who');
+  const [nb, tb, wb, rb] = await Promise.all([num.boundingBox(), tag.boundingBox(), who.boundingBox(), item.boundingBox()]);
+  expect(Math.abs(nb!.y + nb!.height / 2 - (tb!.y + tb!.height / 2))).toBeLessThan(nb!.height);
+  expect(wb!.y).toBeGreaterThanOrEqual(tb!.y + tb!.height - 1);
+  expect(wb!.width).toBeGreaterThan(rb!.width * 0.85);
+  const date = who.getByText(/Solicitado em \d{2}\/\d{2}\/\d{4}/);
+  await expect(date).toBeVisible();
+  const db = await date.boundingBox();
+  expect(db!.y + db!.height).toBeLessThanOrEqual(rb!.y + rb!.height);
+  await item.scrollIntoViewIfNeeded();
+  await o.page.screenshot({ path: testInfo.outputPath('dona-fila-celular.png'), fullPage: true });
+  await o.page.setViewportSize({ width: 1280, height: 800 });
   await item.getByRole('link').click();
   await expect(o.page.locator('h1')).toHaveText(new RegExp(`pedido #${id};`));
   await o.page.screenshot({ path: testInfo.outputPath('dona-cancelamento.png'), fullPage: true });

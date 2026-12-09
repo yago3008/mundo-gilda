@@ -43,13 +43,22 @@ add_action(
 			if ( $count ) {
 				foreach ( (array) $menu as $i => $item ) {
 					if ( isset( $item[2] ) && $orders === $item[2] ) {
-						$menu[ $i ][0] .= sprintf( ' <span class="awaiting-mod gilda-sol-count" title="%2$s"><span class="pending-count" aria-hidden="true">↩ %1$d</span><span class="screen-reader-text">%2$s</span></span>', $count, esc_attr( sprintf( _n( '%d cancelamento ou devolução esperando resposta', '%d cancelamentos ou devoluções esperando resposta', $count, 'gilda' ), $count ) ) ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride
+						// Só o número no texto (a seta vem do CSS abaixo): o rótulo do menu continua "Pedidos N", como os outros contadores.
+						$menu[ $i ][0] .= sprintf( ' <span class="awaiting-mod gilda-sol-count gilda-sol-count--menu" title="%2$s" aria-label="%2$s"><span class="pending-count">%1$d</span></span>', $count, esc_attr( sprintf( _n( '%d cancelamento ou devolução esperando resposta', '%d cancelamentos ou devoluções esperando resposta', $count, 'gilda' ), $count ) ) ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride
 					}
 				}
 			}
 		}
 	},
 	10001
+);
+
+// Seta "↩" antes do número no selo de "Pedidos" (fora do texto, para não mudar o rótulo do menu).
+add_action(
+	'admin_head',
+	static function () {
+		echo '<style>#adminmenu .gilda-sol-count--menu .pending-count::before{content:"\21A9\00a0"}</style>' . "\n";
+	}
 );
 
 function gilda_sol_load(): void {

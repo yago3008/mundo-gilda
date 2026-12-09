@@ -28,8 +28,11 @@
 .gilda-sol-admin__decline { border-top: 3px solid var(--g-err, #A11F1F); }
 .gilda-sol-admin__approve { border-top: 3px solid var(--g-ok, #3E4519); }
 @media (max-width: 782px) {
-	.gilda-sol-admin__link { grid-template-columns: 1fr auto; }
-	.gilda-sol-admin__num { grid-column: 1 / -1; }
+	/* Cartão empilhado: nº e etiqueta na 1ª linha; cliente, data e motivo embaixo, na largura toda. */
+	.gilda-sol-admin__link { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "num tag" "who who"; gap: 8px 12px; align-items: start; padding: 14px 4px; }
+	.gilda-sol-admin__num { grid-area: num; align-self: center; }
+	.gilda-sol-admin__tipo { grid-area: tag; justify-self: end; max-width: 100%; white-space: normal; text-align: right; }
+	.gilda-sol-admin__who { grid-area: who; overflow-wrap: anywhere; }
 	.gilda-sol-admin__go { display: none; }
 	.gilda-sol-admin__facts { grid-template-columns: 1fr; gap: 2px; }
 	.gilda-sol-admin__facts dd { margin-bottom: 10px; }
