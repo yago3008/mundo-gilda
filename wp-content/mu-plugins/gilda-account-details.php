@@ -151,6 +151,11 @@ add_action(
 		if ( '' !== $phone && ! in_array( strlen( $phone ), array( 10, 11 ), true ) ) {
 			$errors->add( 'account_phone', __( 'Confira o telefone: use o DDD e o número, por exemplo (41) 99999-9999.', 'gilda' ), array( 'id' => 'account_phone' ) );
 		}
+		// CPF: opcional aqui, mas se preenchido precisa ser válido (gilda-account-fields.php).
+		$cpf = isset( $_POST['account_cpf'] ) ? sanitize_text_field( wp_unslash( $_POST['account_cpf'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+		if ( '' !== gilda_cpf_digitos( $cpf ) && ! gilda_cpf_valido( $cpf ) ) {
+			$errors->add( 'account_cpf', __( 'Confira o CPF: os números não batem.', 'gilda' ), array( 'id' => 'account_cpf' ) );
+		}
 	},
 	10,
 	2
@@ -165,6 +170,18 @@ add_action(
 		}
 		$phone = gilda_account_phone_digits( wp_unslash( $_POST['account_phone'] ) ); // phpcs:ignore WordPress.Security.NonceVerification
 		update_user_meta( $user_id, 'billing_phone', $phone ? gilda_account_format_phone( $phone ) : '' );
+		// Nome e sobrenome também no perfil de compra: é dele que o checkout lê.
+		$user = get_userdata( $user_id );
+		if ( $user ) {
+			update_user_meta( $user_id, 'billing_first_name', $user->first_name );
+			update_user_meta( $user_id, 'billing_last_name', $user->last_name );
+		}
+		if ( isset( $_POST['account_cpf'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			$cpf = sanitize_text_field( wp_unslash( $_POST['account_cpf'] ) ); // phpcs:ignore WordPress.Security.NonceVerification
+			if ( gilda_cpf_valido( $cpf ) ) {
+				gilda_cpf_salvar( $user_id, $cpf );
+			}
+		}
 	}
 );
 
@@ -292,6 +309,9 @@ add_action(
 				'gilda-account-phone',
 				"(function(){var i=document.getElementById('account_phone');if(!i)return;var f=function(){var d=i.value.replace(/\\D+/g,'');if(d.length>11&&d.indexOf('55')===0)d=d.slice(2);d=d.slice(0,11);var o=d;if(d.length>2)o='('+d.slice(0,2)+') '+d.slice(2);if(d.length>6)o='('+d.slice(0,2)+') '+d.slice(2,d.length===11?7:6)+'-'+d.slice(d.length===11?7:6);i.value=o;};i.addEventListener('input',f);})();"
 			);
+			if ( function_exists( 'gilda_cpf_mascara_js' ) ) {
+				wp_add_inline_script( 'gilda-account-phone', gilda_cpf_mascara_js() );
+			}
 		}
 	},
 	20

@@ -33,6 +33,9 @@ add_action( 'after_setup_theme', 'gilda_setup' );
  */
 function gilda_enqueue_assets() {
 	wp_enqueue_style( 'gilda-theme', GILDA_URI . '/assets/css/theme.css', array(), filemtime( GILDA_DIR . '/assets/css/theme.css' ) );
+	if ( function_exists( 'is_checkout' ) && is_checkout() ) {
+		wp_enqueue_style( 'gilda-checkout', GILDA_URI . '/assets/css/checkout.css', array( 'gilda-theme' ), filemtime( GILDA_DIR . '/assets/css/checkout.css' ) );
+	}
 
 	wp_enqueue_script(
 		'gilda-theme',

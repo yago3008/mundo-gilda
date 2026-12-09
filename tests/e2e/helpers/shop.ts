@@ -79,7 +79,8 @@ export async function buyNowByUrl(page: Page, variationId: number): Promise<void
 
 export async function waitForCheckout(page: Page): Promise<void> {
   await expect(page).toHaveURL(/\/finalizar-compra\/?/);
-  await expect(page.getByRole('button', { name: /finalizar pedido/i })).toBeVisible({ timeout: 30_000 });
+  // No celular o "Finalizar pedido" só aparece na etapa Pagamento: basta estar na página.
+  await expect(page.locator('#place_order, .wc-block-components-checkout-place-order-button').first()).toBeAttached({ timeout: 30_000 });
   await expect(page.locator('.wc-block-checkout.is-loading, .blockUI.blockOverlay')).toHaveCount(0, { timeout: 30_000 });
 }
 
@@ -184,7 +185,20 @@ export async function fillCheckout(page: Page, email: string): Promise<AddressCh
   await expect(page.locator('[name="billing_first_name"]')).toHaveValue(checkoutData.firstName);
   await waitIdle(page);
 
-  return { street: await street.inputValue(), city: await field(page, 'Cidade').inputValue() };
+  const filled = { street: await street.inputValue(), city: await field(page, 'Cidade').inputValue() };
+  // Etapa 3 "Pagamento" do tema: frete, pagamento e "Finalizar pedido" (no celular, só aparecem nela).
+  await goToPaymentStep(page);
+  return filled;
+}
+
+/** Vai para a etapa "Pagamento" do checkout do tema (se houver etapas e ainda não estiver nela). */
+export async function goToPaymentStep(page: Page): Promise<void> {
+  const toPayment = page.getByRole('button', { name: /^continuar para o pagamento$/i });
+  if (await toPayment.isVisible()) {
+    await toPayment.click();
+    await expect(page.getByRole('heading', { name: 'Pagamento', exact: true })).toBeVisible();
+  }
+  await waitIdle(page);
 }
 
 /** Opções de frete (PAC/SEDEX) com preço. Retorna o rótulo acessível de cada uma. */

@@ -4,7 +4,8 @@
  *
  * Diferenças do original:
  * - sem "Nome de exibição": é sempre o primeiro nome (mu-plugin gilda-account-details);
- * - com "Telefone para contato" (salvo como telefone de cobrança: o checkout já vem preenchido);
+ * - com "CPF" (billing_document, o mesmo do checkout) e "Telefone para contato" (salvo como telefone de
+ *   cobrança): o checkout já vem preenchido;
  * - sem "Alteração de senha": virou o item "Senha" do menu da conta;
  * - em cartão (gilda-account-card): título curto, campos em dois grupos ("Quem é você" e "Como falar com
  *   você") e o botão num rodapé. Visual em mu-plugins/gilda-account-dashboard.php.
@@ -36,6 +37,11 @@ do_action( 'woocommerce_before_edit_account_form' );
 	<p class="woocommerce-form-row woocommerce-form-row--last form-row form-row-last">
 		<label for="account_last_name"><?php esc_html_e( 'Sobrenome', 'gilda' ); ?>&nbsp;<span class="required" aria-hidden="true">*</span></label>
 		<input type="text" class="woocommerce-Input woocommerce-Input--text input-text" name="account_last_name" id="account_last_name" autocomplete="family-name" value="<?php echo esc_attr( $user->last_name ); ?>" aria-required="true" />
+	</p>
+	<p class="woocommerce-form-row woocommerce-form-row--first form-row form-row-first">
+		<label for="account_cpf"><?php esc_html_e( 'CPF', 'gilda' ); ?></label>
+		<input type="text" class="woocommerce-Input woocommerce-Input--text input-text gilda-cpf-input" name="account_cpf" id="account_cpf" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="000.000.000-00" value="<?php echo esc_attr( function_exists( 'gilda_cpf_do_usuario' ) ? gilda_cpf_do_usuario( $user->ID ) : '' ); ?>" aria-describedby="account_cpf_description" />
+		<span id="account_cpf_description"><em><?php esc_html_e( 'Vai na nota da entrega dos Correios. Com ele aqui, o checkout já vem preenchido.', 'gilda' ); ?></em></span>
 	</p>
 	<div class="clear"></div>
 	</fieldset>

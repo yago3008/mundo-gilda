@@ -780,15 +780,7 @@ function gilda_account_default_endpoint() {
 		exit;
 	}
 
-	// Enderecos (visao geral) -> formulario de Endereco de entrega.
-	if ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'edit-address' ) && function_exists( 'wc_get_endpoint_url' ) ) {
-		global $wp;
-		$sub = isset( $wp->query_vars['edit-address'] ) ? $wp->query_vars['edit-address'] : '';
-		if ( '' === $sub ) {
-			wp_safe_redirect( wc_get_endpoint_url( 'edit-address', 'shipping', wc_get_page_permalink( 'myaccount' ) ) );
-			exit;
-		}
-	}
+	// Endereços: a lista de endereços salvos fica em /edit-address/ (gilda-enderecos.php).
 }
 add_action( 'template_redirect', 'gilda_account_default_endpoint' );
 

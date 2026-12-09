@@ -111,9 +111,11 @@ test('Minha conta: o CEP preenche o endereço e, trocado, substitui rua, bairro 
     await page.locator('#wp-submit').click();
     await page.waitForLoadState('load');
 
-    await page.goto('/minha-conta/enderecos/entrega/');
+    // Endereço novo em Minha conta → Endereços (gilda-enderecos).
+    await page.goto('/minha-conta/enderecos/?endereco=novo');
     const banner = page.locator('#gilda-consent');
     if (await banner.isVisible().catch(() => false)) await banner.locator('[data-gilda-consent="reject"]').click();
+    await page.locator('#gilda_apelido').fill('Minha casa');
     const cep = page.locator('#shipping_postcode');
     await cep.fill('');
     await cep.pressSequentially('01310100', { delay: 30 });
@@ -127,10 +129,10 @@ test('Minha conta: o CEP preenche o endereço e, trocado, substitui rua, bairro 
     const last = page.locator('#shipping_last_name');
     if (await last.isVisible()) await last.fill('Teste');
     await page.locator('button[name="save_address"]').click();
-    await expect(page.getByText('Endereço alterado com sucesso')).toBeVisible();
+    await expect(page.getByText(/Endereço .Minha casa. salvo/)).toBeVisible();
 
     // Muda de endereço: o CEP novo troca rua, bairro e cidade (antes ficavam os do endereço antigo).
-    await page.goto('/minha-conta/enderecos/entrega/');
+    await page.getByRole('link', { name: /editar/i }).first().click();
     await expect(page.locator('#shipping_address_1')).toHaveValue(/paulista/i);
     await cep.fill('');
     await cep.pressSequentially('80010000', { delay: 30 });

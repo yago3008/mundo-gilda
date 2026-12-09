@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { AdminApi } from '../helpers/admin';
-import { admin, strongPassword, uniqueEmail } from '../helpers/env';
+import { admin, checkoutData, strongPassword, uniqueEmail } from '../helpers/env';
 import { deleteMessages, deleteMessagesTo, findLink, searchMessages, waitForMessage } from '../helpers/mailpit';
 
 // Conta de cliente (requisitos 7.1–7.3): cadastro, login e recuperação de senha.
@@ -40,6 +40,7 @@ test('cadastro recusa senhas diferentes', async ({ page }) => {
   await page.goto('/minha-conta/');
   const form = await openRegisterForm(page);
   await form.getByRole('textbox', { name: /^nome\b/i }).fill(name);
+  await form.getByRole('textbox', { name: /^CPF/ }).fill(checkoutData.cpf); // obrigatório no cadastro
   await form.getByRole('textbox', { name: /e-?mail/i }).fill(email);
   await form.getByRole('textbox', { name: /^senha/i }).fill(password);
   await form.getByRole('textbox', { name: /confirmar senha/i }).fill(`${password}x`);
@@ -55,6 +56,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     await page.goto('/minha-conta/');
     const form = await openRegisterForm(page);
     await form.getByRole('textbox', { name: /^nome\b/i }).fill(name);
+    await form.getByRole('textbox', { name: /^CPF/ }).fill(checkoutData.cpf); // obrigatório no cadastro
     await form.getByRole('textbox', { name: /e-?mail/i }).fill(uniqueEmail('carregando'));
     await form.getByRole('textbox', { name: /^senha/i }).fill(password);
     await form.getByRole('textbox', { name: /confirmar senha/i }).fill(`${password}x`); // volta com erro: não cria conta
@@ -88,6 +90,7 @@ test('cadastro cria a conta, entra e manda o e-mail de boas-vindas', async ({ pa
   await page.goto('/minha-conta/');
   const form = await openRegisterForm(page);
   await form.getByRole('textbox', { name: /^nome\b/i }).fill(name);
+  await form.getByRole('textbox', { name: /^CPF/ }).fill(checkoutData.cpf); // obrigatório no cadastro
   await form.getByRole('textbox', { name: /e-?mail/i }).fill(email);
   await form.getByRole('textbox', { name: /^senha/i }).fill(password);
   await form.getByRole('textbox', { name: /confirmar senha/i }).fill(password);

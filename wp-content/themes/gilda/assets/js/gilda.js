@@ -1093,6 +1093,19 @@
 			return total + ( match ? Number( match[ 1 ] ) : 1 );
 		}, 0 );
 		orderHeading.textContent = `Resumo do pedido (${ itemCount } ${ 1 === itemCount ? 'item' : 'itens' })`;
+		// Celular, etapa Pagamento: as peças ficam recolhidas (o frete e o pagamento sobem); "Ver peças" abre.
+		const itemsToggle = document.createElement( 'button' );
+		itemsToggle.type = 'button';
+		itemsToggle.className = 'gilda-checkout-items-toggle';
+		itemsToggle.setAttribute( 'aria-expanded', 'false' );
+		itemsToggle.textContent = 'Ver peças';
+		orderHeading.append( ' ', itemsToggle );
+		itemsToggle.addEventListener( 'click', () => {
+			const open = ! form.classList.contains( 'is-items-open' );
+			form.classList.toggle( 'is-items-open', open );
+			itemsToggle.setAttribute( 'aria-expanded', String( open ) );
+			itemsToggle.textContent = open ? 'Esconder peças' : 'Ver peças';
+		} );
 		const customerSection = document.createElement( 'section' );
 		customerSection.className = 'gilda-checkout-fields-section gilda-checkout-step-panel';
 		customerSection.dataset.checkoutStep = '0';
@@ -1297,12 +1310,50 @@
 		const stepper = document.createElement( 'ol' );
 		stepper.className = 'gilda-checkout-stepper';
 		stepper.setAttribute( 'aria-label', 'Etapas do checkout' );
-		stepper.innerHTML = '<li><span class="gilda-checkout-stepper__number">1</span><span>Cliente</span></li><li><span class="gilda-checkout-stepper__number">2</span><span>Entrega</span></li>';
+		stepper.innerHTML = '<li><span class="gilda-checkout-stepper__number">1</span><span>Cliente</span></li><li><span class="gilda-checkout-stepper__number">2</span><span>Entrega</span></li><li><span class="gilda-checkout-stepper__number">3</span><span>Pagamento</span></li>';
+		/*
+		 * Etapa 3 "Pagamento": confere cliente e entrega (com "Alterar") e, no celular, só aqui aparecem o
+		 * resumo, o frete, o pagamento e o "Finalizar pedido" (antes ficavam no fim da página, depois de muito
+		 * scroll). No computador o resumo continua ao lado. Cliente logada com tudo preenchido já começa aqui.
+		 */
+		const paymentSection = document.createElement( 'section' );
+		paymentSection.className = 'gilda-checkout-fields-section gilda-checkout-step-panel gilda-checkout-review';
+		paymentSection.dataset.checkoutStep = '2';
+		paymentSection.innerHTML = '<h2>Pagamento</h2>'
+			+ '<div class="gilda-checkout-review__item"><h3 class="gilda-checkout-review__label">Cliente</h3><p class="gilda-checkout-review__text" data-review="cliente"></p><button type="button" class="gilda-checkout-review__edit" data-review-step="0">Alterar<span class="screen-reader-text"> dados do cliente</span></button></div>'
+			+ '<div class="gilda-checkout-review__item"><h3 class="gilda-checkout-review__label">Entrega</h3><p class="gilda-checkout-review__text" data-review="entrega"></p><button type="button" class="gilda-checkout-review__edit" data-review-step="1">Alterar<span class="screen-reader-text"> endereço de entrega</span></button></div>'
+			+ '<p class="gilda-checkout-review__hint">Confira o frete e escolha como pagar.</p>';
+		const reviewValue = ( name ) => String( $( `[name="billing_${ name }"]`, form )?.value || '' ).trim();
+		const fillReview = () => {
+			const lines = ( items ) => items.filter( Boolean ).map( ( text ) => escapeHTML( text ) ).join( '<br>' );
+			$( '[data-review="cliente"]', paymentSection ).innerHTML = lines( [
+				[ reviewValue( 'first_name' ), reviewValue( 'last_name' ) ].filter( Boolean ).join( ' ' ),
+				reviewValue( 'document' ) && `CPF ${ reviewValue( 'document' ) }`,
+				reviewValue( 'phone' ),
+				reviewValue( 'email' ),
+			] );
+			// Endereço salvo escolhido (mu-plugin gilda-enderecos): apelido e resumo; senão, os campos.
+			const saved = $( 'input[name="gilda_endereco"][type="radio"]:checked:not([value="novo"])', form );
+			const savedLabel = saved && saved.closest( 'label' );
+			const street = [ reviewValue( 'address_1' ), reviewValue( 'number' ), reviewValue( 'address_2' ) ].filter( Boolean ).join( ', ' );
+			const city = [ reviewValue( 'city' ), reviewValue( 'state' ) ].filter( Boolean ).join( '/' );
+			$( '[data-review="entrega"]', paymentSection ).innerHTML = savedLabel
+				? lines( [ $( '.gilda-enderecos-opcao__apelido', savedLabel )?.firstChild?.textContent.trim(), $( '.gilda-enderecos-opcao__resumo', savedLabel )?.textContent.trim() ] )
+				: lines( [ street, [ reviewValue( 'neighborhood' ), city ].filter( Boolean ).join( ' · ' ), reviewValue( 'postcode' ) && `CEP ${ reviewValue( 'postcode' ) }` ] );
+		};
+		paymentSection.addEventListener( 'click', ( event ) => {
+			const edit = event.target.closest( '[data-review-step]' );
+			if ( edit ) {
+				setStep( Number( edit.dataset.reviewStep ) );
+				customer.scrollIntoView( { behavior: 'smooth', block: 'start' } );
+				$( 'input:not([type="hidden"]), select', panels[ activeStep ] )?.focus( { preventScroll: true } );
+			}
+		} );
 		const stepActions = document.createElement( 'div' );
 		stepActions.className = 'gilda-checkout-step-actions';
 		stepActions.innerHTML = '<button type="button" class="gilda-btn gilda-btn--secondary gilda-checkout-back" hidden>Voltar</button><button type="button" class="gilda-btn gilda-btn--primary gilda-checkout-continue">Continuar</button>';
-		customer.replaceChildren( stepper, customerSection, deliverySection, stepActions );
-		const panels = [ customerSection, deliverySection ];
+		customer.replaceChildren( stepper, customerSection, deliverySection, paymentSection, stepActions );
+		const panels = [ customerSection, deliverySection, paymentSection ];
 		const progressItems = $$( 'li', stepper );
 		const backButton = $( '.gilda-checkout-back', stepActions );
 		const nextButton = $( '.gilda-checkout-continue', stepActions );
@@ -1320,9 +1371,15 @@
 				}
 			} );
 			backButton.hidden = activeStep === 0;
-			nextButton.textContent = activeStep === panels.length - 1 ? 'Ir para pagamento' : 'Continuar';
-			// No computador o pagamento já está à vista ao lado: na última etapa o botão some (CSS).
-			stepActions.classList.toggle( 'is-last-step', activeStep === panels.length - 1 );
+			const lastStep = activeStep === panels.length - 1;
+			nextButton.textContent = activeStep === panels.length - 2 ? 'Continuar para o pagamento' : 'Continuar';
+			// Na etapa Pagamento quem fecha é o "Finalizar pedido" (no resumo).
+			nextButton.hidden = lastStep;
+			stepActions.classList.toggle( 'is-last-step', lastStep );
+			form.dataset.checkoutStep = String( activeStep ); // CSS: no celular o resumo só aparece no Pagamento
+			if ( lastStep ) {
+				fillReview();
+			}
 			if ( typeof syncPlaceOrder === 'function' ) {
 				syncPlaceOrder();
 			}
@@ -1415,8 +1472,17 @@
 		form.addEventListener( 'change', queueSync );
 		if ( window.jQuery ) {
 			window.jQuery( document.body ).on( 'updated_checkout', syncPlaceOrder );
+			// Erro ao finalizar (campo inválido etc.): leva para a etapa do campo com problema.
+			window.jQuery( document.body ).on( 'checkout_error', () => {
+				const index = panels.findIndex( ( panel ) => missingRowIn( panel ) || $( '.woocommerce-invalid', panel ) );
+				if ( index >= 0 && index !== activeStep ) {
+					setStep( index );
+				}
+			} );
 		}
-		setStep( 0 );
+		// Cliente logada com dados e endereço completos (vêm da conta) vai direto para o Pagamento.
+		const readyToPay = document.body.classList.contains( 'logged-in' ) && ! missingRowIn( panels[ 0 ] ) && ! missingRowIn( panels[ 1 ] );
+		setStep( readyToPay ? panels.length - 1 : 0 );
 
 		const couponCode = $( 'form.checkout_coupon input[name="coupon_code"]', checkoutRoot );
 		const couponRow = document.createElement( 'tr' );

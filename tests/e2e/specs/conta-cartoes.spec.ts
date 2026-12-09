@@ -55,7 +55,8 @@ test('pedidos e endereços em cartões claros (computador)', async ({ page }, te
   await expect(table.locator('tbody tr')).toHaveCount(1);
   await page.screenshot({ path: testInfo.outputPath('pedidos.png'), fullPage: true });
 
-  await page.goto('/minha-conta/enderecos/');
+  // Endereços: o formulário de endereço novo (gilda-enderecos) é o mesmo cartão.
+  await page.goto('/minha-conta/enderecos/?endereco=novo');
   const form = page.locator('.woocommerce-MyAccount-content > form');
   await expect(form).toHaveCSS('background-color', WHITE);
   await expect(page.locator('button[name="save_address"]')).toBeVisible();

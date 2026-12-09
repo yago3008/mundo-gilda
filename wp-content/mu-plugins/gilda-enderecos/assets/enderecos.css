@@ -1,0 +1,148 @@
+/* GILDA; — Endereços de entrega salvos (Minha conta e checkout). Cores do tema; o estado escolhido
+ * também aparece por borda e marca, não só por cor (modo escuro automático do celular inverte tons). */
+
+/* ===== Minha conta → Endereços ===== */
+.gilda-enderecos { margin-top: 8px; }
+.gilda-enderecos__topo {
+	align-items: flex-end;
+	border-bottom: 1px solid var(--gilda-acc-linen, #e3dfd4);
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px 24px;
+	justify-content: space-between;
+	margin: 0 0 24px;
+	padding: 0 0 20px;
+}
+.gilda-enderecos__topo h2 {
+	font-family: var(--gilda-acc-display, Georgia, serif);
+	font-size: clamp(24px, 2.4vw, 30px);
+	font-weight: 400;
+	margin: 0 0 6px;
+}
+.gilda-enderecos__dica,
+.gilda-enderecos__vazio { color: var(--gilda-acc-ink-soft, #6b5d54); font-size: 15px; line-height: 1.5; margin: 0; max-width: 52ch; }
+.gilda-enderecos__vazio { border: 1px dashed var(--gilda-sand, #d9d3c2); padding: 28px; text-align: center; max-width: none; }
+.gilda-enderecos__novo {
+	align-items: center;
+	background: var(--gilda-acc-terracotta, #77270c);
+	border: 1px solid var(--gilda-acc-terracotta, #77270c);
+	color: var(--gilda-acc-cream, #f7f5e9) !important;
+	display: inline-flex;
+	font: 500 12px/1 var(--gilda-acc-sans, sans-serif);
+	letter-spacing: 1.2px;
+	min-height: 44px;
+	padding: 0 22px;
+	text-decoration: none !important;
+	text-transform: uppercase;
+}
+.gilda-enderecos__novo::before { content: "+" / ""; font-size: 18px; font-weight: 400; margin-right: 10px; }
+.gilda-enderecos__novo:hover { background: var(--gilda-acc-terracotta-900, #4e1a08); }
+
+.gilda-enderecos__lista {
+	display: grid;
+	gap: clamp(16px, 2vw, 24px);
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+	list-style: none;
+	margin: 0 0 20px;
+	padding: 0;
+}
+.gilda-endereco {
+	background: var(--gilda-acc-white, #fffdf7);
+	border: 1px solid var(--gilda-sand, #d9d3c2);
+	border-radius: 2px;
+	box-shadow: 0 1px 0 rgba(36, 26, 22, .03), 0 18px 40px -28px rgba(36, 26, 22, .22);
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	margin: 0;
+	padding: 24px 24px 20px;
+}
+.gilda-endereco.is-padrao { border-color: var(--gilda-acc-terracotta, #77270c); box-shadow: inset 3px 0 0 var(--gilda-acc-terracotta, #77270c), 0 18px 40px -28px rgba(36, 26, 22, .22); }
+.gilda-endereco__cabeca { align-items: baseline; display: flex; flex-wrap: wrap; gap: 8px 12px; justify-content: space-between; }
+.gilda-endereco__apelido { font-family: var(--gilda-acc-display, Georgia, serif); font-size: 22px; font-weight: 400; margin: 0; overflow-wrap: anywhere; }
+.gilda-endereco__selo {
+	border: 1px solid var(--gilda-acc-terracotta, #77270c);
+	color: var(--gilda-acc-terracotta, #77270c);
+	font: 500 10px/1 var(--gilda-acc-sans, sans-serif);
+	letter-spacing: 1.2px;
+	padding: 6px 9px;
+	text-transform: uppercase;
+}
+.gilda-endereco__texto { color: var(--gilda-acc-ink, #241a16); flex: 1; font: 400 16px/1.6 var(--gilda-acc-serif, Georgia, serif); font-style: normal; margin: 0; }
+.gilda-endereco__acoes { border-top: 1px solid var(--gilda-acc-linen, #e3dfd4); display: flex; flex-wrap: wrap; gap: 8px; padding-top: 14px; }
+.gilda-endereco__form { display: contents; margin: 0; }
+.woocommerce-account .woocommerce-MyAccount-content .gilda-endereco__botao {
+	align-items: center;
+	background: transparent !important;
+	border: 1px solid var(--gilda-acc-terracotta, #77270c) !important;
+	border-radius: 0;
+	box-shadow: none;
+	color: var(--gilda-acc-terracotta, #77270c) !important;
+	cursor: pointer;
+	display: inline-flex;
+	font: 500 11px/1 var(--gilda-acc-sans, sans-serif) !important;
+	letter-spacing: 1.1px;
+	margin: 0;
+	min-height: 44px;
+	min-width: 0;
+	padding: 0 14px !important;
+	text-decoration: none;
+	text-transform: uppercase;
+	transform: none;
+	width: auto;
+}
+.woocommerce-account .woocommerce-MyAccount-content .gilda-endereco__botao:hover { background: var(--gilda-acc-terracotta, #77270c) !important; color: var(--gilda-acc-cream, #f7f5e9) !important; }
+.woocommerce-account .woocommerce-MyAccount-content .gilda-endereco__botao--apagar { border-color: transparent !important; color: var(--gilda-acc-ink-soft, #6b5d54) !important; margin-left: auto; text-decoration: underline; text-underline-offset: 3px; }
+.woocommerce-account .woocommerce-MyAccount-content .gilda-endereco__botao--apagar:hover { background: transparent !important; color: var(--gilda-error, #a4262c) !important; }
+
+/* Formulário (o cartão vem de gilda-account-dashboard.php: .woocommerce-MyAccount-content > form) */
+.gilda-enderecos-form .gilda-enderecos-form__padrao label { align-items: center; display: inline-flex; gap: 10px; font-weight: 400 !important; }
+.gilda-enderecos-form .gilda-enderecos-form__padrao input { height: 18px; margin: 0; width: 18px; }
+.woocommerce-account .woocommerce-MyAccount-content > form.gilda-enderecos-form .woocommerce-address-fields > p.gilda-enderecos-form__rodape { gap: 20px; }
+.gilda-enderecos-form__voltar { color: var(--gilda-acc-ink, #241a16); font-size: 15px; text-underline-offset: 3px; }
+@media (max-width: 782px) {
+	.woocommerce-account .woocommerce-MyAccount-content > form.gilda-enderecos-form .woocommerce-address-fields > p.gilda-enderecos-form__rodape { flex-direction: column-reverse; }
+	.gilda-enderecos__novo { justify-content: center; width: 100%; }
+}
+
+/* ===== Checkout ===== */
+.gilda-enderecos-picker {
+	border: 0;
+	grid-column: 1 / -1;
+	margin: 0 0 6px;
+	min-width: 0;
+	padding: 0;
+}
+.gilda-enderecos-picker__legenda { color: var(--gilda-ink, #241a16); font: 500 14px/1.3 var(--gilda-sans, sans-serif); margin: 0 0 10px; padding: 0; }
+.gilda-enderecos-picker__opcoes { display: grid; gap: 10px; }
+.gilda-enderecos-opcao {
+	align-items: flex-start;
+	background: var(--gilda-cream, #f7f5e9);
+	border: 1px solid var(--gilda-sand, #d9d3c2);
+	cursor: pointer;
+	display: flex;
+	gap: 14px;
+	margin: 0 !important;
+	min-height: 44px;
+	padding: 14px 16px;
+	transition: border-color .15s ease, box-shadow .15s ease;
+}
+.gilda-enderecos-opcao:hover { border-color: var(--gilda-taupe, #a89a8a); }
+.gilda-enderecos-opcao:has(input:checked) { border-color: var(--gilda-terracotta, #77270c); box-shadow: inset 0 0 0 1px var(--gilda-terracotta, #77270c); }
+.gilda-enderecos-opcao:has(input:focus-visible) { outline: 2px solid var(--gilda-terracotta, #77270c); outline-offset: 2px; }
+.gilda-enderecos-opcao input[type="radio"] { accent-color: var(--gilda-terracotta, #77270c); flex: none; height: 18px; margin: 2px 0 0; width: 18px; }
+.gilda-enderecos-opcao__texto { display: grid; gap: 4px; min-width: 0; }
+.gilda-enderecos-opcao__apelido { align-items: center; color: var(--gilda-ink, #241a16); display: flex; flex-wrap: wrap; font: 500 15px/1.35 var(--gilda-sans, sans-serif); gap: 6px 10px; overflow-wrap: anywhere; }
+.gilda-enderecos-opcao__selo { border: 1px solid currentColor; color: var(--gilda-terracotta, #77270c); font-size: 10px; letter-spacing: 1px; line-height: 1; padding: 4px 6px; text-transform: uppercase; }
+.gilda-enderecos-opcao__resumo { color: var(--gilda-ink-soft, #6b5d54); font: 400 14px/1.45 var(--gilda-sans, sans-serif); overflow-wrap: anywhere; }
+.gilda-enderecos-picker__gerenciar { color: var(--gilda-ink, #241a16); display: inline-block; font-size: 14px; margin-top: 10px; padding: 6px 0; text-underline-offset: 3px; }
+
+.gilda-enderecos-salvar { display: grid; gap: 12px; grid-column: 1 / -1; }
+.gilda-enderecos-salvar[hidden],
+.gilda-enderecos-salvar .form-row[hidden] { display: none !important; }
+.woocommerce-checkout .gilda-enderecos-salvar__caixa label.checkbox { align-items: center; cursor: pointer; display: inline-flex; gap: 10px; margin: 0; min-height: 44px; }
+.gilda-enderecos-salvar__caixa input { accent-color: var(--gilda-terracotta, #77270c); height: 18px; margin: 0; width: 18px; }
+.gilda-enderecos-salvar__dica { color: var(--gilda-ink-soft, #6b5d54); display: block; font-size: 13px; margin-top: 6px; }
+
+/* Endereço salvo escolhido: os campos ficam preenchidos (vão com o pedido), mas escondidos. */
+form.checkout.gilda-enderecos--salvo :is(#billing_country_field, #billing_postcode_field, #billing_address_1_field, #billing_number_field, #billing_address_2_field, #billing_neighborhood_field, #billing_city_field, #billing_state_field, #wc_better_calc_checkbox_billing_field, .gilda-checkout-address-feedback) { display: none !important; }

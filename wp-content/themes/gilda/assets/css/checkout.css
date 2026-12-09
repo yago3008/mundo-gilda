@@ -1,0 +1,72 @@
+/* GILDA; — Checkout em 3 etapas (Cliente · Entrega · Pagamento). Marcação: gilda.js → initCheckoutStepper.
+ * Fica fora do theme.css só para ser carregado no checkout. */
+
+.woocommerce-checkout .gilda-checkout-stepper { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 520px) {
+	.woocommerce-checkout .gilda-checkout-stepper { gap: 8px; }
+	.woocommerce-checkout .gilda-checkout-stepper li { font-size: 12px; gap: 6px; }
+	.woocommerce-checkout .gilda-checkout-stepper__number { flex-basis: 26px; height: 26px; width: 26px; font-size: 12px; }
+}
+
+/* Etapa Pagamento: o que foi preenchido, para conferir, com "Alterar". */
+.woocommerce-checkout .gilda-checkout-review { gap: 12px; }
+.woocommerce-checkout .gilda-checkout-review__item {
+	align-items: start;
+	background: var(--gilda-cream);
+	border: 1px solid var(--gilda-sand);
+	display: grid;
+	gap: 4px 16px;
+	grid-column: 1 / -1;
+	grid-template-columns: minmax(0, 1fr) auto;
+	padding: 14px 16px;
+}
+/* O tema dá aos h3 do checkout fonte de título com !important: aqui é um rótulo pequeno. */
+.woocommerce-checkout .gilda-checkout-fields-section .gilda-checkout-review__label { color: var(--gilda-ink-soft) !important; font: 500 11px/1.3 var(--gilda-sans) !important; grid-column: 1; letter-spacing: .12em !important; margin: 0 !important; text-transform: uppercase !important; }
+.woocommerce-checkout .gilda-checkout-review__text { color: var(--gilda-ink); font: 400 15px/1.5 var(--gilda-sans); grid-column: 1; margin: 0; overflow-wrap: anywhere; }
+.woocommerce-checkout .gilda-checkout-review__edit {
+	align-self: center;
+	background: none;
+	border: 0;
+	color: var(--gilda-terracotta);
+	cursor: pointer;
+	font: 500 13px/1 var(--gilda-sans);
+	grid-column: 2;
+	grid-row: 1 / span 2;
+	min-height: 44px;
+	padding: 0 4px;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+.woocommerce-checkout .gilda-checkout-review__hint { color: var(--gilda-ink-soft); font-size: 14px; grid-column: 1 / -1; margin: 4px 0 0; }
+
+/* Celular/tablet (resumo embaixo): resumo, frete, pagamento e "Finalizar" só na etapa Pagamento.
+ * Assim cada etapa cabe na tela e ninguém precisa rolar até o fim para finalizar. */
+@media (max-width: 1023px) {
+	.woocommerce-checkout form.checkout:is([data-checkout-step="0"], [data-checkout-step="1"]) .gilda-checkout-summary { display: none; }
+	.woocommerce-checkout form.checkout[data-checkout-step="2"] .gilda-checkout-step-actions { margin-top: 12px; }
+	.woocommerce-checkout form.checkout[data-checkout-step="2"] #customer_details { padding-bottom: 8px !important; }
+}
+@media (min-width: 1024px) {
+	.woocommerce-checkout .gilda-checkout-review__hint::after { content: " (ao lado)"; }
+	.woocommerce-checkout .gilda-checkout-items-toggle { display: none; }
+}
+
+/* "Ver peças": no celular as peças ficam recolhidas na etapa Pagamento. */
+.woocommerce-checkout .gilda-checkout-items-toggle {
+	background: none;
+	border: 0;
+	color: var(--gilda-terracotta);
+	cursor: pointer;
+	font: 500 13px/1 var(--gilda-sans);
+	letter-spacing: 0;
+	min-height: 44px;
+	padding: 0 4px;
+	text-decoration: underline;
+	text-transform: none;
+	text-underline-offset: 3px;
+	vertical-align: middle;
+}
+@media (max-width: 1023px) {
+	.woocommerce-checkout form.checkout:not(.is-items-open) .gilda-checkout-summary tr.cart_item { display: none; }
+	.woocommerce-checkout .gilda-checkout-summary #order_review_heading { align-items: center; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+}
