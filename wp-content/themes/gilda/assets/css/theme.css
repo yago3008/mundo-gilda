@@ -608,6 +608,8 @@ body.gilda-has-hero .gilda-hero {
 		grid-template-columns: minmax(0, 1fr);
 	}
 	.wc-block-product:has(> .gilda-card-media) > .gilda-card-media { grid-area: 1 / 1; }
+	.wc-block-product:has(> .gilda-card-action) > .gilda-card-media { margin-bottom: 0 !important; } /* a faixa fica no pé da foto, não 12 px abaixo */
+	.wc-block-product:has(> .gilda-card-media) > .wp-block-post-title { margin-top: 12px !important; }
 	.wc-block-product:has(> .gilda-card-media) > .gilda-card-action {
 		align-self: end;
 		grid-area: 1 / 1;
@@ -2208,7 +2210,7 @@ body.gilda-account-auth-page .gilda-account-tab-panel .woocommerce-Button { min-
 	max-width: none;
 	width: 100% !important;
 }
-@media (max-width: 767px) {
+@media (max-width: 781px) { /* mesmo corte das colunas do WordPress: no tablet de 768 a galeria vai a 100% */
 	.single-product #conteudo > .wp-block-columns.alignwide {
 		display: flex !important;
 		flex-direction: column;
@@ -3521,4 +3523,169 @@ dialog.gilda-guide[open] { animation: gilda-guide-in 0.28s cubic-bezier(0.2, 0.8
 @keyframes gilda-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
 	.woocommerce form.is-loading [type="submit"]::before { animation-duration: 1.6s; }
+}
+
+/* =========================================================================
+ * QA celular e tablet (09/12/2026) — docs/development/qa-mobile-2026-12-09.md
+ * ====================================================================== */
+
+/* Rádios, caixas e faixas da marca em terracota (o "Cartão ou Pix" do checkout ficava azul). */
+:root { accent-color: var(--gilda-terracotta); }
+
+.gilda-nowrap { white-space: nowrap; }
+
+/* Campos com letra de 16 px no celular e no tablet: com menos, o iPhone dá zoom ao tocar no campo
+   (login, carrinho, checkout, cupom). */
+@media (max-width: 1024px) {
+	input[type="text"],
+	input[type="email"],
+	input[type="tel"],
+	input[type="password"],
+	input[type="number"],
+	input[type="search"],
+	input[type="url"],
+	input:not([type]),
+	select,
+	textarea {
+		font-size: 16px !important;
+	}
+}
+
+/* Alvos de toque de pelo menos 44 px nos botões pequenos de texto (o visual não muda: a área extra é
+   transparente). */
+.gilda-guide-open.is-ready,
+.gilda-pdp-read-more,
+.gilda-pdp-summary .reset_variations,
+.gilda-filters__clear,
+.gilda-consent-open,
+.gilda-shipping__help {
+	position: relative;
+}
+.gilda-guide-open.is-ready::after,
+.gilda-pdp-read-more::after,
+.gilda-pdp-summary .reset_variations::after,
+.gilda-filters__clear::after,
+.gilda-consent-open::after,
+.gilda-shipping__help::after {
+	content: "";
+	inset: 50% -6px auto;
+	min-height: var(--gilda-touch);
+	position: absolute;
+	transform: translateY(-50%);
+}
+/* Olho de "mostrar senha" do WooCommerce: 22 px → 44 px, sem mexer no desenho. */
+.woocommerce form .password-input .show-password-input,
+.woocommerce-page form .password-input .show-password-input {
+	align-items: center;
+	display: inline-flex;
+	height: var(--gilda-touch);
+	justify-content: center;
+	margin: 0;
+	right: 4px;
+	top: 50%;
+	transform: translateY(-50%);
+	width: var(--gilda-touch);
+}
+.woocommerce form .password-input input { padding-right: 52px !important; }
+/* Links do rodapé no celular: mais área de toque entre as linhas. */
+@media (max-width: 781px) {
+	.gilda-footer li a,
+	.gilda-footer .wp-block-navigation-item a { display: inline-block; padding-block: 8px; }
+}
+
+/* Cabeçalho até 400 px: a conta e o carrinho cabem sem encostar no ";" do logo. */
+@media (max-width: 400px) {
+	.gilda-header .gilda-account-link,
+	.gilda-header .gilda-cart-link { min-width: 40px; padding: 0 2px; }
+}
+
+/* Listagem no celular e no tablet (toque, sem "passar o mouse"): a faixa da foto ("Ver opções",
+   "Adicionar") fica sempre à mostra, então numa linha só, baixa, presa ao pé da foto. */
+@media (max-width: 600px), (hover: none) {
+	.wc-block-product .gilda-card-action .wp-block-button__link,
+	.wc-block-product .gilda-card-action button {
+		font-size: 11px !important;
+		letter-spacing: 1.5px !important;
+		line-height: 1.2 !important;
+		min-height: 40px;
+		overflow: hidden;
+		padding: 10px 8px !important;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+}
+
+/* Gaveta de filtros fechada: fora do teclado e do leitor de tela (antes continuava focável). */
+@media (max-width: 1023px) {
+	.js .gilda-filters:not(.is-open) { visibility: hidden; transition: transform .25s var(--gilda-ease), visibility 0s .25s; }
+	.js .gilda-filters.is-open { visibility: visible; transition: transform .25s var(--gilda-ease); }
+}
+
+/* Início no tablet: categorias em 2 colunas (antes 3 + 1 sobrando); 4 colunas a partir de 1100 px. */
+@media (min-width: 600px) and (max-width: 1099px) {
+	.gilda-categories-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+@media (min-width: 1100px) {
+	.gilda-categories-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+}
+
+/* Rastrear encomenda (shortcode do plugin dos Correios): campo e botão da loja; sem código digitado, a
+   mensagem "Ainda não há eventos…" e o link genérico dos Correios não aparecem. */
+.infixs-correios-automatico-tracking-search-form { display: flex; flex-direction: column; gap: 10px; max-width: 520px; }
+.infixs-correios-automatico-tracking-search-form label { font: 500 11px/1.4 var(--gilda-sans); letter-spacing: 2px; text-transform: uppercase; }
+.infixs-correios-automatico-tracking-search-form-input { display: flex; gap: 8px; }
+.infixs-correios-automatico-tracking-search-form input[type="text"] {
+	background: var(--gilda-white);
+	border: 1px solid var(--gilda-sand);
+	border-radius: 0;
+	color: var(--gilda-ink);
+	flex: 1;
+	font: 400 16px/1.2 var(--gilda-sans);
+	min-height: 50px;
+	min-width: 0;
+	padding: 0 14px;
+	text-transform: uppercase;
+}
+.infixs-correios-automatico-tracking-search-form input[type="text"]:focus { border-color: var(--gilda-terracotta); outline: 2px solid var(--gilda-terracotta); outline-offset: 0; }
+.infixs-correios-automatico-tracking-search-form button[type="submit"] {
+	background: var(--gilda-terracotta);
+	border: 0;
+	border-radius: 0;
+	color: var(--gilda-cream);
+	cursor: pointer;
+	font: 500 13px/1 var(--gilda-sans);
+	letter-spacing: 1.5px;
+	min-height: 50px;
+	padding: 0 22px;
+	text-transform: uppercase;
+}
+.infixs-correios-automatico-tracking-search-form button[type="submit"]:hover { background: var(--gilda-terracotta-900); }
+.infixs-correios-automatico-tracking-search-form:has(input[name="code"][value=""]) ~ .infixs-caref-order-tracking-history,
+.infixs-correios-automatico-tracking-search-form:has(input[name="code"]:not([value])) ~ .infixs-caref-order-tracking-history { display: none; }
+.wp-block-post-content .infixs-caref-order-tracking-history { margin-top: 28px; }
+.wp-block-post-content .infixs-caref-order-tracking-info a.button {
+	background: transparent;
+	border: 1px solid var(--gilda-terracotta);
+	border-radius: 0;
+	color: var(--gilda-terracotta);
+	display: inline-flex;
+	font: 500 12px/1 var(--gilda-sans);
+	letter-spacing: 1.5px;
+	min-height: 44px;
+	align-items: center;
+	padding: 0 18px;
+	text-decoration: none;
+	text-transform: uppercase;
+}
+
+/* Carrinho: quantidade com 44 px de altura (era 27) e a lixeira com área de toque de 44 px (era 24). */
+.wc-block-components-quantity-selector { min-height: var(--gilda-touch); }
+.wc-block-components-quantity-selector__button,
+.wc-block-components-quantity-selector__input { min-height: var(--gilda-touch) !important; }
+.wc-block-cart-item__remove-link {
+	align-items: center;
+	display: inline-flex !important;
+	justify-content: center;
+	min-height: var(--gilda-touch);
+	min-width: var(--gilda-touch);
 }

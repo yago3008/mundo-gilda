@@ -19,8 +19,8 @@ $gilda_categories = array(
 );
 ?>
 <!-- wp:group {"align":"wide","style":{"spacing":{"padding":{"top":"var:preset|spacing|80","bottom":"var:preset|spacing|80"},"blockGap":"var:preset|spacing|60"}},"layout":{"type":"constrained","contentSize":"1170px"}} -->
-<div class="wp-block-group alignwide" style="padding-top:var(--wp--preset--spacing--80);padding-bottom:var(--wp--preset--spacing--80)"><!-- wp:group {"style":{"spacing":{"blockGap":"12px"}},"layout":{"type":"grid","minimumColumnWidth":"240px"}} -->
-<div class="wp-block-group">
+<div class="wp-block-group alignwide" style="padding-top:var(--wp--preset--spacing--80);padding-bottom:var(--wp--preset--spacing--80)"><!-- wp:group {"className":"gilda-categories-grid","style":{"spacing":{"blockGap":"12px"}},"layout":{"type":"grid","minimumColumnWidth":"240px"}} -->
+<div class="wp-block-group gilda-categories-grid">
 <?php
 foreach ( $gilda_categories as $gilda_cat ) {
 	$gilda_label = sprintf(

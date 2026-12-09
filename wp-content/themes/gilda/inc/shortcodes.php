@@ -275,14 +275,14 @@ function gilda_shortcode_footer_legal() {
 	$line1 = array_filter(
 		array(
 			esc_html( gilda_store_value( 'razao_social', 'GILDA ALFAIATARIA LTDA' ) ),
-			( '' !== gilda_store_value( 'cnpj', '45.822.683/0001-09' ) ) ? esc_html__( 'CNPJ', 'gilda' ) . ' ' . esc_html( gilda_store_value( 'cnpj', '45.822.683/0001-09' ) ) : '',
+			( '' !== gilda_store_value( 'cnpj', '45.822.683/0001-09' ) ) ? esc_html__( 'CNPJ', 'gilda' ) . ' <span class="gilda-nowrap">' . esc_html( gilda_store_value( 'cnpj', '45.822.683/0001-09' ) ) . '</span>' : '',
 		)
 	);
 	$city  = implode( '/', array_filter( array( gilda_store_value( 'cidade', 'Curitiba' ), gilda_store_value( 'uf', 'PR' ) ) ) );
 	$line2 = array_filter(
 		array(
 			esc_html( implode( ', ', array_filter( array( gilda_store_value( 'endereco' ), $city ) ) ) ),
-			( '' !== gilda_store_value( 'cep', '82.015-384' ) ) ? esc_html__( 'CEP', 'gilda' ) . ' ' . esc_html( gilda_store_value( 'cep', '82.015-384' ) ) : '',
+			( '' !== gilda_store_value( 'cep', '82.015-384' ) ) ? esc_html__( 'CEP', 'gilda' ) . ' <span class="gilda-nowrap">' . esc_html( gilda_store_value( 'cep', '82.015-384' ) ) . '</span>' : '',
 		)
 	);
 	$lines = array_filter( array( implode( $sep, $line1 ), implode( $sep, $line2 ) ) );

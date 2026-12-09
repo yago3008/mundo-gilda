@@ -129,11 +129,28 @@ function gilda_loop_add_to_cart_text( $text, $product ) {
 		return __( 'Esgotado', 'gilda' );
 	}
 	if ( $product && $product->is_type( 'simple' ) && $product->is_purchasable() ) {
-		return __( 'Adicionar ao carrinho', 'gilda' );
+		return __( 'Adicionar', 'gilda' ); // curto: cabe numa linha na faixa da foto no celular (o nome completo vai no aria-label)
 	}
 	return $text;
 }
 add_filter( 'woocommerce_product_add_to_cart_text', 'gilda_loop_add_to_cart_text', 10, 2 );
+
+/**
+ * Checkout/carrinho sem CEP: "Informe o CEP para ver as opções de entrega" no lugar de "Não existem métodos
+ * de entrega disponíveis" (que assustava antes mesmo de a cliente digitar o CEP).
+ *
+ * @param string $html Mensagem padrão.
+ * @return string
+ */
+function gilda_no_shipping_message( $html ) {
+	$customer = function_exists( 'WC' ) && WC()->customer ? WC()->customer : null;
+	if ( $customer && '' === trim( (string) $customer->get_shipping_postcode() ) ) {
+		return esc_html__( 'Informe o CEP para ver as opções de entrega.', 'gilda' );
+	}
+	return $html;
+}
+add_filter( 'woocommerce_no_shipping_available_html', 'gilda_no_shipping_message' );
+add_filter( 'woocommerce_cart_no_shipping_available_html', 'gilda_no_shipping_message' );
 
 /**
  * Single product button label (5.8).
