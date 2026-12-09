@@ -22,7 +22,6 @@ do_action( 'woocommerce_before_edit_account_form' );
 <form class="woocommerce-EditAccountForm edit-account gilda-account-card" action="" method="post" <?php do_action( 'woocommerce_edit_account_form_tag' ); ?> >
 
 	<header class="gilda-account-card__head">
-		<p class="gilda-account-card__eyebrow"><?php esc_html_e( 'Seus dados', 'gilda' ); ?></p>
 		<p class="gilda-account-card__lead"><?php esc_html_e( 'Usamos estes dados nos seus pedidos e para falar com você sobre eles.', 'gilda' ); ?></p>
 	</header>
 

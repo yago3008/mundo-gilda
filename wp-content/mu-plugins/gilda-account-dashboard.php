@@ -373,6 +373,15 @@ body.woocommerce-account #wc_better_calc_checkbox_shipping_field {
  * O CSS de blocos do WooCommerce trava conta e carrinho em 1000px; a conta usa a largura do tema (1170px). */
 body.woocommerce-account main .woocommerce,
 body.woocommerce-account .wp-block-post-title { max-width: var(--wp--style--global--content-size, 1170px); }
+
+/* Título da aba dentro da coluna, alinhado ao cartão (gilda_account_head_parts). */
+body.woocommerce-account .gilda-account-head { margin: 0 0 clamp(18px, 2.4vw, 28px); }
+body.woocommerce-account .woocommerce-MyAccount-content .gilda-account-head__trail { color: var(--gilda-acc-terracotta); font: 500 13px/1.2 var(--gilda-acc-sans); letter-spacing: .18em; margin: 0 0 10px; text-transform: uppercase; }
+body.woocommerce-account .gilda-account-head__trail span { margin: 0 .35em; opacity: .6; }
+body.woocommerce-account .gilda-account-head__title { color: var(--gilda-acc-ink); font: italic 300 clamp(34px, 3.6vw, 48px)/1.05 var(--gilda-acc-display); letter-spacing: -.01em; margin: 0; }
+/* O "clearfix" do WooCommerce (::before/::after) virava uma linha vazia no grid e empurrava tudo ~60px para baixo. */
+body.woocommerce-account main .woocommerce::before,
+body.woocommerce-account main .woocommerce::after { content: none; display: none; }
 @media (min-width: 783px) {
 	body.woocommerce-account .woocommerce { gap: clamp(36px, 5vw, 80px); grid-template-columns: 290px minmax(0, 1fr); }
 	body.woocommerce-account .gilda-account-side__name { font-size: 40px; }
@@ -489,16 +498,6 @@ body.woocommerce-edit-address .woocommerce-MyAccount-content > form > h3 {
 	margin: 0 0 28px !important;
 	padding: 0 0 20px;
 }
-body.woocommerce-edit-address .woocommerce-MyAccount-content > form > h2::before,
-body.woocommerce-edit-address .woocommerce-MyAccount-content > form > h3::before {
-	color: var(--gilda-acc-terracotta);
-	content: "Seus endereços";
-	display: block;
-	font: 500 13px/1.2 var(--gilda-acc-sans);
-	letter-spacing: .18em;
-	margin-bottom: 10px;
-	text-transform: uppercase;
-}
 body.woocommerce-edit-address .woocommerce-address-fields__field-wrapper { column-gap: 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 body.woocommerce-edit-address .woocommerce-address-fields__field-wrapper > * { float: none !important; grid-column: 1 / -1; margin-bottom: 22px; width: auto !important; }
 body.woocommerce-edit-address .woocommerce-address-fields__field-wrapper > :is([id$="_first_name_field"], [id$="_last_name_field"], [id$="_number_field"], [id$="_address_2_field"], [id$="_neighborhood_field"], [id$="_city_field"]) { grid-column: auto; }
@@ -572,6 +571,50 @@ body.woocommerce-account .woocommerce-MyAccount-content > .wc-block-components-n
 	<?php
 }
 add_action( 'wp_head', 'gilda_account_dashboard_styles', 99 );
+
+/*
+ * Título de cada aba dentro da coluna do conteúdo, alinhado ao cartão: a trilha "Minha conta / Aba" e o
+ * título em serifa (12/2026: o título da página ficava solto em cima de tudo). O título da página do tema
+ * (bloco post-title) some na conta logada; sem login (tela de entrar) ele continua.
+ */
+function gilda_account_head_parts(): array {
+	$endpoint = function_exists( 'WC' ) && WC()->query ? (string) WC()->query->get_current_endpoint() : '';
+	$endpoint = '' === $endpoint ? 'edit-account' : $endpoint;
+	$tab      = 'view-order' === $endpoint ? 'orders' : $endpoint;
+	$items    = function_exists( 'wc_get_account_menu_items' ) ? wc_get_account_menu_items() : array();
+	// A trilha só ganha a aba dentro de um pedido ("Minha conta / Pedidos"): nas abas, repetiria o título.
+	$trail = $tab !== $endpoint ? ( $items[ $tab ] ?? '' ) : '';
+	if ( 'view-order' === $endpoint ) {
+		/* translators: %s: número do pedido */
+		$title = sprintf( __( 'pedido #%s', 'gilda' ), absint( get_query_var( 'view-order' ) ) );
+	} else {
+		$title = (string) WC()->query->get_endpoint_title( $endpoint );
+		$title = '' !== $title ? $title : ( $items[ $tab ] ?? '' );
+	}
+	return array( $trail, mb_strtolower( $title ) );
+}
+
+add_action(
+	'woocommerce_account_content',
+	static function () {
+		list( $trail, $title ) = gilda_account_head_parts();
+		if ( '' === $title ) {
+			return;
+		}
+		echo '<header class="gilda-account-head">';
+		echo '<p class="gilda-account-head__trail">' . esc_html__( 'Minha conta', 'gilda' ) . ( $trail ? ' <span aria-hidden="true">/</span> ' . esc_html( $trail ) : '' ) . '</p>';
+		echo '<h1 class="gilda-account-head__title">' . esc_html( $title ) . '</h1>';
+		echo '</header>';
+	},
+	1 // antes dos avisos (prioridade 5) e do conteúdo da aba (10)
+);
+
+add_filter(
+	'render_block_core/post-title',
+	static function ( $html ) {
+		return function_exists( 'is_account_page' ) && is_account_page() && is_user_logged_in() && ! is_admin() ? '' : $html;
+	}
+);
 
 /*
  * Coluna da esquerda: "olá, {nome};" e o e-mail em cima do menu. O template de navegação do WooCommerce

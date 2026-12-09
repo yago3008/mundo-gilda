@@ -10,7 +10,6 @@ defined( 'ABSPATH' ) || exit;
 ?>
 <form class="woocommerce-EditAccountForm edit-account gilda-password-form gilda-account-card" action="" method="post">
 	<header class="gilda-account-card__head">
-		<p class="gilda-account-card__eyebrow"><?php esc_html_e( 'Trocar a senha', 'gilda' ); ?></p>
 		<p class="gilda-account-card__lead gilda-password-form__intro"><?php esc_html_e( 'Para trocar a senha, confirme a atual e escolha a nova.', 'gilda' ); ?></p>
 	</header>
 
