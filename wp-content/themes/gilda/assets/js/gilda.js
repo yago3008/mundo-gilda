@@ -1099,7 +1099,21 @@
 		itemsToggle.className = 'gilda-checkout-items-toggle';
 		itemsToggle.setAttribute( 'aria-expanded', 'false' );
 		itemsToggle.textContent = 'Ver peças';
-		orderHeading.append( ' ', itemsToggle );
+		const couponReveal = document.createElement( 'button' );
+		couponReveal.type = 'button';
+		couponReveal.className = 'gilda-checkout-items-toggle gilda-checkout-coupon-toggle';
+		couponReveal.setAttribute( 'aria-expanded', 'false' );
+		couponReveal.textContent = 'Tem cupom?';
+		orderHeading.append( ' ', itemsToggle, ' ', couponReveal );
+		// Celular: o campo de cupom fica recolhido atrás de "Tem cupom?".
+		couponReveal.addEventListener( 'click', () => {
+			const open = ! form.classList.contains( 'is-coupon-open' );
+			form.classList.toggle( 'is-coupon-open', open );
+			couponReveal.setAttribute( 'aria-expanded', String( open ) );
+			if ( open ) {
+				$( '#gilda-checkout-coupon-code', form )?.focus();
+			}
+		} );
 		itemsToggle.addEventListener( 'click', () => {
 			const open = ! form.classList.contains( 'is-items-open' );
 			form.classList.toggle( 'is-items-open', open );
@@ -1325,10 +1339,13 @@
 			+ '<p class="gilda-checkout-review__hint">Confira o frete e escolha como pagar.</p>';
 		const reviewValue = ( name ) => String( $( `[name="billing_${ name }"]`, form )?.value || '' ).trim();
 		const fillReview = () => {
-			const lines = ( items ) => items.filter( Boolean ).map( ( text ) => escapeHTML( text ) ).join( '<br>' );
+			// Primeira linha sempre; o resto (telefone, e-mail, bairro…) some no celular para o pagamento subir.
+			const lines = ( items ) => {
+				const [ first, ...rest ] = items.filter( Boolean ).map( ( text ) => escapeHTML( text ) );
+				return ( first || '' ) + ( rest.length ? `<span class="gilda-checkout-review__more"><br>${ rest.join( '<br>' ) }</span>` : '' );
+			};
 			$( '[data-review="cliente"]', paymentSection ).innerHTML = lines( [
-				[ reviewValue( 'first_name' ), reviewValue( 'last_name' ) ].filter( Boolean ).join( ' ' ),
-				reviewValue( 'document' ) && `CPF ${ reviewValue( 'document' ) }`,
+				[ [ reviewValue( 'first_name' ), reviewValue( 'last_name' ) ].filter( Boolean ).join( ' ' ), reviewValue( 'document' ) && `CPF ${ reviewValue( 'document' ) }` ].filter( Boolean ).join( ' · ' ),
 				reviewValue( 'phone' ),
 				reviewValue( 'email' ),
 			] );
@@ -1338,7 +1355,7 @@
 			const street = [ reviewValue( 'address_1' ), reviewValue( 'number' ), reviewValue( 'address_2' ) ].filter( Boolean ).join( ', ' );
 			const city = [ reviewValue( 'city' ), reviewValue( 'state' ) ].filter( Boolean ).join( '/' );
 			$( '[data-review="entrega"]', paymentSection ).innerHTML = savedLabel
-				? lines( [ $( '.gilda-enderecos-opcao__apelido', savedLabel )?.firstChild?.textContent.trim(), $( '.gilda-enderecos-opcao__resumo', savedLabel )?.textContent.trim() ] )
+				? lines( [ [ $( '.gilda-enderecos-opcao__apelido', savedLabel )?.firstChild?.textContent.trim(), reviewValue( 'postcode' ) && `CEP ${ reviewValue( 'postcode' ) }` ].filter( Boolean ).join( ' · ' ), $( '.gilda-enderecos-opcao__resumo', savedLabel )?.textContent.trim() ] )
 				: lines( [ street, [ reviewValue( 'neighborhood' ), city ].filter( Boolean ).join( ' · ' ), reviewValue( 'postcode' ) && `CEP ${ reviewValue( 'postcode' ) }` ] );
 		};
 		paymentSection.addEventListener( 'click', ( event ) => {
@@ -1380,6 +1397,9 @@
 			if ( lastStep ) {
 				fillReview();
 			}
+			if ( typeof syncPayBar === 'function' ) {
+				syncPayBar();
+			}
 			if ( typeof syncPlaceOrder === 'function' ) {
 				syncPlaceOrder();
 			}
@@ -1393,8 +1413,62 @@
 			const controls = $$( 'input:not([type="hidden"]), select, textarea', row );
 			return controls.some( ( control ) => 'checkbox' === control.type ? ! control.checked : ! String( control.value || '' ).trim() || ! control.checkValidity() );
 		} );
+		/*
+		 * CPF: os dígitos verificadores são conferidos já no "Continuar" da etapa Cliente (antes só o servidor
+		 * recusava, ao finalizar, com a tela parada na etapa Entrega). O campo fica inválido (setCustomValidity),
+		 * então missingRowIn o trata como pendente, e a mensagem aparece embaixo dele. 14 dígitos (CNPJ) passa.
+		 */
+		const cpfInput = $( 'input[name="billing_document"]:not([type="hidden"]), input[name="billing_cpf"]:not([type="hidden"])', form );
+		const cpfValid = ( value ) => {
+			const d = String( value ).replace( /\D/g, '' );
+			if ( 14 === d.length ) {
+				return true;
+			}
+			if ( 11 !== d.length || /^(\d)\1{10}$/.test( d ) ) {
+				return false;
+			}
+			for ( let t = 9; t < 11; t++ ) {
+				let sum = 0;
+				for ( let i = 0; i < t; i++ ) {
+					sum += Number( d[ i ] ) * ( t + 1 - i );
+				}
+				if ( Number( d[ t ] ) !== ( ( 10 * sum ) % 11 ) % 10 ) {
+					return false;
+				}
+			}
+			return true;
+		};
+		const cpfError = document.createElement( 'p' );
+		cpfError.className = 'gilda-checkout-field-error';
+		cpfError.id = 'gilda-checkout-cpf-error';
+		cpfError.hidden = true;
+		const checkCpf = ( show ) => {
+			if ( ! cpfInput ) {
+				return true;
+			}
+			const bad = '' !== cpfInput.value.replace( /\D/g, '' ) && ! cpfValid( cpfInput.value );
+			const message = 'Confira o CPF: os números não batem.';
+			cpfInput.setCustomValidity( bad ? message : '' );
+			if ( show || ! bad ) {
+				cpfError.hidden = ! bad;
+				cpfError.textContent = bad ? message : '';
+				cpfInput.setAttribute( 'aria-invalid', bad ? 'true' : 'false' );
+				cpfInput.closest( '.form-row' )?.classList.toggle( 'woocommerce-invalid', bad );
+			}
+			return ! bad;
+		};
+		if ( cpfInput ) {
+			cpfInput.closest( '.form-row' )?.append( cpfError );
+			cpfInput.setAttribute( 'aria-describedby', [ cpfInput.getAttribute( 'aria-describedby' ), cpfError.id ].filter( Boolean ).join( ' ' ) );
+			cpfInput.addEventListener( 'input', () => checkCpf( ! cpfError.hidden ) );
+			cpfInput.addEventListener( 'blur', () => checkCpf( true ) );
+			checkCpf( false );
+		}
 		const showMissing = ( missingRow ) => {
 			missingRow.classList.add( 'woocommerce-invalid' );
+			if ( cpfInput && missingRow.contains( cpfInput ) ) {
+				checkCpf( true );
+			}
 			const select2 = $( '.select2-selection', missingRow );
 			( $( 'input:not([type="hidden"]), select, textarea', missingRow ) || select2 )?.focus();
 		};
@@ -1474,12 +1548,86 @@
 			window.jQuery( document.body ).on( 'updated_checkout', syncPlaceOrder );
 			// Erro ao finalizar (campo inválido etc.): leva para a etapa do campo com problema.
 			window.jQuery( document.body ).on( 'checkout_error', () => {
-				const index = panels.findIndex( ( panel ) => missingRowIn( panel ) || $( '.woocommerce-invalid', panel ) );
-				if ( index >= 0 && index !== activeStep ) {
+				// O campo de cada erro: data-id do aviso do WooCommerce; "CPF" no texto (o plugin de campos não
+				// manda data-id); senão, a primeira linha pendente ou marcada como inválida.
+				const notices = $$( '.woocommerce-NoticeGroup-checkout li, .woocommerce-error li', form.parentElement );
+				let field = null;
+				for ( const notice of notices ) {
+					const id = notice.dataset.id;
+					field = ( id && ( document.getElementById( id ) || $( `[name="${ id }"]`, form ) ) ) || ( /\bcpf\b/i.test( notice.textContent ) && cpfInput ) || null;
+					if ( field ) {
+						break;
+					}
+				}
+				const row = field && field.closest( '.form-row' );
+				let index = row ? panels.findIndex( ( panel ) => panel.contains( row ) ) : -1;
+				if ( index < 0 ) {
+					index = panels.findIndex( ( panel ) => missingRowIn( panel ) || $( '.woocommerce-invalid', panel ) );
+				}
+				if ( index < 0 ) {
+					return;
+				}
+				if ( index !== activeStep ) {
 					setStep( index );
+				}
+				if ( row ) {
+					row.classList.add( 'woocommerce-invalid' );
+					if ( field === cpfInput ) {
+						cpfError.hidden = false;
+						cpfError.textContent = cpfError.textContent || 'Confira o CPF: os números não batem.';
+					}
+					field.focus( { preventScroll: true } );
+					row.scrollIntoView( { behavior: 'smooth', block: 'center' } );
 				}
 			} );
 		}
+		/*
+		 * Celular, etapa Pagamento: barra fixa no rodapé com o total, a forma de pagamento escolhida e um
+		 * "Finalizar pedido" que aciona o botão de verdade (mesmas validações). Some quando o botão de
+		 * verdade está na tela. A forma de pagamento aparece na barra para ninguém finalizar sem ver.
+		 */
+		const payBar = document.createElement( 'div' );
+		payBar.className = 'gilda-checkout-paybar';
+		payBar.innerHTML = '<p class="gilda-checkout-paybar__info"><span class="gilda-checkout-paybar__total"></span><span class="gilda-checkout-paybar__method"></span></p><button type="button" class="gilda-btn gilda-btn--primary gilda-checkout-paybar__button">Finalizar pedido</button>';
+		form.append( payBar );
+		let placeOrderVisible = false;
+		const syncPayBar = () => {
+			const total = $$( '.order-total .woocommerce-Price-amount', form ).pop();
+			$( '.gilda-checkout-paybar__total', payBar ).textContent = total ? `Total ${ total.textContent.trim() }` : '';
+			// O meio escolhido e, dentro dele, a opção marcada (na SumUp: Cartão ou Pix).
+			const gateway = $( '#payment input[name="payment_method"]:checked', form );
+			const gatewayBox = gateway && gateway.closest( 'li' );
+			const method = ( gatewayBox && $( 'input[type="radio"]:checked:not([name="payment_method"])', gatewayBox ) ) || gateway;
+			const label = method && ( method.closest( 'label' ) || $( `label[for="${ method.id }"]`, form ) );
+			const title = label && ( $( '.gilda-paymode__title', label ) || label );
+			const name = title ? ( title.firstChild?.nodeType === 3 ? title.firstChild.textContent : title.textContent ).replace( /\s+/g, ' ' ).trim() : '';
+			$( '.gilda-checkout-paybar__method', payBar ).textContent = name ? ` · ${ name }` : '';
+			payBar.classList.toggle( 'is-hidden', activeStep !== panels.length - 1 || placeOrderVisible );
+		};
+		$( '.gilda-checkout-paybar__button', payBar ).addEventListener( 'click', () => $( '#place_order', form )?.click() );
+		if ( 'IntersectionObserver' in window ) {
+			const watcher = new IntersectionObserver( ( entries ) => {
+				placeOrderVisible = entries.some( ( entry ) => entry.isIntersecting );
+				syncPayBar();
+			} );
+			const watchButton = () => {
+				watcher.disconnect();
+				const button = $( '#place_order', form );
+				if ( button ) {
+					watcher.observe( button );
+				}
+			};
+			watchButton();
+			window.jQuery?.( document.body ).on( 'updated_checkout', () => {
+				watchButton();
+				syncPayBar();
+			} );
+		}
+		form.addEventListener( 'change', ( event ) => {
+			if ( event.target.closest( '#payment' ) ) {
+				syncPayBar();
+			}
+		} );
 		// Cliente logada com dados e endereço completos (vêm da conta) vai direto para o Pagamento.
 		const readyToPay = document.body.classList.contains( 'logged-in' ) && ! missingRowIn( panels[ 0 ] ) && ! missingRowIn( panels[ 1 ] );
 		setStep( readyToPay ? panels.length - 1 : 0 );

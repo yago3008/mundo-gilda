@@ -70,3 +70,47 @@
 	.woocommerce-checkout form.checkout:not(.is-items-open) .gilda-checkout-summary tr.cart_item { display: none; }
 	.woocommerce-checkout .gilda-checkout-summary #order_review_heading { align-items: center; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
 }
+
+/* CPF com dígitos errados: mensagem embaixo do campo (gilda.js → checkCpf). */
+.woocommerce-checkout .gilda-checkout-field-error { color: var(--gilda-error, #a4262c); font: 500 13px/1.4 var(--gilda-sans); margin: 6px 0 0; }
+.woocommerce-checkout .gilda-checkout-field-error[hidden] { display: none; }
+
+/* Barra fixa do celular (etapa Pagamento): total, forma de pagamento e "Finalizar pedido". */
+.woocommerce-checkout .gilda-checkout-paybar { display: none; }
+@media (max-width: 1023px) {
+	.woocommerce-checkout .gilda-checkout-paybar {
+		align-items: center;
+		background: var(--gilda-cream);
+		border-top: 1px solid var(--gilda-sand);
+		bottom: 0;
+		box-shadow: 0 -10px 24px -18px rgba(36, 26, 22, .45);
+		box-sizing: border-box;
+		display: flex;
+		gap: 12px;
+		justify-content: space-between;
+		left: 0;
+		padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+		position: fixed;
+		right: 0;
+		z-index: 50;
+	}
+	.woocommerce-checkout .gilda-checkout-paybar.is-hidden { display: none; }
+	.woocommerce-checkout .gilda-checkout-paybar__info { color: var(--gilda-ink); display: grid; font: 400 13px/1.3 var(--gilda-sans); margin: 0; min-width: 0; }
+	.woocommerce-checkout .gilda-checkout-paybar__total { font-weight: 600; font-size: 15px; }
+	.woocommerce-checkout .gilda-checkout-paybar__method { color: var(--gilda-ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.woocommerce-checkout .gilda-checkout-paybar__button { flex: none; min-height: 48px; padding-inline: 18px; white-space: nowrap; }
+	/* A barra não cobre o fim da página. */
+	.woocommerce-checkout form.checkout[data-checkout-step="2"] { padding-bottom: 76px; }
+
+	/* Etapa Pagamento mais curta: só a primeira linha de cada item, sem "Voltar" (cada item tem "Alterar"),
+	   sem a frase de dica e com o cupom recolhido atrás de "Tem cupom?". */
+	.woocommerce-checkout .gilda-checkout-review__more,
+	.woocommerce-checkout .gilda-checkout-review__hint { display: none; }
+	.woocommerce-checkout .gilda-checkout-review__item { padding: 10px 14px; }
+	.woocommerce-checkout .gilda-checkout-review > h2 { margin-bottom: 4px !important; }
+	.woocommerce-checkout form.checkout[data-checkout-step="2"] .gilda-checkout-step-actions { display: none; }
+	.woocommerce-checkout form.checkout:not(.is-coupon-open) .gilda-checkout-summary tr.gilda-checkout-coupon-row { display: none; }
+}
+@media (min-width: 1024px) {
+	.woocommerce-checkout .gilda-checkout-coupon-toggle { display: none; }
+}

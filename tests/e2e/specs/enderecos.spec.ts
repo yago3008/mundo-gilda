@@ -40,7 +40,7 @@ test.afterAll(async () => {
 });
 
 test.beforeEach(async ({ page }, testInfo) => {
-  if (testInfo.title.startsWith('cadastro')) return; // esse teste cria a conta
+  if (/^(cadastro|visitante)/.test(testInfo.title)) return; // cria a conta / compra sem conta
   await page.goto('/minha-conta/');
   const form = page.locator('form').filter({ has: page.getByRole('button', { name: /^(acessar|entrar|login)$/i }) });
   await form.getByRole('textbox', { name: /usu[áa]rio|e-?mail/i }).fill(email);
@@ -314,4 +314,53 @@ test('checkout: endereço novo, salvo na conta com apelido', async ({ page }) =>
   await alterarEntrega(page);
   await expect(opcao(page, new RegExp(TRABALHO.apelido))).toBeVisible();
   await expect(opcao(page, new RegExp(CASA.apelido))).toBeChecked();
+});
+
+test('visitante: CPF com dígitos errados não passa da etapa Cliente', async ({ page }) => {
+  await irAoCheckout(page);
+  const cliente = page.getByRole('heading', { name: 'Informações do cliente' });
+  await expect(cliente).toBeVisible();
+  await page.getByRole('textbox', { name: 'Endereço de e-mail', exact: true }).fill(uniqueEmail('cpf'));
+  await page.getByRole('textbox', { name: 'Nome', exact: true }).fill(checkoutData.firstName);
+  await page.getByRole('textbox', { name: 'Sobrenome', exact: true }).fill(checkoutData.lastName);
+  await page.getByRole('textbox', { name: /celular|telefone/i }).first().pressSequentially(checkoutData.phone.replace(/\D/g, ''));
+  const cpf = page.getByRole('textbox', { name: /^CPF/ });
+  await cpf.pressSequentially('11111111111');
+  await page.getByRole('button', { name: /^continuar$/i }).click();
+  await expect(page.getByText('Confira o CPF: os números não batem.')).toBeVisible();
+  await expect(cliente, 'continua na etapa Cliente').toBeVisible();
+  await expect(cpf).toBeFocused();
+
+  await cpf.fill('');
+  await cpf.pressSequentially(checkoutData.cpf.replace(/\D/g, ''));
+  await expect(page.getByText('Confira o CPF: os números não batem.')).toBeHidden();
+  await page.getByRole('button', { name: /^continuar$/i }).click();
+  await expect(page.getByRole('heading', { name: 'Endereço de entrega' })).toBeVisible();
+});
+
+test('celular: na etapa Pagamento, barra fixa com total, forma de pagamento e Finalizar', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await irAoCheckout(page);
+  await expect(etapaPagamento(page)).toBeVisible();
+  // O aviso de cookies (primeira visita) fica por cima da barra: responde antes.
+  const consent = page.locator('#gilda-consent');
+  if (await consent.isVisible().catch(() => false)) await consent.locator('[data-gilda-consent="reject"]').click();
+  const barra = page.locator('.gilda-checkout-paybar');
+  await expect(barra).toBeVisible();
+  await expect(barra).toContainText(/Total R\$/);
+  // Cupom recolhido atrás de "Tem cupom?".
+  await expect(page.locator('#gilda-checkout-coupon-code')).toBeHidden();
+  await page.getByRole('button', { name: 'Tem cupom?' }).click();
+  await expect(page.locator('#gilda-checkout-coupon-code')).toBeVisible();
+
+  // Escolhe o pagamento de teste (lá embaixo: a barra some com o botão de verdade à vista) e volta ao topo.
+  await esperarFrete(page);
+  await page.getByRole('radio', { name: /pagamento de teste/i }).check();
+  await page.locator('#place_order').scrollIntoViewIfNeeded();
+  await expect(barra, 'com o botão de verdade à vista, a barra some').toBeHidden();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(barra).toBeVisible();
+  await expect(barra).toContainText(/pagamento de teste/i);
+  await barra.getByRole('button', { name: 'Finalizar pedido' }).click();
+  await expect(page).toHaveURL(/pedido-recebido|order-received/, { timeout: 45_000 });
 });
