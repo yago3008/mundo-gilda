@@ -310,6 +310,8 @@ body.gilda-owner .subsubsub a.current { color: var(--g-ink); font-weight: 600; t
 body.gilda-owner .tablenav { height: auto; margin: 8px 0 12px; min-height: 42px; }
 body.gilda-owner .tablenav .actions { display: flex; flex-wrap: wrap; gap: 8px; overflow: visible; padding: 0 8px 8px 0; }
 body.gilda-owner .tablenav .actions select { margin: 0; max-width: 100%; }
+/* Ações em massa só em cima: embaixo da lista o WordPress repete o mesmo seletor (fica a contagem/páginas) */
+body.gilda-owner .tablenav.bottom .bulkactions { display: none; }
 body.gilda-owner .tablenav .displaying-num,
 body.gilda-owner .tablenav .tablenav-pages { font-size: 15px; }
 body.gilda-owner .tablenav-pages .button,
