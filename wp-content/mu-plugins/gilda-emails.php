@@ -276,12 +276,14 @@ a { color: #77270C; } /* sem !important: botões com cor própria no style conti
 #body_content tr.order-customer-note td { border-top: 1px solid #D9D3C2 !important; padding-top: 16px !important; padding-bottom: 20px !important; }
 #body_content table.email-order-details a.button { color: #77270C !important; }
 
-/* Endereços: dois cartões creme lado a lado. */
+/* Endereço de entrega: um cartão creme, com telefone e e-mail embaixo. */
 #addresses { margin-top: 16px !important; }
 #addresses td { background-color: {$cream} !important; padding: 18px 20px !important; vertical-align: top; }
 #addresses td + td { border-left: 12px solid {$card} !important; }
 #addresses .address-title { font-family: Georgia, 'Times New Roman', serif !important; font-weight: 400 !important; font-size: 17px !important; color: #77270C !important; }
 #addresses address { border: 0 !important; padding: 6px 0 0 !important; color: #3D322D !important; font-style: normal !important; }
+#addresses address a { color: #3D322D !important; text-decoration: none !important; }
+#addresses .gilda-address-contact { margin-top: 10px !important; padding-top: 10px !important; border-top: 1px solid #E3DDCB !important; color: #6B5E57 !important; font-size: 14px !important; }
 
 /* Texto do fim: alinhado como o resto, separado por uma linha. */
 .email-additional-content { padding-top: 24px !important; }
@@ -326,6 +328,8 @@ add_filter(
 		$own = array(
 			'emails/admin-new-order.php'       => 'nova-venda.php',
 			'emails/email-mobile-messaging.php' => 'sem-aplicativo.php',
+			'emails/email-addresses.php'        => 'enderecos.php', // só o endereço de entrega, sem o de cobrança
+			'emails/plain/email-addresses.php'  => 'enderecos-texto.php',
 		);
 		return isset( $own[ $template_name ] ) ? __DIR__ . '/gilda-emails/' . $own[ $template_name ] : $template;
 	},
