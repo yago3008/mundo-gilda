@@ -26,6 +26,10 @@ Roteiro para levar a loja do ambiente local para a hospedagem definitiva. O que 
   - Sem `crontab`: as tarefas agendadas rodam pelo WP-Cron por enquanto (cron do sistema pelo hPanel, seção 5, na virada).
   - Regras de segurança em `.htaccess` (bloco `GILDA seguranca` na raiz e `wp-content/uploads/.htaccess`), adaptadas de
     `config/apache/gilda-security.conf`, mais `Header unset X-Powered-By` (o `expose_php` não muda em hospedagem compartilhada).
+  - Bloco `GILDA cache` no `.htaccess` da raiz, antes do bloco do WordPress: `ExpiresByType` com `access plus 0 seconds`
+    para `text/html`, `application/json`, `application/xml` e `text/xml`. O padrão da Hostinger (`ExpiresDefault` de
+    1 semana) fazia a CDN e o navegador guardarem as páginas, e o deploy não aparecia. Imagens, CSS e JS seguem em cache
+    (CSS e JS mudam de endereço a cada versão pelo `?ver=`). Se a CDN ainda mostrar algo velho: hPanel → CDN → Limpar cache.
   - Plugins e temas da Hostinger removidos (assistente de IA, onboarding, Reach, ferramentas, temas extras). As
     atualizações automáticas de plugins devem ficar **desligadas no hPanel** (as versões são fixas no `setup.sh`).
 

@@ -54,7 +54,7 @@ O passo a passo técnico está em [deploy.md](deploy.md); o que depende das dona
 - [ ] WordPress da Hostinger em `production`, endereço oficial `https://www.mundogilda.com.br` e **desligar a manutenção** (Dados da loja → Site em manutenção).
 - [ ] Desconectar a SumUp do 8080 (fica só a da produção) e apagar a peça de teste `TESTE-SUMUP`.
 - [ ] Limpar os testes: apagar os pedidos de teste (#185 e outros feitos com a conta do Yago) e tirar o Yago da lista de Clientes das Análises, para os números começarem do zero.
-- [ ] `.htaccess` da Hostinger: o bloco padrão tem `ExpiresDefault "access plus 1 weeks"`, que faz o navegador guardar páginas e respostas da API por 1 semana. Antes de desligar a manutenção, não guardar HTML e JSON (fora do bloco do WordPress) e manter o cache só de imagens, CSS e JS.
+- [x] `.htaccess` da Hostinger: bloco `GILDA cache` antes do bloco do WordPress deixa páginas (HTML) e API (JSON/XML) sem cache (`max-age=0`); imagens, CSS e JS continuam em cache (09/12/2026). Cópia do anterior em `~/backups/`. O bloco padrão da Hostinger tinha `ExpiresDefault "access plus 1 weeks"` e a CDN servia páginas velhas depois do deploy.
 - [ ] Desligar o log da SumUp na Hostinger.
 
 Detalhes de cada passo em [deploy.md, seção 8](deploy.md#8-virada-dia-d).
