@@ -8,6 +8,11 @@
 .gilda-peca .gilda-newcolor .gilda-label { flex: 1 1 180px; }
 .gilda-peca .gilda-newcolor .gilda-label:has(input[type="color"]) { flex: 0 0 auto; }
 .gilda-peca .gilda-newcolor .gilda-btn { min-height: 52px; }
+/* "+ Novo tamanho": do tamanho de um quadradinho de tamanho, tracejado como o "+ Nova cor" */
+.gilda-peca .gilda-sizes .gilda-size--add { border-radius: 0; cursor: pointer; font-size: 15px; height: 48px; padding: 0 14px; }
+/* caixa "criar ali mesmo" (categoria, capítulo, tamanho) logo abaixo do campo */
+.gilda-peca .gilda-newterm { margin-top: -6px; }
+.gilda-peca .gilda-fieldset .gilda-newterm { margin-top: 12px; }
 .gilda-peca button.gilda-link { background: none; border: 0; color: var(--g-terra); cursor: pointer; padding: 0; }
 .gilda-peca .gilda-stock td { vertical-align: top; }
 .gilda-peca .gilda-stock input.gilda-sku { border: 1px solid var(--g-sand); border-radius: 2px; color: var(--g-graphite); display: block; font: 400 13px var(--g-sans); letter-spacing: .5px; margin-top: 4px; min-height: 30px; padding: 0 6px; width: 150px; }

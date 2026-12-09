@@ -176,6 +176,134 @@
 			} );
 	} );
 
+	/* + Nova categoria / + Novo capítulo (última opção do select) e + Novo tamanho (chip): cria na hora,
+	   marca o item novo e não mexe no resto do formulário. Enquanto a caixa está aberta, o select volta
+	   ao que estava escolhido; cancelar não muda nada. */
+	var selects = { category: '#gilda-peca-category', chapter: '#gilda-peca-chapter' };
+	var previous = {};
+	function fire( el ) {
+		el.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+	}
+	function newBox( kind ) {
+		return $form.find( '[data-gilda-newterm="' + kind + '"]' );
+	}
+	function openNew( kind ) {
+		$form.find( '[data-gilda-newterm]' ).not( newBox( kind ) ).prop( 'hidden', true );
+		newBox( kind ).prop( 'hidden', false ).find( '[data-gilda-newterm-name]' ).trigger( 'focus' );
+	}
+	$.each( selects, function ( kind, selector ) {
+		var select = $form.find( selector ).get( 0 );
+		if ( ! select ) {
+			return;
+		}
+		previous[ kind ] = select.value;
+		// Captura no formulário: a escolha "+ Nova…" não chega aos outros scripts (SKU, peso padrão).
+		$form.get( 0 ).addEventListener( 'change', function ( event ) {
+			if ( event.target !== select ) {
+				return;
+			}
+			if ( select.value === '__new' ) {
+				event.stopImmediatePropagation();
+				select.value = previous[ kind ];
+				fire( select );
+				openNew( kind );
+				return;
+			}
+			previous[ kind ] = select.value;
+		}, true );
+	} );
+	$form.on( 'click', '[data-gilda-newterm-open]', function () {
+		openNew( $( this ).data( 'gilda-newterm-open' ) );
+	} );
+	$form.on( 'click', '[data-gilda-newterm-cancel]', function () {
+		$( this ).closest( '[data-gilda-newterm]' ).prop( 'hidden', true ).find( '[data-gilda-newterm-msg]' ).text( '' );
+	} );
+	$form.on( 'keydown', '[data-gilda-newterm-name]', function ( event ) {
+		if ( event.key === 'Enter' ) {
+			event.preventDefault();
+			$( this ).closest( '[data-gilda-newterm]' ).find( '[data-gilda-newterm-save]' ).trigger( 'click' );
+		} else if ( event.key === 'Escape' ) {
+			event.preventDefault();
+			$( this ).closest( '[data-gilda-newterm]' ).find( '[data-gilda-newterm-cancel]' ).trigger( 'click' );
+		}
+	} );
+	function addSizeRow( size ) {
+		var $body = $form.find( '[data-gilda-guide] tbody' );
+		var $model = $body.find( 'tr[data-size]' ).first();
+		if ( ! $model.length || $body.find( 'tr[data-size="' + size.id + '"]' ).length ) {
+			return;
+		}
+		var $row = $model.clone();
+		$row.attr( 'data-size', size.id ).find( 'th' ).text( size.name );
+		$row.find( 'input' ).each( function () {
+			var field = ( /\]\[([^\]]+)\]$/.exec( this.name ) || [] )[ 1 ] || '';
+			var label = ( this.getAttribute( 'aria-label' ) || '' ).replace( / do .*$/, '' );
+			this.name = 'medidas[' + size.id + '][' + field + ']';
+			this.value = '';
+			this.setAttribute( 'aria-label', label + ' do ' + size.name );
+		} );
+		$body.append( $row );
+	}
+	$form.on( 'click', '[data-gilda-newterm-save]', function () {
+		var $box = $( this ).closest( '[data-gilda-newterm]' );
+		var kind = $box.data( 'gilda-newterm' );
+		var name = $.trim( $box.find( '[data-gilda-newterm-name]' ).val() );
+		var $msg = $box.find( '[data-gilda-newterm-msg]' );
+		var $btn = $( this );
+		if ( ! name ) {
+			$msg.text( 'Escreva o nome.' );
+			return;
+		}
+		$msg.text( 'Criando…' );
+		$btn.prop( 'disabled', true );
+		var data = kind === 'chapter'
+			? { action: 'gilda_new_chapter', nonce: config.nonce, name: name }
+			: { action: 'gilda_new_term', nonce: config.nonce, kind: kind, name: name };
+		$.post( config.ajaxUrl, data )
+			.done( function ( res ) {
+				if ( ! res || ! res.success ) {
+					$msg.text( ( res && res.data && res.data.message ) || 'Não deu para criar.' );
+					return;
+				}
+				var item = res.data;
+				if ( kind === 'size' ) {
+					var $existing = $form.find( '[data-gilda-sizes] input[value="' + item.id + '"]' );
+					if ( ! $existing.length ) {
+						$existing = $( '<input type="checkbox" name="tamanhos[]" />' ).attr( { value: item.id, 'data-name': item.name, 'data-code': item.code } );
+						$( '<label class="gilda-size"></label>' ).append( $existing, document.createTextNode( item.name ) ).insertBefore( $form.find( '[data-gilda-newterm-open="size"]' ) );
+						addSizeRow( item );
+					}
+					$existing.prop( 'checked', true );
+					fire( $existing.get( 0 ) ); // estoque e guia de tamanhos
+				} else {
+					var select = $form.find( selects[ kind ] ).get( 0 );
+					var opt = select.querySelector( 'option[value="' + item.id + '"]' );
+					if ( ! opt ) {
+						opt = document.createElement( 'option' );
+						opt.value = item.id;
+						opt.textContent = kind === 'chapter' ? item.label : item.name;
+						if ( kind === 'category' ) {
+							opt.setAttribute( 'data-slug', item.slug );
+							opt.setAttribute( 'data-code', item.code );
+						}
+						var marker = select.querySelector( 'option[value="__new"]' );
+						var place = kind === 'chapter' ? select.options[ 0 ] : marker; // capítulo novo vai para o topo (os mais novos primeiro)
+						select.insertBefore( opt, place || null );
+					}
+					select.value = String( item.id );
+					fire( select ); // SKU, peso padrão da categoria e a caixa de seleção da GILDA
+				}
+				$box.prop( 'hidden', true ).find( '[data-gilda-newterm-name]' ).val( '' );
+				$msg.text( '' );
+			} )
+			.fail( function ( xhr ) {
+				$msg.text( ( xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message ) || 'Não deu para criar.' );
+			} )
+			.always( function () {
+				$btn.prop( 'disabled', false );
+			} );
+	} );
+
 	/* Peso e medidas pela categoria (só enquanto a dona não mexeu nelas) */
 	var touched = $form.find( 'input[name="product_id"]' ).val() !== '0';
 	$form.on( 'input', '[data-gilda-ship]', function () {

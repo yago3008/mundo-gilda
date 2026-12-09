@@ -170,6 +170,82 @@ add_action(
 	}
 );
 
+/* ---------- Nova categoria / novo tamanho / novo capítulo, sem sair da tela ---------- */
+
+// Mesmo jeito do "+ Nova cor": cria na hora e a tela já marca o novo item, sem perder o que foi preenchido.
+add_action(
+	'wp_ajax_gilda_new_term',
+	static function () {
+		check_ajax_referer( 'gilda_peca_save', 'nonce' );
+		$kinds    = array( 'category' => 'product_cat', 'size' => 'pa_tamanho' );
+		$kind     = sanitize_key( wp_unslash( $_POST['kind'] ?? '' ) );
+		$taxonomy = $kinds[ $kind ] ?? '';
+		if ( ! $taxonomy || ! taxonomy_exists( $taxonomy ) || ! current_user_can( 'manage_product_terms' ) ) {
+			wp_send_json_error( array( 'message' => 'Sem permissão para criar aqui.' ), 403 );
+		}
+		$name = sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) );
+		if ( '' === $name ) {
+			wp_send_json_error( array( 'message' => 'Escreva o nome.' ), 400 );
+		}
+		$term = term_exists( $name, $taxonomy );
+		if ( ! $term ) {
+			$term = wp_insert_term( $name, $taxonomy );
+		}
+		if ( is_wp_error( $term ) ) {
+			wp_send_json_error( array( 'message' => $term->get_error_message() ), 400 );
+		}
+		$saved = get_term( (int) ( is_array( $term ) ? $term['term_id'] : $term ), $taxonomy );
+		wp_send_json_success(
+			array(
+				'id'   => (int) $saved->term_id,
+				'slug' => $saved->slug,
+				'name' => $saved->name,
+				'code' => 'category' === $kind ? gilda_sku_category_code( $saved->slug ) : gilda_sku_size_code( $saved->name ),
+			)
+		);
+	}
+);
+
+add_action(
+	'wp_ajax_gilda_new_chapter',
+	static function () {
+		check_ajax_referer( 'gilda_peca_save', 'nonce' );
+		$type = get_post_type_object( GILDA_CHAPTER_CPT );
+		if ( ! $type || ! current_user_can( $type->cap->create_posts ) ) {
+			wp_send_json_error( array( 'message' => 'Sem permissão para criar capítulos.' ), 403 );
+		}
+		$title = sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) );
+		if ( '' === $title ) {
+			wp_send_json_error( array( 'message' => 'Escreva o nome do capítulo.' ), 400 );
+		}
+		$id = wp_insert_post( array( 'post_type' => GILDA_CHAPTER_CPT, 'post_status' => 'draft', 'post_title' => $title ), true );
+		if ( is_wp_error( $id ) ) {
+			wp_send_json_error( array( 'message' => $id->get_error_message() ), 400 );
+		}
+		$number = gilda_chapter_ensure_number( (int) $id ); // o save_post já deu o número; aqui só lê
+		wp_send_json_success( array( 'id' => (int) $id, 'label' => sprintf( 'Capítulo %d — %s (rascunho)', $number, $title ) ) );
+	}
+);
+
+/**
+ * Caixinha para criar um item ali mesmo (categoria, capítulo, tamanho): nome, "Criar" e "cancelar".
+ *
+ * @param string $kind        category | chapter | size.
+ * @param string $label       Rótulo do campo.
+ * @param string $placeholder Exemplo.
+ * @param string $button      Texto do botão.
+ */
+function gilda_peca_newterm_box( string $kind, string $label, string $placeholder, string $button ): void {
+	?>
+	<div class="gilda-newcolor gilda-newterm gilda-span" data-gilda-newterm="<?php echo esc_attr( $kind ); ?>" hidden>
+		<label class="gilda-label"><?php echo esc_html( $label ); ?><input type="text" class="gilda-input" data-gilda-newterm-name placeholder="<?php echo esc_attr( $placeholder ); ?>" /></label>
+		<button type="button" class="gilda-btn" data-gilda-newterm-save><?php echo esc_html( $button ); ?></button>
+		<button type="button" class="gilda-link" data-gilda-newterm-cancel>cancelar</button>
+		<span class="gilda-help" role="status" data-gilda-newterm-msg></span>
+	</div>
+	<?php
+}
+
 /* ---------- Descrição: texto simples <-> HTML ---------- */
 
 /**
@@ -594,7 +670,7 @@ function gilda_peca_screen(): void {
 		<?php elseif ( 'publish' === $saved && $product ) : ?>
 			<div class="gilda-notice gilda-notice--ok" role="status"><p>Peça publicada: já está na loja. <a href="<?php echo esc_url( get_permalink( $id ) ); ?>" target="_blank" rel="noopener">Ver na loja ↗</a></p></div>
 		<?php elseif ( 'draft' === $saved ) : ?>
-			<div class="gilda-notice" role="status"><p>Rascunho salvo. A peça ainda não aparece na loja.</p></div>
+			<div class="gilda-notice gilda-notice--ok" role="status"><p>Rascunho salvo. A peça ainda não aparece na loja.</p></div>
 		<?php endif; ?>
 
 		<form method="post" class="gilda-edit" id="gilda-peca-form" data-gilda-peca="<?php echo esc_attr( (string) wp_json_encode( $config ) ); ?>">
@@ -616,16 +692,24 @@ function gilda_peca_screen(): void {
 							<?php foreach ( $cats as $cat ) : ?>
 								<option value="<?php echo (int) $cat->term_id; ?>" data-slug="<?php echo esc_attr( $cat->slug ); ?>" data-code="<?php echo esc_attr( gilda_sku_category_code( $cat->slug ) ); ?>" <?php selected( $cat_id, $cat->term_id ); ?>><?php echo esc_html( $cat->name ); ?></option>
 							<?php endforeach; ?>
+							<?php if ( current_user_can( 'manage_product_terms' ) ) : ?>
+								<option value="__new" data-gilda-new="category">+ Nova categoria</option>
+							<?php endif; ?>
 						</select>
 					</label>
+					<?php gilda_peca_newterm_box( 'category', 'Nome da categoria', 'Ex.: Vestidos', 'Criar categoria' ); ?>
 					<label class="gilda-label gilda-span">Capítulo
 						<select name="chapter" id="gilda-peca-chapter" class="gilda-input">
 							<?php foreach ( $chapters as $c ) : ?>
 								<option value="<?php echo (int) $c->ID; ?>" <?php selected( $chapter, $c->ID ); ?>><?php echo esc_html( sprintf( 'Capítulo %d — %s', (int) get_post_meta( $c->ID, '_gilda_numero', true ), get_the_title( $c ) ) . ( 'publish' === $c->post_status ? '' : ' (rascunho)' ) ); ?></option>
 							<?php endforeach; ?>
 							<option value="0" <?php selected( $chapter, 0 ); ?>>Sem capítulo</option>
+							<?php if ( current_user_can( get_post_type_object( GILDA_CHAPTER_CPT )->cap->create_posts ) ) : ?>
+								<option value="__new" data-gilda-new="chapter">+ Novo capítulo</option>
+							<?php endif; ?>
 						</select>
 					</label>
+					<?php gilda_peca_newterm_box( 'chapter', 'Nome do capítulo', 'Ex.: Ritual brasileiro', 'Criar capítulo' ); ?>
 					<label class="gilda-label gilda-span">Código da peça (SKU)
 						<input type="text" name="parent_sku" id="gilda-peca-sku" class="gilda-input gilda-input--sku" value="<?php echo esc_attr( $product ? (string) $product->get_sku( 'edit' ) : '' ); ?>" data-stored="<?php echo esc_attr( $product ? (string) $product->get_sku( 'edit' ) : '' ); ?>" autocomplete="off" spellcheck="false" />
 						<input type="hidden" name="parent_sku_manual" value="0" data-gilda-sku-manual />
@@ -674,7 +758,11 @@ function gilda_peca_screen(): void {
 							<?php foreach ( $all_tams as $term ) : ?>
 								<label class="gilda-size"><input type="checkbox" name="tamanhos[]" value="<?php echo (int) $term->term_id; ?>" data-name="<?php echo esc_attr( $term->name ); ?>" data-code="<?php echo esc_attr( gilda_sku_size_code( $term->name ) ); ?>" <?php checked( in_array( $term->term_id, $sel_tams, true ) ); ?> /><?php echo esc_html( $term->name ); ?></label>
 							<?php endforeach; ?>
+							<?php if ( current_user_can( 'manage_product_terms' ) && taxonomy_exists( 'pa_tamanho' ) ) : ?>
+								<button type="button" class="gilda-chip gilda-chip--add gilda-size--add" data-gilda-newterm-open="size">+ Novo tamanho</button>
+							<?php endif; ?>
 						</div>
+						<?php gilda_peca_newterm_box( 'size', 'Nome do tamanho', 'Ex.: XG ou 46', 'Criar tamanho' ); ?>
 					</fieldset>
 					<?php if ( function_exists( 'gilda_size_measure_fields' ) && $all_tams ) : ?>
 						<fieldset class="gilda-fieldset gilda-guide" data-gilda-guide <?php echo $sel_tams ? '' : 'hidden'; ?>>
