@@ -39,6 +39,7 @@ require GILDA_PAINEL_DIR . 'vendas.php';
 require GILDA_PAINEL_DIR . 'manutencao.php';
 require GILDA_PAINEL_DIR . 'clientes-resumo.php';
 require GILDA_PAINEL_DIR . 'faixa.php';
+require GILDA_PAINEL_DIR . 'fotos-site.php';
 
 if ( is_admin() ) {
 	require GILDA_PAINEL_DIR . 'admin-skin.php';

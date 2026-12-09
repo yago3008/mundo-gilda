@@ -38,10 +38,11 @@ function gilda_painel_fonts_css(): string {
 	return $css;
 }
 
-/** URL da foto do login: a foto do banner da home (papel "hero" das fotos do site). */
+/** URL da foto do login: a escolhida em Dados da loja → Fotos do site ("login") ou, sem ela, a do banner da home. */
 function gilda_login_photo_url(): string {
 	$images = (array) get_option( 'gilda_site_images', array() );
-	$id     = absint( $images['hero'] ?? 0 );
+	$id     = absint( $images['login'] ?? 0 );
+	$id     = ( $id && wp_attachment_is_image( $id ) ) ? $id : absint( $images['hero'] ?? 0 );
 	$url    = $id ? wp_get_attachment_image_url( $id, 'full' ) : '';
 	return $url ? $url : '';
 }
