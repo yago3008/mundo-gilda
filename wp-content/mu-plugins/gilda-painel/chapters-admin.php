@@ -174,13 +174,16 @@ function gilda_photo_tile( int $id, string $input, bool $alt = true, string $cap
 		);
 	}
 	printf(
-		'<li class="gilda-photo" data-id="%1$d"><img src="%2$s" alt="" /><input type="hidden" name="%3$s" value="%4$s" /><span class="gilda-photo__cap">%5$s</span>%6$s<button type="button" class="gilda-photo__remove" aria-label="Tirar esta foto">×</button></li>',
+		'<li class="gilda-photo" data-id="%1$d"><img src="%2$s" srcset="%7$s" sizes="(max-width: 782px) 100vw, 460px" alt="" /><input type="hidden" name="%3$s" value="%4$s" /><span class="gilda-photo__cap">%5$s</span>%6$s<button type="button" class="gilda-photo__remove" aria-label="Tirar esta foto">×</button></li>',
 		(int) $id,
-		esc_url( (string) wp_get_attachment_image_url( $id, 'medium' ) ),
+		// Tamanho que aguenta o lugar maior (a foto principal tem até 460 px): com "medium" (300 px) a
+		// foto ficava borrada ao ser arrastada para a principal. O srcset deixa o navegador escolher.
+		esc_url( (string) wp_get_attachment_image_url( $id, 'medium_large' ) ),
 		esc_attr( $input ),
 		$saved ? (int) $id : '',
 		esc_html( $caption ),
-		$alt_html // phpcs:ignore WordPress.Security.EscapeOutput -- montado acima com esc_*.
+		$alt_html, // phpcs:ignore WordPress.Security.EscapeOutput -- montado acima com esc_*.
+		esc_attr( (string) wp_get_attachment_image_srcset( $id, 'medium_large' ) )
 	);
 }
 
@@ -301,7 +304,7 @@ function gilda_chapter_box_products( WP_Post $post ): void {
 	echo '</ul>';
 }
 
-/** Publicar: situação, o que falta, Publicar capítulo; / Salvar rascunho / Tirar do site. */
+/** Publicar: situação, o que falta, Publicar capítulo; / Salvar rascunho / Tirar do site (rascunho). */
 function gilda_chapter_box_status( WP_Post $post ): void {
 	$live     = 'publish' === $post->post_status;
 	$problems = gilda_chapter_missing( gilda_chapter_form_state( $post ) );
@@ -317,8 +320,8 @@ function gilda_chapter_box_status( WP_Post $post ): void {
 	</ul>
 	<?php if ( $live ) : ?>
 		<button type="submit" name="save" id="publish" value="Atualizar" class="gilda-btn gilda-btn--big" data-gilda-publish <?php disabled( (bool) $problems ); ?>>Salvar alterações;</button>
-		<button type="submit" name="gilda_unpublish" value="1" class="gilda-btn gilda-btn--ghost gilda-btn--block">Tirar do site</button>
-		<p class="gilda-publish__note">"Tirar do site" deixa o capítulo como rascunho: ele some do site e nada é apagado.</p>
+		<button type="submit" name="gilda_unpublish" value="1" class="gilda-btn gilda-btn--ghost gilda-btn--block">Tirar do site (rascunho)</button>
+		<p class="gilda-publish__note">O capítulo some do site e continua salvo: nada é apagado.</p>
 	<?php else : ?>
 		<button type="submit" name="publish" id="publish" value="Publicar" class="gilda-btn gilda-btn--big" data-gilda-publish <?php disabled( (bool) $problems ); ?>>Publicar capítulo;</button>
 		<button type="submit" name="save" id="save-post" value="Salvar rascunho" class="gilda-btn gilda-btn--ghost gilda-btn--block">Salvar rascunho</button>

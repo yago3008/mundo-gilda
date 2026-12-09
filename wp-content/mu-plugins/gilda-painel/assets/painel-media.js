@@ -20,7 +20,8 @@
 
 	function tile( attachment, $box ) {
 		var sizes = attachment.sizes || {};
-		var thumb = ( sizes.medium || sizes.thumbnail || sizes.full || {} ).url || attachment.url;
+		// Grande o bastante para a foto principal do capítulo (até 460 px); "medium" (300 px) ficava borrada.
+		var thumb = ( sizes.medium_large || sizes.large || sizes.medium || sizes.thumbnail || sizes.full || {} ).url || attachment.url;
 		var alt = '';
 		if ( String( $box.data( 'alt' ) ) === '1' ) {
 			alt =
