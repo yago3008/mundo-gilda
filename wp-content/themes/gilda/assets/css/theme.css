@@ -3168,7 +3168,10 @@ body.tax-product_tag main > .wp-block-query-title::after {
 @media (max-width: 600px) {
 	.gilda-view-order__facts { gap: 12px 28px; }
 	.gilda-view-order .woocommerce-table--order-details tbody td.product-name a { font-size: 16px; }
-	.gilda-view-order .woocommerce-table--order-details .order-actions-button { margin: 0 0 6px; width: 100%; }
+	/* "Ações" (Pagar / Cancelar): um embaixo do outro, na largura da coluna. border-box porque, com width:100% em
+	   content-box, o padding e a borda somavam ~37px e o botão vazava do cartão. */
+	.gilda-view-order .woocommerce-table--order-details .order-actions-button { box-sizing: border-box; display: flex; margin: 0 0 8px; max-width: 100%; padding: 0 12px; width: 100%; }
+	.gilda-view-order .woocommerce-table--order-details .order-actions-button:last-child { margin-bottom: 0; }
 }
 
 /* "você também vai gostar": etiqueta sobre a foto dizendo por que a peça aparece (related.js) — "também em Marrom", "do mesmo capítulo". */
