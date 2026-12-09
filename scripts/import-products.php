@@ -128,7 +128,8 @@ foreach ( $data['products'] as $p ) {
 	$product->set_name( $p['name'] );
 	$product->set_slug( $slug );
 	$product->set_status( 'publish' );
-	$product->set_description( $p['description'] );
+	// Medidas escritas na descrição ficam no guia de tamanhos (medidas.php), não no texto.
+	$product->set_description( function_exists( 'gilda_description_without_sizes' ) ? gilda_description_without_sizes( (string) $p['description'] ) : $p['description'] );
 	$product->set_category_ids( array_map( $category_id, $p['categories'] ) );
 
 	$cat                     = $p['categories'][0] ?? '';

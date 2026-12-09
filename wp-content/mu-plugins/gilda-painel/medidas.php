@@ -15,6 +15,37 @@
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Descrição da peça sem a tabela de medidas escrita à mão ("Tamanhos em centímetros:" e linhas como
+ * "36: cintura 70 cm; quadril 96 cm"): as medidas ficam no guia de tamanhos. O resto do texto fica igual,
+ * inclusive "Modelo veste tamanho 36." e medidas da própria peça ("Tamanho: 75cm x 75cm" do lenço).
+ * Usada por scripts/remove-size-text.php (peças que já existem) e pelo import do Wix (peças novas).
+ *
+ * @param string $html Descrição (HTML).
+ * @return string
+ */
+function gilda_description_without_sizes( string $html ): string {
+	$is_size_line = static function ( string $line ): bool {
+		$text = trim( html_entity_decode( wp_strip_all_tags( $line ), ENT_QUOTES, 'UTF-8' ) );
+		return (bool) preg_match( '/^tamanhos?\s+em\s+cent[ií]metros\s*:?\s*$/iu', $text )
+			|| (bool) preg_match( '/^(pp|p|m|g|gg|xg|xgg|eg|u|\d{2})\s*:\s*.*\b(busto|cintura|quadril|comprimento|ombro|manga)\b/iu', $text );
+	};
+	if ( ! preg_match_all( '#<p\b[^>]*>(.*?)</p>#is', $html, $paragraphs, PREG_SET_ORDER ) ) {
+		return $html;
+	}
+	foreach ( $paragraphs as $p ) {
+		$lines = preg_split( '#<br\s*/?>\s*#i', $p[1] );
+		$keep  = array_values( array_filter( $lines, static fn( $l ) => '' !== trim( wp_strip_all_tags( $l ) ) && ! $is_size_line( $l ) ) );
+		if ( count( $keep ) === count( array_filter( $lines, static fn( $l ) => '' !== trim( wp_strip_all_tags( $l ) ) ) ) ) {
+			continue; // parágrafo sem medida: fica como está
+		}
+		// O que sobrou de um parágrafo misto (ex.: "Modelo veste tamanho PP.") vira parágrafos próprios.
+		$replacement = $keep ? '<p>' . implode( "</p>\n<p>", array_map( 'trim', $keep ) ) . '</p>' : '';
+		$html        = str_replace( $p[0], $replacement, $html );
+	}
+	return trim( preg_replace( "/\n{2,}/", "\n", $html ) );
+}
+
 /** Colunas do guia, na ordem: chave => rótulo. */
 function gilda_size_measure_fields(): array {
 	return array(
