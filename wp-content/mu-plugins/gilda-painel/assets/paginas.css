@@ -48,9 +48,36 @@
 .gilda-pg .gilda-pg-undo .gilda-link { background: none; border: 0; color: #FFFFFF; cursor: pointer; font: 600 16px var(--g-sans); padding: 0; text-decoration: underline; text-underline-offset: 3px; }
 .gilda-pg [data-gilda-pg-add] { align-self: flex-start; }
 
-.gilda-pg-help ul { display: flex; flex-direction: column; gap: 8px; list-style: none; margin: 0; padding: 0; }
-.gilda-pg-help li { color: var(--g-ink); font-size: 15px; line-height: 1.45; }
-.gilda-pg-help code { background: var(--g-cream); border: 1px solid var(--g-linen); border-radius: 2px; font-size: 14px; padding: 1px 6px; }
+/* "Como escrever": colinha em duas colunas, o que se digita → como aparece. */
+.gilda-pg-help.gilda-card { gap: 0; }
+.gilda-pg-help .gilda-h2 { margin-bottom: 18px; }
+.gilda-pg-help__head,
+.gilda-pg-help__rows li { display: grid; gap: 12px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+.gilda-pg-help__head { border-bottom: 1px solid var(--g-sand); color: var(--g-graphite); font: 500 11px var(--g-sans); letter-spacing: .14em; padding: 0 0 8px; text-transform: uppercase; }
+.gilda-pg-help__rows { list-style: none; margin: 0; padding: 0; }
+.gilda-pg-help__rows li { align-items: center; border-bottom: 1px solid var(--g-linen); margin: 0; padding: 8px 0; }
+.gilda-pg-help__in { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.gilda-pg-help__in code {
+	background: var(--g-cream);
+	border: 1px solid var(--g-sand);
+	border-radius: 2px;
+	color: var(--g-ink);
+	font-size: 13px;
+	line-height: 1.4;
+	padding: 2px 7px;
+	white-space: nowrap;
+}
+.gilda-pg-help__out { color: var(--g-ink); font: 400 17px/1.35 var(--g-serif); }
+.gilda-pg-help__out strong { font-weight: 700; }
+.gilda-pg-help__link { color: var(--g-terra); text-decoration: underline; text-underline-offset: 3px; }
+.gilda-pg-help__ul, .gilda-pg-help__ol { counter-reset: gilda-pg-help; display: flex; flex-direction: column; gap: 2px; }
+.gilda-pg-help__ul:not(.gilda-pg-help__plain) > span::before { color: var(--g-terra); content: "•"; margin-right: 8px; }
+.gilda-pg-help__ol > span { counter-increment: gilda-pg-help; }
+.gilda-pg-help__ol > span::before { color: var(--g-terra); content: counter(gilda-pg-help) "."; font-family: var(--g-sans); font-size: 14px; margin-right: 8px; }
+.gilda-pg-help__quote { border-left: 3px solid var(--g-terra); display: block; font-style: italic; padding: 2px 0 2px 10px; }
+.gilda-pg-help__tip { background: var(--g-cream); border-radius: 2px; color: var(--g-ink); font-size: 14px; line-height: 1.5; margin: 16px 0 0; padding: 9px 12px; }
+/* Coluna lateral fica presa na tela; em telas baixas ela não caberia inteira. */
+@media (max-height: 880px) { .gilda-pg .gilda-edit__side { position: static; } }
 
 .gilda-pg-choose__opts { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
 .gilda-pg-choose__opt { background: var(--g-cream); border: 1px solid var(--g-sand); border-radius: 2px; color: var(--g-ink); display: flex; flex-direction: column; gap: 8px; padding: 22px; text-decoration: none; }

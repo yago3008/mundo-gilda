@@ -509,14 +509,16 @@ function gilda_pagina_screen(): void {
 					<?php endif; ?>
 				</section>
 				<section class="gilda-card gilda-pg-help" aria-labelledby="gilda-pg-help-t">
-					<h2 id="gilda-pg-help-t" class="gilda-eyebrow">Como escrever</h2>
-					<ul>
-						<li><strong>Linha em branco</strong> separa parágrafos.</li>
-						<li><code>- </code> no começo da linha faz uma lista; <code>1. </code> uma lista numerada.</li>
-						<li><code>**negrito**</code> e <code>*itálico*</code>.</li>
-						<li><code>[texto](https://endereço)</code> vira link.</li>
-						<li><code>&gt; </code> no começo da linha destaca o trecho.</li>
+					<h2 id="gilda-pg-help-t" class="gilda-h2">Como escrever</h2>
+					<div class="gilda-pg-help__head" aria-hidden="true"><span>Você escreve</span><span>Fica assim</span></div>
+					<ul class="gilda-pg-help__rows">
+						<li><span class="gilda-pg-help__in"><code>**negrito**</code><code>*itálico*</code></span><span class="gilda-pg-help__out"><span class="gilda-pg-help__ul gilda-pg-help__plain"><strong>negrito</strong><em>itálico</em></span></span></li>
+						<li><span class="gilda-pg-help__in"><code>[loja](https://…)</code></span><span class="gilda-pg-help__out"><span class="gilda-pg-help__link">loja</span></span></li>
+						<li><span class="gilda-pg-help__in"><code>- item</code><code>- item</code></span><span class="gilda-pg-help__out"><span class="gilda-pg-help__ul"><span>item</span><span>item</span></span></span></li>
+						<li><span class="gilda-pg-help__in"><code>1. passo</code><code>2. passo</code></span><span class="gilda-pg-help__out"><span class="gilda-pg-help__ol"><span>passo</span><span>passo</span></span></span></li>
+						<li><span class="gilda-pg-help__in"><code>&gt; recado</code></span><span class="gilda-pg-help__out"><span class="gilda-pg-help__quote">recado</span></span></li>
 					</ul>
+					<p class="gilda-pg-help__tip"><strong>Linha em branco</strong> entre dois trechos começa um parágrafo novo.</p>
 				</section>
 			</aside>
 		</form>
