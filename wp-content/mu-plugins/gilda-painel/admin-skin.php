@@ -32,6 +32,12 @@ add_action(
 		}
 		gilda_painel_enqueue_ui();
 		wp_enqueue_style( 'gilda-owner', GILDA_PAINEL_URL . 'assets/owner.css', array( 'gilda-painel-ui' ), gilda_painel_ver( 'assets/owner.css' ) );
+		wp_enqueue_style( 'gilda-media-modal', GILDA_PAINEL_URL . 'assets/media-modal.css', array( 'gilda-owner', 'media-views' ), gilda_painel_ver( 'assets/media-modal.css' ) ); // janela de fotos
+		// Avisos em toast (verde/vermelho/tinta), no canto de baixo.
+		wp_enqueue_style( 'gilda-avisos', GILDA_PAINEL_URL . 'assets/avisos.css', array( 'gilda-owner' ), gilda_painel_ver( 'assets/avisos.css' ) );
+		wp_enqueue_script( 'gilda-avisos', GILDA_PAINEL_URL . 'assets/avisos.js', array( 'common' ), gilda_painel_ver( 'assets/avisos.js' ), true );
+		// Busca da janela de fotos com texto de exemplo (no celular o rótulo "Pesquisar mídia" some).
+		wp_add_inline_script( 'media-views', "if(window.wp&&wp.media&&wp.media.view&&wp.media.view.Search){var a=wp.media.view.Search.prototype.attributes;wp.media.view.Search.prototype.attributes=Object.assign({},typeof a==='function'?a():a,{placeholder:'Buscar foto pelo nome'});}" );
 		// Avisos e confirmações da GILDA; no lugar de alert/confirm/prompt do navegador. No <head>, antes
 		// dos scripts do WordPress e do WooCommerce.
 		wp_enqueue_script( 'gilda-owner', GILDA_PAINEL_URL . 'assets/owner.js', array(), gilda_painel_ver( 'assets/owner.js' ), false );

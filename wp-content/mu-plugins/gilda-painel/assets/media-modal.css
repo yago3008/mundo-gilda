@@ -1,0 +1,200 @@
+/* Painel GILDA;: janela de fotos do WordPress ("Fotos da peça", fotos do capítulo, logo da loja) no visual
+   do painel. Só para as donas (body.gilda-owner; enfileirado em admin-skin.php). Tokens em painel.css.
+   - sem o nome do arquivo por cima de cada foto (o WordPress 6.9 escreve o "aria-label" na miniatura);
+   - abas, busca e filtro como o resto do painel; foto escolhida com borda terracota;
+   - a lateral mostra só a foto, o tamanho e a descrição (texto alternativo); título, legenda, descrição
+     interna e endereço do arquivo não servem para a loja e somem. */
+
+body.gilda-owner .media-modal { border-radius: 4px; box-shadow: 0 30px 80px -30px rgba(36, 26, 22, .55); overflow: hidden; }
+body.gilda-owner .media-modal-backdrop { background: rgba(36, 26, 22, .62); opacity: 1; }
+body.gilda-owner .media-modal-content,
+body.gilda-owner .media-frame-content,
+body.gilda-owner .media-frame-router,
+body.gilda-owner .media-frame-title,
+body.gilda-owner .media-frame-toolbar .media-toolbar { background: #FFFFFF; color: var(--g-ink); font-family: var(--g-sans); }
+
+/* Título e fechar */
+body.gilda-owner .media-frame-title h1 { color: var(--g-ink); font: italic 300 30px/62px var(--g-serif); padding: 0 32px; }
+body.gilda-owner .media-modal-close { border-radius: 50%; height: 44px; margin: 9px 14px 0 0; width: 44px; }
+body.gilda-owner .media-modal-close .media-modal-icon::before { color: var(--g-graphite); font-size: 22px; }
+body.gilda-owner .media-modal-close:hover { background: var(--g-cream); }
+body.gilda-owner .media-modal-close:hover .media-modal-icon::before { color: var(--g-terra); }
+body.gilda-owner .media-modal-close:focus { box-shadow: 0 0 0 2px var(--g-terra); outline: none; }
+
+/* Abas "Enviar arquivos" / "Biblioteca de mídia" */
+body.gilda-owner .media-frame-router { border-bottom: 1px solid var(--g-linen); left: 0; padding: 0 32px; }
+body.gilda-owner .media-router { display: flex; gap: 28px; }
+body.gilda-owner .media-router .media-menu-item {
+	background: none !important;
+	border: 0 !important;
+	border-bottom: 2px solid transparent !important;
+	box-shadow: none !important;
+	color: var(--g-graphite);
+	font: 500 13px/1 var(--g-sans);
+	letter-spacing: .14em;
+	margin: 0;
+	padding: 14px 0 13px;
+	text-transform: uppercase;
+}
+body.gilda-owner .media-router .media-menu-item:hover { color: var(--g-ink); }
+body.gilda-owner .media-router .media-menu-item.active,
+body.gilda-owner .media-router .media-menu-item[aria-selected="true"] { border-bottom-color: var(--g-terra) !important; color: var(--g-terra); }
+body.gilda-owner .media-router .media-menu-item::after { display: none; }
+
+/* Enviar arquivos: área tracejada creme no meio */
+body.gilda-owner .uploader-inline { background: transparent; }
+body.gilda-owner .uploader-inline-content { padding: 0 32px; }
+body.gilda-owner .uploader-inline .upload-ui {
+	background: var(--g-cream);
+	border: 1.5px dashed var(--g-sand);
+	border-radius: 4px;
+	margin: 0 auto;
+	max-width: 620px;
+	padding: 56px 32px 48px;
+}
+body.gilda-owner .uploader-inline .upload-instructions { color: var(--g-ink); font: italic 300 28px/1.2 var(--g-serif); margin: 0 0 6px; }
+body.gilda-owner .uploader-inline p.upload-instructions { color: var(--g-graphite); font: 400 14px/1.4 var(--g-sans); margin: 4px 0 16px; }
+body.gilda-owner .uploader-inline .upload-ui > p:not(.upload-instructions) { color: var(--g-graphite); font: 400 15px var(--g-sans); }
+body.gilda-owner .uploader-inline .browser.button {
+	background: var(--g-terra);
+	border: 1px solid var(--g-terra);
+	border-radius: 2px;
+	color: var(--g-cream);
+	font: 500 14px var(--g-sans);
+	letter-spacing: .12em;
+	min-height: 52px;
+	padding: 0 28px;
+	text-transform: uppercase;
+}
+body.gilda-owner .uploader-inline .browser.button:hover { background: var(--g-terra-900); border-color: var(--g-terra-900); }
+body.gilda-owner .uploader-inline .post-upload-ui { color: var(--g-graphite); font: 400 14px var(--g-sans); margin-top: 18px; }
+
+/* Biblioteca: filtro e busca no alto */
+body.gilda-owner .attachments-browser .media-toolbar { background: #FFFFFF; height: auto; padding: 14px 32px 12px; }
+body.gilda-owner .attachments-browser .media-toolbar-primary,
+body.gilda-owner .attachments-browser .media-toolbar-secondary { align-items: flex-start; display: flex; flex-direction: column; gap: 0; height: auto; }
+body.gilda-owner .attachments-browser .media-toolbar label:not(.screen-reader-text) { color: var(--g-graphite); font: 500 12px var(--g-sans); letter-spacing: .12em; text-transform: uppercase; }
+body.gilda-owner .attachments-browser .media-toolbar select,
+body.gilda-owner .attachments-browser .media-toolbar input.search {
+	border: 1px solid var(--g-sand);
+	border-radius: 2px;
+	box-shadow: none;
+	color: var(--g-ink);
+	font: 400 15px var(--g-sans);
+	height: 44px;
+	margin: 6px 0 0;
+	max-width: none;
+	min-height: 44px;
+	padding: 0 14px;
+}
+body.gilda-owner .attachments-browser .media-toolbar input.search { width: 260px; }
+body.gilda-owner .attachments-browser .media-toolbar select:focus,
+body.gilda-owner .attachments-browser .media-toolbar input.search:focus { border-color: var(--g-terra); box-shadow: 0 0 0 1px var(--g-terra); outline: none; }
+body.gilda-owner .attachments-browser .attachments,
+body.gilda-owner .attachments-browser .uploader-inline { top: 92px; }
+
+/* Biblioteca: grade de fotos limpa (sem nome de arquivo por cima) */
+body.gilda-owner .attachments-browser .attachments { padding: 4px 24px 24px; }
+body.gilda-owner .media-modal .attachment::after { content: none !important; }
+body.gilda-owner .media-modal .attachment { padding: 8px; }
+body.gilda-owner .media-modal .attachment-preview { background: var(--g-cream); border-radius: 2px; box-shadow: none !important; overflow: hidden; }
+body.gilda-owner .media-modal .attachment-preview .thumbnail { transition: transform .25s ease, opacity .2s; }
+body.gilda-owner .media-modal .attachment:hover .attachment-preview .thumbnail { transform: scale(1.03); }
+body.gilda-owner .media-modal .attachment:hover .attachment-preview { box-shadow: inset 0 0 0 1px var(--g-sand) !important; }
+body.gilda-owner .media-modal .attachment:focus,
+body.gilda-owner .media-modal .attachment.details:focus,
+body.gilda-owner .media-modal .selected.attachment:focus { box-shadow: none; outline: none; }
+body.gilda-owner .media-modal .attachment:focus-visible .attachment-preview { box-shadow: 0 0 0 2px var(--g-terra) !important; }
+body.gilda-owner .media-modal .attachment.selected .attachment-preview,
+body.gilda-owner .media-modal .attachment.details .attachment-preview { box-shadow: 0 0 0 3px var(--g-terra) !important; }
+body.gilda-owner .media-modal .attachment.details,
+body.gilda-owner .media-modal .attachment.selected { box-shadow: none !important; }
+body.gilda-owner .media-modal .attachment .check {
+	background: var(--g-terra) !important;
+	border: 2px solid #FFFFFF;
+	border-radius: 50%;
+	box-shadow: 0 2px 6px rgba(36, 26, 22, .25) !important;
+	height: 26px;
+	right: 2px;
+	top: 2px;
+	width: 26px;
+}
+body.gilda-owner .media-modal .attachment .check .media-modal-icon { background-position: -21px 0; margin: 3px; }
+body.gilda-owner .media-modal .attachment .check:hover .media-modal-icon { background-position: -60px 0; }
+body.gilda-owner .media-modal .attachment.details .check,
+body.gilda-owner .media-modal .attachment.selected .check:focus { box-shadow: 0 2px 6px rgba(36, 26, 22, .25) !important; }
+
+/* Lateral: só a foto escolhida, as informações e a descrição */
+body.gilda-owner .media-sidebar { background: var(--g-cream); border-left: 1px solid var(--g-linen); padding: 0 24px; width: 251px; } /* 251 + 2 × 24 = os 299 px que o WordPress reserva */
+body.gilda-owner .media-sidebar h2 { color: var(--g-terra); font: 500 12px var(--g-sans); letter-spacing: .16em; margin: 24px 0 14px; text-transform: uppercase; }
+body.gilda-owner .attachment-details .attachment-info { border-bottom: 1px solid var(--g-linen); display: flex; flex-direction: column; gap: 14px; padding-bottom: 18px; }
+body.gilda-owner .attachment-details .attachment-info .thumbnail { float: none; margin: 0; max-height: none; max-width: none; }
+body.gilda-owner .attachment-details .attachment-info .thumbnail img { border-radius: 2px; box-shadow: 0 10px 24px -14px rgba(36, 26, 22, .45); max-height: 240px; max-width: 100%; }
+body.gilda-owner .attachment-details .attachment-info .details { color: var(--g-graphite); float: none; font: 400 13px/1.6 var(--g-sans); }
+body.gilda-owner .attachment-details .attachment-info .filename { color: var(--g-ink); font-weight: 500; overflow-wrap: anywhere; }
+body.gilda-owner .attachment-details .edit-attachment,
+body.gilda-owner .attachment-details .delete-attachment { font: 500 13px var(--g-sans); }
+body.gilda-owner .attachment-details .edit-attachment { color: var(--g-terra); }
+body.gilda-owner .attachment-details .delete-attachment { color: var(--g-err); }
+body.gilda-owner .attachment-details .setting[data-setting="title"],
+body.gilda-owner .attachment-details .setting[data-setting="caption"],
+body.gilda-owner .attachment-details .setting[data-setting="description"],
+body.gilda-owner .attachment-details .setting[data-setting="url"],
+body.gilda-owner .attachment-details .copy-to-clipboard-container,
+body.gilda-owner .attachment-details #alt-text-description,
+body.gilda-owner .attachment-details .attachment-compat { display: none !important; }
+body.gilda-owner .attachment-details .setting[data-setting="alt"] { display: flex; flex-direction: column; gap: 8px; margin: 18px 0 0; }
+body.gilda-owner .attachment-details .setting[data-setting="alt"] .name { color: var(--g-ink); float: none; font: 500 13px var(--g-sans); max-width: none; min-width: 0; text-align: left; }
+body.gilda-owner .attachment-details .setting[data-setting="alt"] textarea {
+	background: #FFFFFF;
+	border: 1px solid var(--g-sand);
+	border-radius: 2px;
+	color: var(--g-ink);
+	float: none;
+	font: 400 15px/1.4 var(--g-sans);
+	min-height: 72px;
+	padding: 10px 12px;
+	width: 100%;
+}
+body.gilda-owner .attachment-details .setting[data-setting="alt"] textarea:focus { border-color: var(--g-terra); box-shadow: 0 0 0 1px var(--g-terra); }
+
+/* Rodapé: fotos escolhidas à esquerda e o botão "Usar estas fotos" */
+body.gilda-owner .media-frame-toolbar .media-toolbar { border-top: 1px solid var(--g-linen); height: 64px; padding: 0 32px; }
+body.gilda-owner .media-frame-toolbar .media-toolbar-primary { align-items: center; display: flex; height: 100%; }
+body.gilda-owner .media-frame-toolbar .media-toolbar-primary .button {
+	background: var(--g-terra);
+	border: 1px solid var(--g-terra);
+	border-radius: 2px;
+	color: var(--g-cream);
+	font: 500 14px var(--g-sans);
+	height: 46px;
+	letter-spacing: .12em;
+	margin: 0;
+	padding: 0 26px;
+	text-transform: uppercase;
+}
+body.gilda-owner .media-frame-toolbar .media-toolbar-primary .button:hover { background: var(--g-terra-900); border-color: var(--g-terra-900); }
+body.gilda-owner .media-frame-toolbar .media-toolbar-primary .button[disabled] { background: var(--g-linen) !important; border-color: var(--g-linen) !important; color: var(--g-graphite) !important; }
+body.gilda-owner .media-selection .selection-info { color: var(--g-graphite); font: 400 13px var(--g-sans); }
+body.gilda-owner .media-selection .selection-info .count { color: var(--g-ink); font-weight: 500; }
+body.gilda-owner .media-selection .selection-info .button-link { color: var(--g-terra); }
+body.gilda-owner .media-selection .attachment .attachment-preview { box-shadow: none !important; }
+
+/* Celular: a janela ocupa a tela, margens menores */
+@media screen and (max-width: 782px) {
+	body.gilda-owner .media-modal { border-radius: 0; }
+	body.gilda-owner .media-frame-title h1 { font-size: 24px; padding: 0 16px; }
+	body.gilda-owner .media-frame-router { padding: 0 16px; }
+	/* filtro e busca numa linha, sem os rótulos (o campo de busca já diz o que é) */
+	body.gilda-owner .attachments-browser .media-toolbar { display: flex; gap: 10px; padding: 10px 16px; }
+	body.gilda-owner .attachments-browser .media-toolbar-secondary,
+	body.gilda-owner .attachments-browser .media-toolbar-primary { flex: 1 1 0; float: none; max-width: none; min-width: 0; }
+	body.gilda-owner .attachments-browser .media-toolbar label:not(.screen-reader-text) { clip: rect(1px, 1px, 1px, 1px); height: 1px; overflow: hidden; position: absolute; width: 1px; }
+	body.gilda-owner .attachments-browser .media-toolbar select,
+	body.gilda-owner .attachments-browser .media-toolbar input.search { margin: 0; width: 100%; }
+	body.gilda-owner .attachments-browser .attachments,
+	body.gilda-owner .attachments-browser .uploader-inline { top: 66px; }
+	body.gilda-owner .attachments-browser .attachments { padding: 4px 8px 16px; }
+	body.gilda-owner .media-frame-toolbar .media-toolbar { padding: 0 16px; }
+	body.gilda-owner .media-sidebar { padding: 0 16px; }
+}

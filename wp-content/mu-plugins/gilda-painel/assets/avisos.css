@@ -1,0 +1,94 @@
+/* Painel GILDA;: avisos em toast (avisos.js). Cores fortes: verde (deu certo), vermelho (erro), tinta
+   (informação e aviso). No canto de baixo, para não cobrir o aviso de venda (vendas.css, no alto). */
+.gilda-toasts {
+	bottom: 24px;
+	display: flex;
+	flex-direction: column-reverse;
+	gap: 12px;
+	pointer-events: none;
+	position: fixed;
+	right: 24px;
+	width: min(440px, calc(100vw - 32px));
+	z-index: 100001;
+}
+.gilda-toast {
+	align-items: flex-start;
+	animation: gilda-toast-in .32s cubic-bezier(.2, .8, .2, 1);
+	background: var(--g-ink, #241A16);
+	border-radius: 4px;
+	box-shadow: 0 18px 40px -12px rgba(36, 26, 22, .5);
+	color: var(--g-cream, #F7F5E9);
+	display: flex;
+	font-family: var(--g-sans, Jost, sans-serif);
+	gap: 14px;
+	padding: 16px 12px 16px 18px;
+	pointer-events: auto;
+}
+.gilda-toast--ok { background: var(--g-ok, #3E4519); }
+.gilda-toast--err { background: var(--g-err, #A31621); }
+.gilda-toast--warn { background: var(--g-ink, #241A16); box-shadow: inset 4px 0 0 #E0A43A, 0 18px 40px -12px rgba(36, 26, 22, .5); }
+.gilda-toast.is-leaving { opacity: 0; transform: translateY(10px); transition: opacity .25s, transform .25s; }
+.gilda-toast__icon { flex: 0 0 22px; height: 22px; margin-top: 2px; width: 22px; }
+.gilda-toast--warn .gilda-toast__icon { color: #E0A43A; }
+.gilda-toast__body { flex: 1 1 auto; min-width: 0; }
+
+/* O aviso original dentro do toast: sem a caixa branca, letra clara e grande */
+body .gilda-toast__body > *,
+body.gilda-owner #wpbody-content .gilda-toast__body > *,
+body.gilda-owner .gilda-toast__body > * { background: none !important; border: 0 !important; box-shadow: none !important; color: inherit !important; margin: 0 !important; padding: 0 !important; }
+.gilda-toast__body p,
+body.gilda-owner #wpbody-content .gilda-toast__body p,
+body.gilda-owner .gilda-toast__body p { color: inherit; font: 400 16px/1.45 var(--g-sans, Jost, sans-serif) !important; margin: 0 !important; padding: 0 !important; }
+.gilda-toast__body p + p,
+.gilda-toast__body p + ul,
+.gilda-toast__body ul + p { margin-top: 6px !important; }
+.gilda-toast__body strong { font-weight: 600; }
+.gilda-toast__body ul { list-style: disc; margin: 6px 0 0 18px !important; }
+.gilda-toast__body li { font-size: 15px; margin: 2px 0; }
+.gilda-toast__body a,
+body.gilda-owner #wpbody-content .gilda-toast__body a { color: #FFFFFF !important; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.gilda-toast__body a:hover,
+.gilda-toast__body a:focus-visible { text-decoration-thickness: 2px; }
+.gilda-toast__body .button { background: rgba(247, 245, 233, .14) !important; border: 1px solid rgba(247, 245, 233, .6) !important; color: inherit !important; margin: 8px 8px 0 0 !important; }
+
+.gilda-toast__close {
+	align-items: center;
+	background: transparent;
+	border: 0;
+	border-radius: 50%;
+	color: inherit;
+	cursor: pointer;
+	display: inline-flex;
+	flex: 0 0 36px;
+	height: 36px;
+	justify-content: center;
+	margin: -6px 0 0;
+	opacity: .85;
+	padding: 0;
+	width: 36px;
+}
+.gilda-toast__close svg { height: 18px; width: 18px; }
+.gilda-toast__close:hover { background: rgba(247, 245, 233, .16); opacity: 1; }
+.gilda-toast__close:focus-visible { opacity: 1; outline: 2px solid currentColor; outline-offset: 1px; }
+
+@keyframes gilda-toast-in {
+	from { opacity: 0; transform: translateY(12px); }
+	to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.gilda-toast { animation: none; }
+	.gilda-toast.is-leaving { transition: none; }
+}
+@media screen and (max-width: 782px) {
+	.gilda-toasts { bottom: 12px; left: 12px; right: 12px; width: auto; }
+}
+
+/* Aviso de manutenção: continua no alto de todas as telas (não some), agora com contraste forte */
+body.gilda-owner #wpbody-content .notice.gilda-maintenance-notice {
+	background: var(--g-ink, #241A16);
+	border: 0;
+	border-left: 5px solid #E0A43A;
+	color: var(--g-cream, #F7F5E9);
+}
+body.gilda-owner #wpbody-content .notice.gilda-maintenance-notice p { color: inherit; }
+body.gilda-owner #wpbody-content .notice.gilda-maintenance-notice a { color: #FFFFFF; font-weight: 600; text-underline-offset: 3px; }
