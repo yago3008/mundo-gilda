@@ -16,9 +16,23 @@
  * cliente pagasse o Pix depois disso, o plugin da SumUp ignoraria o aviso (pedido cancelado) e o pedido
  * ficaria cancelado com o dinheiro recebido. Enquanto a cobrança da SumUp (valid_until) ainda vale, o pedido
  * não é cancelado; sem validade informada, espera 24 h desde a criação. Depois, segue a regra normal.
+ *
+ * Reserva da própria cliente: ao finalizar a compra, o WooCommerce reserva as peças por 60 min ("manter
+ * estoque"). Quando a cliente vai para a página da SumUp e volta sem pagar, o WooCommerce cria um pedido novo
+ * e o pedido anterior DELA continuava reservando a peça: com 1 unidade, o checkout dizia "não há estoque" por
+ * até 1 h, enquanto a página do produto mostrava a peça disponível (dez/2026, pedidos #191 a #194). Agora as
+ * reservas de pedidos não pagos da mesma cliente (mesma sessão do navegador ou mesma conta logada) não
+ * bloqueiam ela mesma. Reservas de outras clientes continuam valendo. Recurso do próprio WooCommerce 11.3,
+ * que vem desligado (risco aceito: se a cliente pagar os dois pedidos, vende uma peça a mais).
  */
 
 defined( 'ABSPATH' ) || exit;
+
+// 0 = a reserva antiga da própria cliente deixa de contar na hora (filtro gilda_own_stock_hold_minutes).
+add_filter(
+	'woocommerce_own_stock_hold_exclusion_threshold_minutes',
+	static fn() => max( 0, (int) apply_filters( 'gilda_own_stock_hold_minutes', 0 ) )
+);
 
 // Reembolsado devolve ao estoque o que ainda não voltou (wc_maybe_increase_stock_levels só age se o pedido
 // tinha baixado o estoque, e só devolve o que sobrou em _reduced_stock de cada item).
