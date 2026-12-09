@@ -15,6 +15,8 @@ defined( 'ABSPATH' ) || exit;
 const GILDA_EMAILS_PAGE    = 'gilda-emails';
 const GILDA_EMAILS_VERSION = '1.0.0';
 
+require_once __DIR__ . '/gilda-emails/textos.php';
+
 /* -------------------------------------------------------------------------
  * Catálogo: quais e-mails aparecem na tela, com nome e quando saem
  * ---------------------------------------------------------------------- */
@@ -81,14 +83,14 @@ function gilda_emails_wp_defaults( string $id ): array {
 		return array(
 			'enabled' => 'yes',
 			'subject' => 'O e-mail da sua conta foi alterado',
-			'heading' => 'e-mail alterado',
+			'heading' => 'e-mail alterado;',
 			'content' => "Olá, {first_name}.\n\nO e-mail da sua conta na {site_title} foi trocado para {new_email}.\n\nSe não foi você, fale com a gente agora pelo WhatsApp ou respondendo este e-mail.",
 		);
 	}
 	return array(
 		'enabled' => 'yes',
 		'subject' => 'Sua senha foi alterada',
-		'heading' => 'senha alterada',
+		'heading' => 'senha alterada;',
 		'content' => "Olá, {first_name}.\n\nA senha da sua conta na {site_title} acabou de ser alterada.\n\nSe não foi você, fale com a gente agora pelo WhatsApp ou respondendo este e-mail.",
 	);
 }
@@ -222,25 +224,94 @@ add_filter(
 	20
 );
 
+// Camadas: fundo de linho, o e-mail num cartão claro e os blocos do pedido em creme (antes era tudo creme sobre creme).
+const GILDA_EMAIL_LINEN = '#E3DFD4';
+const GILDA_EMAIL_CARD  = '#FFFDF8';
+const GILDA_EMAIL_CREAM = '#F7F5E9';
+add_filter( 'pre_option_woocommerce_email_background_color', static fn() => GILDA_EMAIL_LINEN );
+add_filter( 'pre_option_woocommerce_email_body_background_color', static fn() => GILDA_EMAIL_CARD );
+
 // Tipografia e detalhes da marca (os e-mails não carregam as fontes do site: serifa do sistema nos títulos).
 add_filter(
 	'woocommerce_email_styles',
 	static function ( $css ) {
-		return $css . '
-#template_header_image img { max-width: 170px !important; height: auto !important; }
-#template_header_image { padding-top: 32px !important; padding-bottom: 8px !important; }
+		$linen = GILDA_EMAIL_LINEN;
+		$card  = GILDA_EMAIL_CARD;
+		$cream = GILDA_EMAIL_CREAM;
+		return $css . "
+#wrapper, #inner_wrapper { background-color: {$linen} !important; border-radius: 0 !important; box-shadow: none !important; border: 0 !important; }
+#template_header_image img { max-width: 150px !important; height: auto !important; }
+#template_header_image { padding: 36px 0 20px !important; }
+#template_header_image p { margin: 0 !important; }
+#template_container { background-color: {$card} !important; border: 1px solid #D9D3C2 !important; border-top: 4px solid #77270C !important; border-radius: 0 !important; box-shadow: none !important; }
+#template_header { background-color: {$card} !important; border-radius: 0 !important; }
+#header_wrapper { padding: 44px 48px 4px !important; }
 #template_header h1, #header_wrapper h1, h1 {
-	font-family: Georgia, "Times New Roman", serif !important; font-style: italic !important; font-weight: 400 !important;
-	text-transform: lowercase; letter-spacing: -0.01em; color: #241A16 !important; font-size: 34px !important; line-height: 1.1 !important;
+	font-family: Georgia, 'Times New Roman', serif !important; font-style: italic !important; font-weight: 400 !important;
+	text-transform: lowercase; letter-spacing: -0.01em; color: #241A16 !important; font-size: 36px !important; line-height: 1.1 !important;
 }
-h2, h3 { font-family: Georgia, "Times New Roman", serif !important; font-weight: 400 !important; color: #77270C !important; }
-a { color: #77270C !important; }
-#template_container { border: 0 !important; box-shadow: none !important; border-top: 4px solid #77270C !important; }
-.td, table.td, .td th, .td td { border-color: #D9D3C2 !important; }
-#template_footer #credit, #template_footer #credit p { font-size: 12px !important; line-height: 1.7 !important; color: #676767 !important; }
+#body_content { background-color: {$card} !important; }
+#body_content_inner_cell { padding: 20px 48px 44px !important; }
+#body_content_inner { color: #3D322D !important; font-size: 16px !important; line-height: 1.6 !important; }
+.email-introduction { padding-bottom: 8px !important; }
+.email-introduction p { margin: 0 0 14px !important; }
+h2, h3 { font-family: Georgia, 'Times New Roman', serif !important; font-weight: 400 !important; color: #77270C !important; }
+h2.email-order-detail-heading { font-size: 21px !important; margin: 28px 0 12px !important; line-height: 1.3 !important; }
+h2.email-order-detail-heading span { display: block; margin-top: 2px; font-family: Helvetica, Arial, sans-serif !important; font-size: 13px !important; letter-spacing: .04em; color: #6B5D54 !important; }
+a { color: #77270C; } /* sem !important: botões com cor própria no style continuam com o texto claro */
+
+/* Pedido: um bloco creme só (itens, totais e recado), sem as linhas soltas entre as partes. */
+#body_content_inner hr { display: none !important; }
+#body_content table.email-order-details { background-color: {$cream} !important; border: 0 !important; margin: 0 !important; }
+#body_content table.email-order-details th, #body_content table.email-order-details td { padding-left: 20px !important; padding-right: 20px !important; border-color: #D9D3C2 !important; }
+#body_content table.email-order-details thead th { padding-top: 18px !important; padding-bottom: 6px !important; font-size: 12px !important; letter-spacing: .1em; text-transform: uppercase; color: #6B5D54 !important; font-weight: 600 !important; }
+#body_content table.email-order-details td.email-order-item-thumbnail, #body_content table.order-item-data td { padding-left: 0 !important; padding-right: 0 !important; background-color: transparent !important; }
+#body_content table.order-item-data { background-color: transparent !important; }
+#body_content .email-order-item-thumbnail img { border: 1px solid #E3DDCB !important; background-color: {$card} !important; }
+#body_content tr.order-totals th, #body_content tr.order-totals td { padding-top: 6px !important; padding-bottom: 6px !important; }
+#body_content tr.order-totals-subtotal th, #body_content tr.order-totals-subtotal td { padding-top: 18px !important; }
+#body_content tr.order-totals-total th, #body_content tr.order-totals-total td { color: #241A16 !important; border-top: 1px solid #D9D3C2 !important; padding-top: 12px !important; }
+#body_content tr.order-totals-total td { color: #77270C !important; }
+#body_content tr.order-totals-last th, #body_content tr.order-totals-last td { padding-bottom: 20px !important; }
+#body_content tr.order-customer-note td { border-top: 1px solid #D9D3C2 !important; padding-top: 16px !important; padding-bottom: 20px !important; }
+#body_content table.email-order-details a.button { color: #77270C !important; }
+
+/* Endereços: dois cartões creme lado a lado. */
+#addresses { margin-top: 16px !important; }
+#addresses td { background-color: {$cream} !important; padding: 18px 20px !important; vertical-align: top; }
+#addresses td + td { border-left: 12px solid {$card} !important; }
+#addresses .address-title { font-family: Georgia, 'Times New Roman', serif !important; font-weight: 400 !important; font-size: 17px !important; color: #77270C !important; }
+#addresses address { border: 0 !important; padding: 6px 0 0 !important; color: #3D322D !important; font-style: normal !important; }
+
+/* Texto do fim: alinhado como o resto, separado por uma linha. */
+.email-additional-content { padding-top: 24px !important; }
+.email-additional-content p { text-align: left !important; margin: 0 !important; padding-top: 20px !important; border-top: 1px solid #E3DDCB !important; color: #3D322D !important; }
+
+/* Rodapé fora do cartão, sobre o linho. */
+#template_footer { background-color: {$linen} !important; }
+#template_footer #credit { padding: 24px 0 36px !important; }
+#template_footer #credit, #template_footer #credit p { font-size: 12px !important; line-height: 1.7 !important; color: #5E534C !important; }
 #template_footer #credit a { color: #77270C !important; }
-a.gilda-btn, #body_content a.gilda-btn { color: #F7F5E9 !important; text-decoration: none !important; }
-';
+a.gilda-btn, #body_content a.gilda-btn { color: {$cream} !important; text-decoration: none !important; }
+/* Link principal da troca de senha vira botão, como os outros. */
+#body_content .email-introduction a.link { display: inline-block; padding: 14px 30px !important; background-color: #77270C !important; color: {$cream} !important; font-weight: 600 !important; letter-spacing: .04em; text-decoration: none !important; }
+
+/* Celular: menos margem dentro do cartão; endereços um embaixo do outro (fica no <style>, que o Gmail e o Apple Mail respeitam). */
+@media screen and (max-width: 600px) {
+	#template_header_image { padding: 28px 0 18px !important; }
+	#header_wrapper { padding: 32px 20px 0 !important; }
+	#header_wrapper h1 { font-size: 30px !important; }
+	#body_content_inner_cell { padding: 16px 20px 32px !important; }
+	#body_content_inner, .email-order-item-meta { font-size: 15px !important; }
+	#body_content .email-order-item-thumbnail { display: none !important; }
+	#body_content table.email-order-details thead th { font-size: 10px !important; letter-spacing: .04em !important; }
+	#body_content tr.order_item > td.text-align-right, #body_content table.email-order-details thead th.text-align-right { padding-left: 4px !important; }
+	#addresses td { display: block !important; width: auto !important; padding: 18px 20px !important; }
+	#addresses td + td { border-left: 0 !important; border-top: 12px solid {$card} !important; }
+	#body_content table.email-order-details th, #body_content table.email-order-details td { padding-left: 14px !important; padding-right: 14px !important; }
+	#body_content table.order-item-data td { padding-left: 0 !important; padding-right: 0 !important; }
+}
+";
 	}
 );
 
@@ -353,16 +424,17 @@ function gilda_emails_values( string $id ): array {
 	if ( ! $email ) {
 		return array();
 	}
+	$content_key = gilda_emails_content_key( $email );
 	return array(
 		'enabled'   => $email->is_enabled() ? 'yes' : 'no',
 		'subject'   => (string) $email->get_option( 'subject', '' ),
 		'heading'   => (string) $email->get_option( 'heading', '' ),
-		'content'   => (string) $email->get_option( 'additional_content', $email->get_default_additional_content() ),
+		'content'   => (string) $email->get_option( $content_key, gilda_emails_wc_default( $email, $content_key ) ),
 		'recipient' => $email->is_customer_email() ? '' : (string) $email->get_option( 'recipient', get_option( 'admin_email' ) ),
 		'defaults'  => array(
-			'subject' => 'new_order' === $id ? 'nova venda; #{order_number} · total do pedido' : (string) $email->get_default_subject(),
-			'heading' => 'new_order' === $id ? 'nova venda;' : (string) $email->get_default_heading(),
-			'content' => (string) $email->get_default_additional_content(),
+			'subject' => 'new_order' === $id ? 'nova venda; #{order_number} · total do pedido' : gilda_emails_default( $email, 'subject' ),
+			'heading' => 'new_order' === $id ? 'nova venda;' : gilda_emails_default( $email, 'heading' ),
+			'content' => gilda_emails_default( $email, $content_key ),
 		),
 	);
 }
@@ -426,7 +498,7 @@ add_action(
 				$settings['enabled']            = $enabled;
 				$settings['subject']            = $in['subject'];   // vazio = volta ao padrão do WooCommerce
 				$settings['heading']            = $in['heading'];
-				$settings['additional_content'] = $in['content'];
+				$settings[ gilda_emails_content_key( $email ) ] = $in['content'];
 				if ( ! $email->is_customer_email() ) {
 					$settings['recipient'] = $in['recipient']; // vazio = o e-mail de administrador do site
 				}
@@ -449,7 +521,7 @@ add_action(
 			update_option( 'gilda_email_' . $id, array( 'enabled' => $enabled ), false );
 		} elseif ( $email = gilda_emails_wc( $id ) ) { // phpcs:ignore Generic.CodeAnalysis.AssignmentInCondition
 			$settings = (array) get_option( $email->get_option_key(), array() );
-			unset( $settings['subject'], $settings['heading'], $settings['additional_content'] );
+			unset( $settings['subject'], $settings['heading'], $settings[ gilda_emails_content_key( $email ) ] );
 			update_option( $email->get_option_key(), $settings );
 		}
 		wp_safe_redirect( add_query_arg( array( 'page' => GILDA_EMAILS_PAGE, 'email' => $id, 'reset' => 1 ), admin_url( 'admin.php' ) ) );
@@ -478,7 +550,7 @@ function gilda_emails_render_preview( string $id, array $override = array() ): a
 	if ( ! $email || ! class_exists( '\Automattic\WooCommerce\Internal\Admin\EmailPreview\EmailPreview' ) ) {
 		return array( 'subject' => '', 'html' => '' );
 	}
-	$map    = array( 'subject' => 'subject', 'heading' => 'heading', 'content' => 'additional_content' );
+	$map    = array( 'subject' => 'subject', 'heading' => 'heading', 'content' => gilda_emails_content_key( $email ) );
 	$filter = static function ( $value, $obj, $v2, $key ) use ( $email, $override, $map ) {
 		if ( $obj->id === $email->id ) {
 			foreach ( $map as $field => $opt ) {

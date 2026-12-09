@@ -63,6 +63,8 @@ $gilda_d      = $gilda_v['defaults'] ?? array();
 $gilda_locked = ! empty( $gilda_meta[3] );
 $gilda_store  = 'loja' === $gilda_meta[0];
 $gilda_wp     = gilda_emails_is_wp( $gilda_id );
+$gilda_wc     = $gilda_wp ? null : gilda_emails_wc( $gilda_id );
+$gilda_whole  = $gilda_wp || ( $gilda_wc && 'additional_content' !== gilda_emails_content_key( $gilda_wc ) ); // texto é o corpo do e-mail (avisos do WordPress e Correios)
 $gilda_prev   = wp_nonce_url( add_query_arg( array( 'action' => 'gilda_email_preview', 'email' => $gilda_id ), admin_url( 'admin-post.php' ) ), 'gilda_email_preview' );
 $gilda_reset  = wp_nonce_url( add_query_arg( array( 'action' => 'gilda_email_reset', 'email' => $gilda_id ), admin_url( 'admin-post.php' ) ), 'gilda_email_reset' );
 $gilda_me     = wp_get_current_user()->user_email;
@@ -120,8 +122,8 @@ $gilda_me     = wp_get_current_user()->user_email;
 					<input type="text" id="gilda-email-heading" name="heading" value="<?php echo esc_attr( $gilda_v['heading'] ?? '' ); ?>" placeholder="<?php echo esc_attr( $gilda_d['heading'] ?? '' ); ?>" data-live>
 				</div>
 				<div class="gilda-field">
-					<label for="gilda-email-content"><?php echo $gilda_wp ? 'Texto do e-mail' : 'Texto extra (aparece depois das informações do pedido)'; ?></label>
-					<textarea id="gilda-email-content" name="content" rows="<?php echo $gilda_wp ? 8 : 5; ?>" placeholder="<?php echo esc_attr( $gilda_d['content'] ?? '' ); ?>" data-live><?php echo esc_textarea( $gilda_v['content'] ?? '' ); ?></textarea>
+					<label for="gilda-email-content"><?php echo $gilda_whole ? 'Texto do e-mail' : 'Texto extra (aparece depois das informações do pedido)'; ?></label>
+					<textarea id="gilda-email-content" name="content" rows="<?php echo $gilda_whole ? 8 : 5; ?>" placeholder="<?php echo esc_attr( $gilda_d['content'] ?? '' ); ?>" data-live><?php echo esc_textarea( $gilda_v['content'] ?? '' ); ?></textarea>
 					<?php if ( ! $gilda_wp ) : ?>
 						<p class="gilda-muted">O resumo do pedido (peças, valores, endereço) entra sozinho; aqui vai o recado de vocês.</p>
 					<?php endif; ?>

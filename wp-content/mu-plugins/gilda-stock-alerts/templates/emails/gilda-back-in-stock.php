@@ -40,7 +40,7 @@ do_action( 'woocommerce_email_header', $email_heading, $email ); ?>
 <?php endif; ?>
 
 <p style="margin:24px 0;">
-	<a href="<?php echo esc_url( $product_url ); ?>" style="display:inline-block;padding:12px 24px;background:<?php echo esc_attr( $base_color ); ?>;color:<?php echo esc_attr( $text_color ); ?>;text-decoration:none;font-weight:bold;"><?php esc_html_e( 'Ver a peça', 'gilda' ); ?></a>
+	<a class="gilda-btn" href="<?php echo esc_url( $product_url ); ?>" style="display:inline-block;padding:12px 24px;background:<?php echo esc_attr( $base_color ); ?>;color:<?php echo esc_attr( $text_color ); ?>;text-decoration:none;font-weight:bold;"><?php esc_html_e( 'Ver a peça', 'gilda' ); ?></a>
 </p>
 
 <?php
