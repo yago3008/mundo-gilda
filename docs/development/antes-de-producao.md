@@ -13,7 +13,8 @@ O passo a passo técnico está em [deploy.md](deploy.md); o que depende das dona
 - [x] **Endereço de envio** recebido (é a casa delas: só no Remetente do plugin dos Correios, nunca no repositório nem no site). CEP confirmado.
 - [x] **Postagem** em 3 dias úteis, já no cálculo do frete. **Entrega em mãos grátis** para CEP de Curitiba.
 - [ ] **Correios:** elas têm contrato. Faltam usuário do Meu Correios, um **código de acesso à API novo** (gerar outro no CWS: o antigo foi exposto), cartão de postagem e número do contrato. E aceitar os termos do plugin dos Correios no painel (elas aceitam, não nós).
-- [ ] **Peso e medidas** de cada peça embalada (a resposta foi "bem leve"; o frete ainda usa valores provisórios).
+- [x] **Caixa de envio:** 30 × 22 × 13 cm, 0,564 kg (09/12/2026). Já no frete: o pacote é cotado no mínimo com o tamanho da caixa, e o peso dela entra uma vez por pedido.
+- [ ] **Peso de cada peça** (sem a caixa): a resposta foi "bem leve"; o frete ainda usa valores provisórios por categoria.
 - [x] **Remetente da etiqueta:** CEP e telefone confirmados (09/12/2026). Digitar no plugin dos Correios, nunca no repositório.
 - [ ] **Data de lançamento:** ainda sem data. O Wix já saiu do ar no domínio (09/12/2026); falta só a data para abrir a loja nova.
 - [x] **Nota fiscal:** não emitem. O envio sai com a declaração de conteúdo eletrônica (DC-e), já ligada no plugin dos Correios.

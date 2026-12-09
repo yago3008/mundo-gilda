@@ -292,16 +292,22 @@ if ( $correios_active ) {
 						'estimated_delivery' => 'yes',
 						'delivery_time_mode' => 'add',
 						'additional_days'    => '3', // separação e postagem (3 dias úteis, resposta das donas), somados ao prazo dos Correios
-						'minimum_height'     => '2',
-						'minimum_width'      => '11',
-						'minimum_length'     => '16',
+						// Caixa de envio padrão das donas: 30 x 22 x 13 cm, 0,564 kg vazia. Medidas mínimas = a caixa
+						// (o pacote nunca é cotado menor que ela) e o peso dela entra uma vez por pedido.
+						'minimum_height'     => '13',
+						'minimum_width'      => '22',
+						'minimum_length'     => '30',
 						'minimum_weight'     => '0.100',
+						'extra_weight'       => '0.564',
+						'extra_weight_type'  => 'order',
 					)
 				)
 			);
 			$wpdb->update( "{$wpdb->prefix}woocommerce_shipping_zone_methods", array( 'method_order' => $svc['order'], 'is_enabled' => 1 ), array( 'instance_id' => $instance_id ) );
 		}
 	}
+
+	WC_Cache_Helper::get_transient_version( 'shipping', true ); // cotações guardadas com as medidas antigas deixam de valer
 
 	// Configurações gerais do plugin.
 	$cfg = '\Infixs\CorreiosAutomatico\Core\Support\Config';

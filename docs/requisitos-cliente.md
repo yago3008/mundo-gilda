@@ -22,7 +22,7 @@ Atualizado em 04/12/2026 (respostas das donas em 12/2026).
 | 2 | Domínio e DNS (`mundogilda.com.br`) | 🔴 (comprado pelo Wix; falta o acesso ao Registro.br) | Registro.br, conta do titular |
 | 3 | Hospedagem do site novo (escolha e pagamento) | 🔴 | Decisão delas (custo mensal) |
 | 4 | Endereço completo de envio | ✅ recebido | Elas |
-| 5 | Peso e medidas de cada peça embalada | 🔴 | Elas (balança e fita métrica) |
+| 5 | Peso de cada peça (caixa de envio ✅) | 🟡 | Elas (balança) |
 | 6 | Fotos dos produtos | 🔴 | Arquivos originais ou autorização |
 | 7 | Textos legais (privacidade, trocas, termos) | 🔴 | Elas / contador / advogado |
 | 8 | E-mail que envia as mensagens da loja | 🔴 (avisos de pedido ✅) | Elas + acesso ao DNS |
@@ -108,7 +108,7 @@ O Wix não tinha esses dados cadastrados. Precisamos de **cada peça já embalad
 | Lenço Manacá | | | | |
 | Lenço oitenta-e-oito | | | | |
 
-- [ ] Se usam **caixa ou envelope padrão**, basta as medidas da embalagem e o peso de cada peça.
+- [x] **Caixa de envio padrão:** 30 × 22 × 13 cm, 0,564 kg (recebido em 09/12/2026, já no cálculo do frete). Falta só o peso de cada peça.
 - [x] **Prazo de postagem:** 3 dias úteis (já somado ao prazo dos Correios).
 - [ ] Peso e medidas: a resposta foi "bem leve". Ainda precisamos de uma peça de cada tipo pesada já embalada e da medida da embalagem.
 

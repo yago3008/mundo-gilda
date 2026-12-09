@@ -111,7 +111,7 @@ A lista completa do que pedir ou conversar com as donas, com prioridade e checkl
 | **Contrato Correios** | Tabela pública (sem contrato) | Se tiver contrato (o app Meu Frete do Wix tem plano com contrato), passar usuário do Meu Correios, código de acesso e cartão de postagem. Também falta aceitar os termos de uso do plugin no painel |
 | **Conversions API (Meta)** | Só o pixel no navegador | Token gerado no Gerenciador de Eventos da Meta |
 | **Endereço de origem** | Curitiba/PR, CEP 82015-384 (requisito 10.1) | Rua e número: recebidos em 12/2026. É a casa das donas: ficam só no painel do plugin dos Correios (Remetente) ou no `.env` (`STORE_SENDER_*`), nunca no repositório nem no site |
-| **Peso/medidas** | Valores provisórios por categoria | Peso e embalagem reais de cada peça (o frete é calculado com isso) |
+| **Peso/medidas** | Caixa de envio real (30 × 22 × 13 cm, 0,564 kg) nos métodos dos Correios; peso das peças provisório por categoria | Peso real de cada peça, sem a caixa (o frete é calculado com isso) |
 | **Fotos dos produtos** | Não importadas | Autorizar a importação do Wix (`IMPORT_IMAGES=1`) ou mandar as fotos originais |
 | **Textos legais** | Rascunhos em [docs/legal/](docs/legal/) (privacidade, trocas, termos/frete), importados como páginas em rascunho | Revisão das donas/contador e os campos **[PREENCHER]**; depois publicar |
 
