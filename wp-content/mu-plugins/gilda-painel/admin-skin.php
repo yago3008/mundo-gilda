@@ -36,6 +36,9 @@ add_action(
 		// Avisos em toast (verde/vermelho/tinta), no canto de baixo.
 		wp_enqueue_style( 'gilda-avisos', GILDA_PAINEL_URL . 'assets/avisos.css', array( 'gilda-owner' ), gilda_painel_ver( 'assets/avisos.css' ) );
 		wp_enqueue_script( 'gilda-avisos', GILDA_PAINEL_URL . 'assets/avisos.js', array( 'common' ), gilda_painel_ver( 'assets/avisos.js' ), true );
+		// Seletor de cor da GILDA; (HEX/RGB, copiar e colar) no lugar do seletor do navegador.
+		wp_enqueue_style( 'gilda-cor', GILDA_PAINEL_URL . 'assets/cor.css', array( 'gilda-owner' ), gilda_painel_ver( 'assets/cor.css' ) );
+		wp_enqueue_script( 'gilda-cor', GILDA_PAINEL_URL . 'assets/cor.js', array(), gilda_painel_ver( 'assets/cor.js' ), true );
 		// Busca da janela de fotos com texto de exemplo (no celular o rótulo "Pesquisar mídia" some).
 		wp_add_inline_script( 'media-views', "if(window.wp&&wp.media&&wp.media.view&&wp.media.view.Search){var a=wp.media.view.Search.prototype.attributes;wp.media.view.Search.prototype.attributes=Object.assign({},typeof a==='function'?a():a,{placeholder:'Buscar foto pelo nome'});}" );
 		// Avisos e confirmações da GILDA; no lugar de alert/confirm/prompt do navegador. No <head>, antes

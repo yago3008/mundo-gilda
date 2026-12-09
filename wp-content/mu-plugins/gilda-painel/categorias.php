@@ -190,7 +190,7 @@ add_action(
 			. '<p>É a bolinha que a cliente vê nos filtros da loja e na página da peça.</p></div>';
 		// O WordPress limpa o formulário depois de adicionar e o seletor voltaria para preto (a próxima cor
 		// seria salva preta sem querer): volta para a cor padrão.
-		echo "<script>(function(){var c=document.getElementById('gilda-cor-hex');if(!c||!window.jQuery)return;jQuery(document).ajaxComplete(function(e,x,o){if(o&&typeof o.data==='string'&&o.data.indexOf('action=add-tag')>-1){c.value='#b4522d';}});})();</script>";
+		echo "<script>(function(){var c=document.getElementById('gilda-cor-hex');if(!c||!window.jQuery)return;jQuery(document).ajaxComplete(function(e,x,o){if(o&&typeof o.data==='string'&&o.data.indexOf('action=add-tag')>-1){c.value='#b4522d';c.dispatchEvent(new Event('input'));}});})();</script>";
 	}
 );
 
