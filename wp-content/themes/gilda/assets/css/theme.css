@@ -2218,10 +2218,11 @@ body.gilda-account-auth-page .gilda-account-tab-panel .woocommerce-Button { min-
 		max-width: 100% !important;
 		width: 100% !important;
 	}
+	/* Só a caixa da galeria: o trilho (__wrapper) e cada foto (__image) ficam com as larguras que o
+	   flexslider põe (trilho largo, fotos lado a lado). Forçar 100% neles empilhava as fotos e, ao
+	   deslizar, só a 1ª aparecia. */
 	.single-product .wp-block-woocommerce-product-image-gallery,
-	.single-product .woocommerce-product-gallery,
-	.single-product .woocommerce-product-gallery__wrapper,
-	.single-product .woocommerce-product-gallery__image {
+	.single-product .woocommerce-product-gallery {
 		float: none !important;
 		max-width: 100% !important;
 		width: 100% !important;
