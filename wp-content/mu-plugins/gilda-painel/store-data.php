@@ -28,7 +28,7 @@ function gilda_store_fields(): array {
 		'uf'           => array( 'label' => 'Estado (UF)', 'type' => 'uf', 'default' => 'PR' ),
 		'telefone'     => array( 'label' => 'Telefone', 'help' => 'Do jeito que deve aparecer no rodapé. O link de ligar é montado sozinho.', 'placeholder' => '(41) 99100-8303', 'default' => '41.991008303' ),
 		'whatsapp'     => array( 'label' => 'WhatsApp', 'help' => 'Número com DDD. Usado no botão de WhatsApp do rodapé.', 'placeholder' => '(41) 99100-8303', 'default' => '41991008303' ),
-		'email'        => array( 'label' => 'E-mail de contato', 'type' => 'email', 'default' => 'mundogilda@gmail.com' ),
+		'email'        => array( 'label' => 'E-mail de contato', 'type' => 'email', 'default' => 'clara@mundogilda.com.br' ),
 		'instagram'    => array( 'label' => 'Instagram', 'help' => 'Só o nome do perfil, sem o @ (ou cole o link do perfil).', 'placeholder' => 'gildapontoevirgula', 'default' => 'gildapontoevirgula' ),
 		'logo'         => array( 'label' => 'Logo', 'type' => 'image', 'help' => 'Aparece no cabeçalho e no rodapé. PNG com fundo transparente, pelo menos 600 px de largura.', 'default' => 0 ),
 	);
@@ -390,7 +390,7 @@ function gilda_store_replace_literals( string $html ): string {
 		'(41) 99100-8303'      => 'whatsapp',
 		'(41) 991008303'       => 'whatsapp',
 		'41 99100-8303'        => 'whatsapp',
-		'mundogilda@gmail.com' => 'email',
+		'mundogilda@gmail.com' => 'email', // e-mail antigo (não existe): vira o e-mail atual de Dados da loja
 	);
 	$parts  = preg_split( '~(<[^>]+>)~', $html, -1, PREG_SPLIT_DELIM_CAPTURE );
 	$in_a   = 0;

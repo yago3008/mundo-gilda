@@ -227,7 +227,7 @@ function gilda_info_format_phone( $value ) {
 function gilda_shortcode_info_contact() {
 	$whatsapp  = function_exists( 'gilda_store_whatsapp_url' ) ? gilda_store_whatsapp_url() : 'https://wa.me/5541991008303';
 	$phone     = gilda_info_format_phone( gilda_store_value( 'whatsapp', '41991008303' ) );
-	$email     = gilda_store_value( 'email', 'mundogilda@gmail.com' );
+	$email     = gilda_store_value( 'email', 'clara@mundogilda.com.br' );
 	$instagram = function_exists( 'gilda_store_instagram_url' ) ? gilda_store_instagram_url() : 'https://www.instagram.com/gildapontoevirgula/';
 	$handle    = function_exists( 'gilda_store_instagram_handle' ) ? gilda_store_instagram_handle( gilda_store_value( 'instagram' ) ) : 'gildapontoevirgula';
 

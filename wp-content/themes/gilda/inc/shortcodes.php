@@ -262,7 +262,7 @@ add_shortcode( 'gilda_footer_social', 'gilda_shortcode_footer_social' );
 function gilda_shortcode_footer_contact() {
 	$phone     = gilda_store_value( 'telefone', '41.991008303' );
 	$phone_url = function_exists( 'gilda_store_phone_url' ) ? gilda_store_phone_url() : 'tel:+5541991008303';
-	$email     = gilda_store_value( 'email', 'mundogilda@gmail.com' );
+	$email     = gilda_store_value( 'email', 'clara@mundogilda.com.br' );
 	$items     = '';
 	if ( $phone ) {
 		$items .= sprintf( '<li><a href="%1$s">%2$s</a></li>', esc_url( $phone_url, array( 'tel' ) ), esc_html( $phone ) );

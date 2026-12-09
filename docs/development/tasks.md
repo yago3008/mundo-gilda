@@ -685,7 +685,7 @@ Data: 2026-11-26
 
 - [ ] Titulo: "CONTATO"
 - [ ] Telefone: 41.991008303
-- [ ] Email: mundogilda@gmail.com (clicavel — abre cliente de email)
+- [ ] Email: clara@mundogilda.com.br (o antigo mundogilda@gmail.com não existe; clicavel — abre cliente de email)
 - [ ] Instagram: @gildapontoevirgula
 - [ ] Dados empresariais: GILDA ALFAIATARIA LTDA, CNPJ 45.822.683/0001-09, Curitiba/PR CEP 82.015-384
 - [ ] Footer identico em todas as paginas
