@@ -97,7 +97,7 @@ Os mu-plugins leem configuração por variável de ambiente (`getenv`). Se o hos
 
 | Variável | Produção | Para que serve |
 |---|---|---|
-| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` / `SMTP_SECURE` | dados do serviço de e-mail (ex.: Brevo, `tls`, 587) | envio dos e-mails da loja (`gilda-smtp`) |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` / `SMTP_SECURE` / `MAIL_FROM` | dados da caixa de envio (Hostinger: `smtp.hostinger.com`, `ssl`, 465). Onde não há variáveis de ambiente (Hostinger), use constantes `GILDA_SMTP_*` / `GILDA_MAIL_FROM` no `wp-config.php`. Sem a senha, o SMTP não liga | envio dos e-mails da loja (`gilda-smtp`) |
 | `MAIL_FROM` | `loja@mundogilda.com.br` | remetente padrão |
 | `STORE_ADDRESS` / `STORE_CITY` / `STORE_STATE` / `STORE_CEP` | endereço real de envio | origem do frete (`setup-store.php`) |
 | `STORE_SENDER_STREET` / `_NUMBER` / `_COMPLEMENT` / `_NEIGHBORHOOD` | rua, número, complemento e bairro do remetente | etiqueta dos Correios (`setup-store.php`, só preenche o que estiver vazio). **É a casa das donas:** só no ambiente do servidor ou digitado no painel do plugin; nunca em arquivo versionado, e não aparece no site |
