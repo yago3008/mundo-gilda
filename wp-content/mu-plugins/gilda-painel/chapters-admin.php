@@ -328,7 +328,7 @@ function gilda_chapter_box_status( WP_Post $post ): void {
 		<p class="gilda-publish__note">Ao publicar, o capítulo entra na página Capítulos, no Livro GILDA;, nos cards da home e no filtro da loja.</p>
 	<?php endif; ?>
 	<?php if ( current_user_can( 'delete_post', $post->ID ) && 'auto-draft' !== $post->post_status ) : ?>
-		<p class="gilda-publish__trash" id="delete-action"><a href="<?php echo esc_url( (string) get_delete_post_link( $post->ID ) ); ?>">Mover para a lixeira</a></p>
+		<p class="gilda-publish__trash" id="delete-action"><a href="<?php echo esc_url( (string) get_delete_post_link( $post->ID ) ); ?>">Apagar</a></p>
 	<?php endif; ?>
 	<?php
 }
