@@ -8,8 +8,16 @@
 .gilda-chapter-screen .gilda-page-head { margin-top: 8px; max-width: none; }
 .gilda-chapter-screen .gilda-chapter-number code { background: var(--g-linen); font-size: 16px; }
 
-/* Duas colunas: principal + lateral de 320 px */
-@media (min-width: 851px) {
+/* Duas colunas: principal + lateral de 320 px. Só a partir de 1180 px: com o menu de 280 px, abaixo
+   disso a lateral "Publicar" saía pela direita (o WordPress põe as duas colunas a partir de 851 px). */
+@media (min-width: 851px) and (max-width: 1179px) {
+	.gilda-chapter-screen #poststuff { min-width: 0; } /* o WordPress pede 763 px a partir de 851 px */
+	.gilda-chapter-screen #poststuff #post-body.columns-2 { margin-right: 0; }
+	.gilda-chapter-screen #poststuff #post-body.columns-2 #post-body-content { float: none; }
+	.gilda-chapter-screen #poststuff #post-body.columns-2 #postbox-container-1 { float: none; margin-right: 0; width: 100%; }
+	.gilda-chapter-screen #poststuff #post-body.columns-2 #postbox-container-2 { float: none; width: 100%; }
+}
+@media (min-width: 1180px) {
 	.gilda-chapter-screen #post-body.columns-2 { margin-right: 344px; }
 	.gilda-chapter-screen #post-body.columns-2 #postbox-container-1 { margin-right: -344px; width: 320px; }
 	.gilda-chapter-screen #postbox-container-1 { position: sticky; top: 24px; }

@@ -111,6 +111,8 @@ function gilda_stock_alerts_admin_page(): void {
 		. '.gilda-stock-alerts-admin .gilda-sa-note{color:#676767;font-size:13.5px;line-height:1.5;margin:14px 0 0;max-width:72ch}'
 		. '.gilda-stock-alerts-admin .gilda-sa-empty .gilda-sa-note{margin:6px 0 0;max-width:52ch}'
 		. '.gilda-stock-alerts-admin .gilda-sa-note a{color:#77270C}'
+		// No celular a tabela rola dentro da própria caixa (antes alargava a página inteira).
+		. '.gilda-sa-scroll{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}.gilda-sa-scroll>table{min-width:640px}'
 		. '</style>';
 	echo '<div class="wrap gilda-stock-alerts-admin"><h1 class="wp-heading-inline">' . esc_html__( 'Avise-me', 'gilda' ) . '</h1>';
 	if ( $product_id ) {
@@ -186,7 +188,7 @@ function gilda_stock_alerts_admin_page(): void {
 		. '.gilda-stock-alerts-summary .gilda-sa-thumb{flex:none;width:64px;height:84px;object-fit:cover;border-radius:2px;background:#E3DFD4;display:block}'
 		. '.gilda-stock-alerts-summary .gilda-sa-links{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px}'
 		. '.gilda-stock-alerts-summary tr.is-gone td{color:#676767}</style>';
-	echo '<table class="widefat striped gilda-stock-alerts-summary"><thead><tr>';
+	echo '<div class="gilda-sa-scroll"><table class="widefat striped gilda-stock-alerts-summary"><thead><tr>';
 	echo '<th>' . esc_html__( 'Produto', 'gilda' ) . '</th>';
 	echo '<th>' . esc_html__( 'Cor / tamanho', 'gilda' ) . '</th>';
 	echo '<th>' . esc_html__( 'Estoque agora', 'gilda' ) . '</th>';
@@ -234,7 +236,7 @@ function gilda_stock_alerts_admin_page(): void {
 			echo '</td></tr>';
 		}
 	}
-	echo '</tbody></table>';
+	echo '</tbody></table></div>';
 	echo $note . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- montado acima.
 }
 
@@ -255,7 +257,7 @@ function gilda_stock_alerts_admin_detail( int $product_id ): void {
 		return;
 	}
 
-	echo '<table class="widefat striped"><thead><tr>';
+	echo '<div class="gilda-sa-scroll"><table class="widefat striped"><thead><tr>';
 	foreach ( array( __( 'E-mail', 'gilda' ), __( 'Cor / tamanho', 'gilda' ), __( 'Estoque agora', 'gilda' ), __( 'Situação', 'gilda' ), __( 'Pedido em', 'gilda' ), __( 'Avisado em', 'gilda' ), '' ) as $th ) {
 		echo '<th>' . esc_html( $th ) . '</th>';
 	}
@@ -278,5 +280,5 @@ function gilda_stock_alerts_admin_detail( int $product_id ): void {
 		);
 		echo '</tr>';
 	}
-	echo '</tbody></table>';
+	echo '</tbody></table></div>';
 }

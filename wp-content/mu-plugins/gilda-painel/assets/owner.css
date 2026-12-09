@@ -865,3 +865,41 @@ body.gilda-owner .gilda-emails__toggle input[type="checkbox"] { height: 22px; mi
 	body.gilda-owner input[type="checkbox"]:not(.gilda-chip *):not(.gilda-size *):not(.gilda-switch *):checked::before { height: 6px; width: 12px; }
 	body.gilda-owner input[type="radio"]:not(.gilda-chip *):not(.gilda-size *):not(.gilda-switch *):checked::before { height: 12px; width: 12px; }
 }
+
+/* ---------- Tablet e computador pequeno (783 a 1279 px) ----------
+ * O menu terracota tem 280 px, e o WordPress monta as telas contando com um de 160 px: sobra pouco para
+ * o conteúdo. Nessa faixa as listas largas perdem colunas secundárias e as telas de duas colunas empilham. */
+@media screen and (min-width: 783px) and (max-width: 1279px) {
+	/* Peças: tabela que se ajusta ao conteúdo (com largura fixa o nome ficava uma letra por linha) */
+	body.gilda-owner.post-type-product .wp-list-table { table-layout: auto; }
+	body.gilda-owner.post-type-product .wp-list-table :is(.column-date, .column-product_tag, .column-sku, .column-product_cat) { display: none; }
+	body.gilda-owner.post-type-product .wp-list-table .column-name { min-width: 180px; }
+	body.gilda-owner.post-type-product .wp-list-table :is(th, td).column-featured { width: 90px; }
+	/* Cupons: código e valor primeiro; descrição, peças e validade ficam na tela do cupom */
+	body.gilda-owner.post-type-shop_coupon .wp-list-table { table-layout: auto; }
+	body.gilda-owner.post-type-shop_coupon .wp-list-table :is(.column-description, .column-products, .column-expiry_date) { display: none; }
+	body.gilda-owner.post-type-shop_coupon .wp-list-table .column-coupon_code { min-width: 160px; }
+	/* Pedidos: sem data e origem (o número do pedido abre tudo), para caber a coluna dos Correios */
+	body.gilda-owner .wp-list-table :is(.column-order_date, .column-origin, .column-wc_order_attribution_origin) { display: none; }
+	/* Categorias, cores e tamanhos: formulário em cima, lista embaixo, cada um com a largura toda */
+	body.gilda-owner.edit-tags-php #col-left,
+	body.gilda-owner.edit-tags-php #col-right { float: none; width: 100%; }
+	body.gilda-owner.edit-tags-php #col-left .col-wrap { max-width: 720px; padding-right: 0; }
+	body.gilda-owner.edit-tags-php #col-right .col-wrap { padding-left: 0; }
+	body.gilda-owner.edit-tags-php .wp-list-table :is(.column-slug, .column-description) { display: none; }
+	/* Pedidos: colunas mais justas (o status pode quebrar a linha) para caber a coluna dos Correios */
+	body.gilda-owner .wp-list-table th.column-order_number { min-width: 0; }
+	body.gilda-owner .wp-list-table td.column-order_status { white-space: normal; }
+	body.gilda-owner .wp-list-table td.column-order_status mark.order-status > span { margin: 0 8px; white-space: normal; }
+	body.gilda-owner .wp-list-table :is(th, td).column-order_total { width: auto; }
+}
+
+/* Celular: o botão ao lado do título ("Escolher a promoção em destaque →") quebra a linha em vez de
+   alargar a página */
+@media screen and (max-width: 782px) {
+	body.gilda-owner .wrap .page-title-action { box-sizing: border-box; display: inline-block; line-height: 1.35; margin-left: 0; max-width: 100%; white-space: normal; }
+	body.gilda-owner .page-title-action.gilda-title-action { margin: 8px 0 0; }
+}
+
+/* Barra fixa e vazia do rodapé do WooCommerce: passava da largura da tela e riscava as listas */
+body.gilda-owner .woocommerce-layout__footer { display: none; }
