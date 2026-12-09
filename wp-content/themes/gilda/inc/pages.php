@@ -254,3 +254,23 @@ function gilda_shortcode_info_contact() {
 		. '</aside>';
 }
 add_shortcode( 'gilda_info_contact', 'gilda_shortcode_info_contact' );
+
+/**
+ * Links de menu e rodapé ("/trocas-e-devolucoes/" etc.) para uma página que existe mas não está
+ * publicada (rascunho, esperando revisão) somem, em vez de levar a cliente a um 404. Quando a
+ * página é publicada, o link volta sozinho.
+ *
+ * @param string $content Bloco já renderizado.
+ * @return string
+ */
+function gilda_hide_unpublished_page_link( $content ) {
+	if ( ! preg_match( '~href="/([a-z0-9-]+)/?"~', (string) $content, $m ) ) {
+		return $content;
+	}
+	$page = get_page_by_path( $m[1] );
+	if ( $page && 'publish' !== $page->post_status ) {
+		return '';
+	}
+	return $content;
+}
+add_filter( 'render_block_core/list-item', 'gilda_hide_unpublished_page_link' );
