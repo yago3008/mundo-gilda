@@ -7,15 +7,15 @@ O passo a passo técnico está em [deploy.md](deploy.md); o que depende das dona
 
 - [x] **Pagamento real:** o Wix Pagamentos não sai do Wix; elas continuam na **SumUp**. Conta conectada no 8080 e na Hostinger (08/12/2026), com até 4x sem juros, Pix e desconto de 5%. Falta só a dúvida do estorno de Pix (seção 2). Ver [pagamento-sumup.md](pagamento-sumup.md). Reserva: Mercado Pago ([pagamento-mercado-pago.md](pagamento-mercado-pago.md)).
 - [x] **Hospedagem:** Hostinger Premium, com SSH e WP-CLI (08/12/2026). A loja está no endereço temporário da Hostinger, com a tela de manutenção ligada.
-- [ ] **Domínio e DNS:** comprado pelo Wix, renova em 22/03/2027, sem e-mail no domínio. Falta o **acesso ao Registro.br** (titular). Plano: domínio direto no Registro.br (provedor "Nenhum"), apontado para a hospedagem. Ver [requisitos-cliente.md, item 2](../requisitos-cliente.md#2-domínio-e-dns-).
-- [ ] **E-mail da loja:** endereço remetente e um serviço de envio (Brevo ou Amazon SES) configurado no DNS, para não cair no spam.
+- [x] **Domínio e DNS:** transferido para a Hostinger em 09/12/2026 (provedor HSTDOMAINS no Registro.br, titular e domínio), com SSL e endereço oficial https://www.mundogilda.com.br; o Wix saiu do ar no domínio. Histórico: comprado pelo Wix, renova em 22/03/2027, sem e-mail no domínio. Falta o **acesso ao Registro.br** (titular). Plano: domínio direto no Registro.br (provedor "Nenhum"), apontado para a hospedagem. Ver [requisitos-cliente.md, item 2](../requisitos-cliente.md#2-domínio-e-dns-).
+- [x] **E-mail da loja:** caixas clara@ e giulia@mundogilda.com.br na Hostinger; a loja envia por SMTP pela clara@, com SPF, DKIM e DMARC (09/12/2026). Teste chegou na caixa de entrada.
 - [ ] **Textos legais:** preencher os `[PREENCHER]` de Termos de uso e de Trocas e devoluções (donas/advogado). Depois: publicar as páginas e ligar o aceite dos termos no checkout.
-- [x] **Endereço de envio** recebido (é a casa delas: só no Remetente do plugin dos Correios, nunca no repositório nem no site). Falta confirmar o CEP (usamos 82015-384).
+- [x] **Endereço de envio** recebido (é a casa delas: só no Remetente do plugin dos Correios, nunca no repositório nem no site). CEP confirmado.
 - [x] **Postagem** em 3 dias úteis, já no cálculo do frete. **Entrega em mãos grátis** para CEP de Curitiba.
 - [ ] **Correios:** elas têm contrato. Faltam usuário do Meu Correios, um **código de acesso à API novo** (gerar outro no CWS: o antigo foi exposto), cartão de postagem e número do contrato. E aceitar os termos do plugin dos Correios no painel (elas aceitam, não nós).
 - [ ] **Peso e medidas** de cada peça embalada (a resposta foi "bem leve"; o frete ainda usa valores provisórios).
-- [ ] **Remetente da etiqueta:** confirmar o CEP e definir telefone e e-mail.
-- [ ] **Data de lançamento** (sugestão: janeiro) e dia do congelamento do Wix.
+- [x] **Remetente da etiqueta:** CEP e telefone confirmados (09/12/2026). Digitar no plugin dos Correios, nunca no repositório.
+- [ ] **Data de lançamento:** ainda sem data. O Wix já saiu do ar no domínio (09/12/2026); falta só a data para abrir a loja nova.
 - [x] **Nota fiscal:** não emitem. O envio sai com a declaração de conteúdo eletrônica (DC-e), já ligada no plugin dos Correios.
 
 ## 2. Do nosso lado
@@ -34,7 +34,9 @@ O passo a passo técnico está em [deploy.md](deploy.md); o que depende das dona
 - [ ] Cada conta definir a própria senha: "Esqueci minha senha" em `/wp-login.php`, ou o administrador gera em Usuários → editar → "Definir nova senha" e passa por canal privado.
 - [ ] **Compra de teste na Hostinger** com a peça de teste oculta (SKU `TESTE-SUMUP`, R$ 5): Pix, cartão em 4x e estorno. Conferir que a tela segue para "obrigada;" e que o aviso da SumUp chega ao servidor. Apagar a peça depois.
 - [ ] hPanel: desligar as **atualizações automáticas de plugins** (as versões são fixas de propósito).
-- [ ] Hostinger: avisos de pedido para a Clara e a Giulia (painel → E-mails) e remetente dos Correios digitado no plugin.
+- [x] Hostinger: avisos de nova venda, pedido cancelado, pedido com falha e estoque baixo para a Clara e a Giulia (09/12/2026).
+- [ ] Hostinger: remetente dos Correios digitado no plugin (endereço, CEP e telefone já confirmados).
+- [x] Redirecionamentos das URLs antigas do Wix conferidos (09/12/2026). No domínio só valem depois de desligar a manutenção, que responde 503 para visitantes.
 - [ ] Hostinger: **cron pelo hPanel** (as tarefas agendadas não podem depender de visitas) e conferir os backups.
 - [ ] Testar compra no cartão **em 4x**: o seletor de parcelas não aparecia por um defeito do plugin (corrigido no `checkout.js`, 08/12/2026). Conferir com compra real que as 4x saem **sem juros** para a cliente.
 - [ ] **Verificar estorno de Pix:** a SumUp recusou o estorno de Pix pela API (409, com a venda paga) e o painel web dela não mostra "Estornar" para Pix (só para cartão). Conferir no **app** da SumUp (Vendas → venda → ⋯) e confirmar com o **suporte** se existe estorno de Pix de venda online. Se não existir: definir a devolução manual (Pix da conta da loja para a cliente) e trocar o texto da janela do botão Reembolso e do guia das donas (hoje dizem "app ou site da SumUp").
@@ -45,7 +47,7 @@ O passo a passo técnico está em [deploy.md](deploy.md); o que depende das dona
 ## 3. Dia da virada
 
 - [ ] Remetente dos Correios: preencher `STORE_SENDER_*` no servidor (ou digitar no painel do plugin). **Nunca** num arquivo versionado.
-- [ ] Avisos de pedido (nova venda, cancelado, com falha) para os e-mails da Clara e da Giulia: painel → E-mails.
+- [x] Avisos de pedido (nova venda, cancelado, com falha) para os e-mails da Clara e da Giulia (feito na Hostinger em 09/12/2026).
 - [x] Contas da Clara e da Giulia como "Dona da loja", sem senha definida por nós (criadas na Hostinger em 08/12/2026; falta cada uma definir a senha, seção 2).
 - [ ] WordPress da Hostinger em `production`, endereço oficial `https://www.mundogilda.com.br` e **desligar a manutenção** (Dados da loja → Site em manutenção).
 - [ ] Desconectar a SumUp do 8080 (fica só a da produção) e apagar a peça de teste `TESTE-SUMUP`.
