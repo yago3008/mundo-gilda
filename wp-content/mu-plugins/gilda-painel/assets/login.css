@@ -168,3 +168,6 @@ body.login.gilda-login {
 	.gilda-login-photo__quote { font-size: 28px; }
 	.gilda-login #login { padding: 40px 20px 56px; }
 }
+
+/* Sem "Ir para GILDA;" nem Política de privacidade embaixo do formulário (login.php). */
+.gilda-login #backtoblog, .gilda-login .privacy-policy-page-link { display: none; }

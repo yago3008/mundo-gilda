@@ -58,6 +58,13 @@ add_filter( 'login_headerurl', static fn() => home_url( '/' ) );
 add_filter( 'login_headertext', static fn() => 'GILDA;' );
 add_filter( 'login_display_language_dropdown', '__return_false' );
 
+// Sem "← Ir para GILDA;" e sem o link da Política de privacidade embaixo do formulário.
+add_filter( 'login_site_html_link', '__return_empty_string' );
+add_filter(
+	'the_privacy_policy_link',
+	static fn( $link ) => 'wp-login.php' === ( $GLOBALS['pagenow'] ?? '' ) ? '' : $link
+);
+
 /** Foto da coleção (lado esquerdo). Fica antes do #login no HTML. */
 add_action(
 	'login_header',
@@ -77,7 +84,7 @@ add_action(
 	}
 );
 
-/** Título e texto de abertura, acima do formulário (só na tela de entrar). */
+/** Marca acima do formulário (só na tela de entrar). */
 add_filter(
 	'login_message',
 	static function ( $message ) {
@@ -85,7 +92,7 @@ add_filter(
 		if ( ! in_array( $action, array( 'login', '' ), true ) || isset( $_GET['checkemail'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
 			return $message;
 		}
-		$intro = '<div class="gilda-login-intro"><span class="gilda-login-intro__brand">GILDA;</span><h2 class="gilda-login-intro__title">o painel da loja</h2><p class="gilda-login-intro__text">Peças, capítulos, pedidos e cupons: tudo o que você muda aqui aparece sozinho no site.</p></div>';
+		$intro = '<div class="gilda-login-intro"><span class="gilda-login-intro__brand">GILDA;</span></div>';
 		return $intro . $message;
 	}
 );
