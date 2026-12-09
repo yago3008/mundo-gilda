@@ -167,20 +167,24 @@ body.gilda-owner #adminmenu li.menu-top > a:hover,
 body.gilda-owner #adminmenu li.menu-top > a:focus { box-shadow: none !important; }
 body.gilda-owner #adminmenu li.menu-top > a:focus-visible { outline: 2px solid var(--g-cream); outline-offset: -2px; }
 
-.gilda-menu-foot { color: var(--g-cream); display: flex; flex-direction: column; font-size: 16px; gap: 14px; padding: 20px 12px; }
+/* Pé do menu: inicial num círculo, nome e e-mail, e "Sair" à direita, separados do menu por uma linha. */
+#adminmenu li.gilda-menu-foot { align-items: center; border-top: 1px solid rgba(247, 245, 233, .22); color: var(--g-cream); display: flex; gap: 12px; list-style: none; margin: 0; padding: 18px 12px; }
 @media screen and (min-width: 783px) {
-	.gilda-menu-foot { bottom: 32px; left: 32px; padding: 0; position: absolute; right: 32px; }
+	#adminmenu li.gilda-menu-foot { bottom: 24px; left: 20px; padding: 18px 0 0; position: absolute; right: 20px; }
 }
+.gilda-menu-foot__avatar { align-items: center; background: var(--g-cream); border-radius: 50%; color: var(--g-terra); display: flex; flex: 0 0 38px; font: 500 17px/1 var(--g-serif); height: 38px; justify-content: center; width: 38px; }
+.gilda-menu-foot__who { display: flex; flex: 1 1 auto; flex-direction: column; gap: 2px; min-width: 0; }
+.gilda-menu-foot__who strong { color: var(--g-cream); font: 500 15px/1.2 var(--g-sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gilda-menu-foot__who small { color: rgba(247, 245, 233, .7); font: 400 12.5px/1.3 var(--g-sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media screen and (max-width: 782px) {
 	body.gilda-owner #adminmenu li.menu-top > a { padding: 14px 16px; }
 	body.gilda-owner #adminmenu div.wp-menu-image { margin: 0; position: static; }
 }
 /* (o WordPress põe este bloco dentro do <ul id="adminmenu">) */
-#adminmenu .gilda-menu-foot a { color: var(--g-cream); display: inline; font: 400 16px var(--g-sans); letter-spacing: 0; padding: 0; text-decoration: underline; text-transform: none; }
-.gilda-menu-foot span { display: block; }
-.gilda-menu-foot a { color: var(--g-cream); text-underline-offset: 4px; }
-.gilda-menu-foot a:hover, .gilda-menu-foot a:focus { color: #FFFFFF; }
-.gilda-menu-foot span { opacity: .85; }
+#adminmenu .gilda-menu-foot a.gilda-menu-foot__out { align-items: center; border: 1px solid rgba(247, 245, 233, .45); border-radius: 2px; box-shadow: none !important; color: var(--g-cream); display: inline-flex; flex: 0 0 auto; font: 500 12px/1 var(--g-sans); gap: 6px; letter-spacing: .1em; padding: 8px 10px; text-decoration: none; text-transform: uppercase; transition: background .15s, border-color .15s; }
+#adminmenu .gilda-menu-foot a.gilda-menu-foot__out svg { height: 15px; width: 15px; }
+#adminmenu .gilda-menu-foot a.gilda-menu-foot__out:hover,
+#adminmenu .gilda-menu-foot a.gilda-menu-foot__out:focus-visible { background: rgba(247, 245, 233, .12); border-color: var(--g-cream); color: #FFFFFF; outline: none; }
 
 /* Telas do WordPress (listas, pedidos, cupons, páginas): títulos e botões no tom da marca */
 body.gilda-owner .wrap h1.wp-heading-inline,
@@ -257,7 +261,7 @@ body.gilda-owner .wp-list-table .column-thumb img { border-radius: 2px; }
 	body.gilda-owner #adminmenuwrap,
 	body.gilda-owner #adminmenu { background: var(--g-terra); }
 	body.gilda-owner #adminmenu .wp-submenu { background: transparent !important; }
-	body.gilda-owner .gilda-menu-foot { padding: 20px 16px 28px; }
+	body.gilda-owner #adminmenu li.gilda-menu-foot { padding: 18px 16px 28px; }
 	/* Menu aberto mais largo: nomes numa linha só */
 	body.gilda-owner .wp-responsive-open #adminmenuback,
 	body.gilda-owner .wp-responsive-open #adminmenuwrap,

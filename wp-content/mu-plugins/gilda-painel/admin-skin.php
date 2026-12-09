@@ -38,7 +38,7 @@ add_action(
 	}
 );
 
-/** "Ver o site ↗" e "nome · Sair" no pé do menu. */
+/** Pé do menu: quem está no painel (inicial, nome e e-mail) e o botão "Sair". */
 add_action(
 	'adminmenu',
 	static function () {
@@ -46,10 +46,12 @@ add_action(
 			return;
 		}
 		$user = wp_get_current_user();
+		$name = $user->first_name ? $user->first_name : $user->display_name;
 		printf(
-			'<div class="gilda-menu-foot"><a href="%1$s" target="_blank" rel="noopener">Ver o site ↗</a><span>%2$s · <a href="%3$s">Sair</a></span></div>',
-			esc_url( home_url( '/' ) ),
-			esc_html( $user->first_name ? $user->first_name : $user->display_name ),
+			'<li class="gilda-menu-foot"><span class="gilda-menu-foot__avatar" aria-hidden="true">%1$s</span><span class="gilda-menu-foot__who"><strong>%2$s</strong><small>%3$s</small></span><a class="gilda-menu-foot__out" href="%4$s"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Sair</a></li>',
+			esc_html( mb_strtoupper( mb_substr( $name, 0, 1 ) ) ),
+			esc_html( $name ),
+			esc_html( $user->user_email ),
 			esc_url( wp_logout_url( wp_login_url() ) )
 		);
 	}

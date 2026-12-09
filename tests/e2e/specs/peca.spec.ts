@@ -63,7 +63,8 @@ test('login da GILDA; e Início com os números da loja', async ({ page }) => {
   await expect(page.locator('h1.gilda-display')).toHaveText('olá, giulia;');
   await expect(page.locator('#adminmenuwrap')).toHaveCSS('background-color', 'rgb(119, 39, 12)');
   await expect(page.locator('#wpfooter')).toBeHidden();
-  await expect(page.locator('.gilda-menu-foot')).toContainText('Ver o site');
+  await expect(page.locator('.gilda-menu-foot')).toContainText('Sair');
+  await expect(page.locator('.gilda-menu-foot')).not.toContainText('Ver o site');
 
   const api = await AdminApi.login();
   try {
