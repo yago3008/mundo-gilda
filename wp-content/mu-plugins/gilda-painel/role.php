@@ -365,6 +365,9 @@ add_action(
 		if ( defined( 'GILDA_STOCK_ALERTS_PAGE' ) ) {
 			$targets[ GILDA_STOCK_ALERTS_PAGE ] = array( 'edit.php?post_type=product', GILDA_STOCK_ALERTS_PAGE );
 		}
+		if ( defined( 'GILDA_PAGINA_SCREEN' ) ) {
+			$targets[ GILDA_PAGINA_SCREEN ] = array( 'edit.php?post_type=page', '' ); // páginas de texto (paginas.php)
+		}
 		$key = $plugin_page && isset( $targets[ $plugin_page ] ) ? $plugin_page : ( $screen ? $screen->id : '' );
 		if ( ! gilda_is_owner() || ! isset( $targets[ $key ] ) ) {
 			return;

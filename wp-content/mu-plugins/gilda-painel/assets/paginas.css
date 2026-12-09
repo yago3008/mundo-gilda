@@ -1,0 +1,65 @@
+/* Páginas de texto (paginas.php). Componentes em painel.css. */
+.gilda-pg-list { counter-reset: none; display: flex; flex-direction: column; gap: 14px; list-style: none; margin: 0; padding: 0; }
+.gilda-pg-item {
+	background: var(--g-cream);
+	border: 1px solid var(--g-sand);
+	border-radius: 2px;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	margin: 0;
+	padding: 14px 18px 20px;
+}
+.gilda-pg-item--placeholder { background: transparent; border: 2px dashed var(--g-terra); min-height: 120px; }
+.gilda-pg-item.ui-sortable-helper { box-shadow: 0 18px 40px -18px rgba(36, 26, 22, .45); }
+.gilda-pg-item__bar { align-items: center; display: flex; gap: 10px; }
+.gilda-pg-item__handle { color: var(--g-graphite); cursor: grab; display: inline-flex; height: 32px; margin-left: -6px; width: 24px; }
+.gilda-pg-item__handle svg { height: 22px; width: 22px; }
+.gilda-pg-item__num { color: var(--g-terra); font: 500 13px var(--g-sans); letter-spacing: .14em; text-transform: uppercase; }
+.gilda-pg-item__tools { display: flex; gap: 6px; margin-left: auto; }
+.gilda-pg-tool {
+	align-items: center;
+	background: #FFFFFF;
+	border: 1px solid var(--g-sand);
+	border-radius: 2px;
+	color: var(--g-ink);
+	cursor: pointer;
+	display: inline-flex;
+	font: 400 15px var(--g-sans);
+	gap: 6px;
+	height: 40px;
+	justify-content: center;
+	min-width: 40px;
+	padding: 0 10px;
+}
+.gilda-pg-tool svg { height: 18px; width: 18px; }
+.gilda-pg-tool:hover:not([disabled]) { border-color: var(--g-terra); color: var(--g-terra); }
+.gilda-pg-tool[disabled] { cursor: default; opacity: .35; }
+.gilda-pg-tool:focus-visible { outline: 2px solid var(--g-terra); outline-offset: 2px; }
+.gilda-pg-tool--del { color: var(--g-err); }
+.gilda-pg-tool--del:hover:not([disabled]) { border-color: var(--g-err); color: var(--g-err); }
+.gilda-pg-opt { color: var(--g-graphite); font-weight: 400; letter-spacing: .04em; text-transform: none; }
+.gilda-pg .gilda-pg-item .gilda-input { background: #FFFFFF; }
+.gilda-pg .gilda-pg-item textarea.gilda-input { font-size: 18px; min-height: 96px; overflow: hidden; }
+.gilda-pg .gilda-pg-item__title { font: 400 20px var(--g-serif); }
+
+.gilda-pg-undo { align-items: center; background: var(--g-ink); border-radius: 2px; color: var(--g-cream); display: flex; flex-wrap: wrap; font-size: 16px; gap: 6px 14px; padding: 12px 16px; }
+.gilda-pg-undo[hidden] { display: none; }
+.gilda-pg .gilda-pg-undo .gilda-link { background: none; border: 0; color: #FFFFFF; cursor: pointer; font: 600 16px var(--g-sans); padding: 0; text-decoration: underline; text-underline-offset: 3px; }
+.gilda-pg [data-gilda-pg-add] { align-self: flex-start; }
+
+.gilda-pg-help ul { display: flex; flex-direction: column; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.gilda-pg-help li { color: var(--g-ink); font-size: 15px; line-height: 1.45; }
+.gilda-pg-help code { background: var(--g-cream); border: 1px solid var(--g-linen); border-radius: 2px; font-size: 14px; padding: 1px 6px; }
+
+.gilda-pg-choose__opts { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.gilda-pg-choose__opt { background: var(--g-cream); border: 1px solid var(--g-sand); border-radius: 2px; color: var(--g-ink); display: flex; flex-direction: column; gap: 8px; padding: 22px; text-decoration: none; }
+.gilda-pg-choose__opt strong { color: var(--g-terra); font: 400 24px/1.2 var(--g-serif); }
+.gilda-pg-choose__opt span { font-size: 16px; line-height: 1.5; }
+.gilda-pg-choose__opt:hover, .gilda-pg-choose__opt:focus-visible { border-color: var(--g-terra); box-shadow: 0 0 0 2px rgba(119, 39, 12, .15); outline: none; }
+
+@media (max-width: 600px) {
+	.gilda-pg-item { padding: 12px 12px 16px; }
+	.gilda-pg-tool--del { font-size: 0; gap: 0; padding: 0; } /* só o ícone no celular */
+	.gilda-pg-tool--del svg { margin: 0; }
+}

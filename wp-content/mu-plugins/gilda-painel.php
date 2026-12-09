@@ -50,5 +50,6 @@ if ( is_admin() ) {
 	require GILDA_PAINEL_DIR . 'reembolso-inteiro.php';
 	require GILDA_PAINEL_DIR . 'pedido-endereco.php';
 	require GILDA_PAINEL_DIR . 'destaque.php';
+	require GILDA_PAINEL_DIR . 'paginas.php';
 }
 
