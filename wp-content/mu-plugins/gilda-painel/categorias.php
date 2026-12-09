@@ -81,6 +81,40 @@ add_action(
 
 /* ---------- Campos na tela da categoria ---------- */
 
+/*
+ * Sem foto da categoria (o tema não usa) e sem a alça de arrastar a ordem: o WooCommerce põe a coluna
+ * "Imagem", o campo "Miniatura" (adicionar/editar) e a coluna da alça com o script term-ordering.
+ * Uma foto já gravada fica no banco; só sai da tela.
+ */
+add_action(
+	'admin_init',
+	static function () {
+		if ( class_exists( 'WC_Admin_Taxonomies' ) && method_exists( 'WC_Admin_Taxonomies', 'get_instance' ) ) {
+			$wc = WC_Admin_Taxonomies::get_instance();
+			remove_action( 'product_cat_add_form_fields', array( $wc, 'add_category_fields' ) );
+			remove_action( 'product_cat_edit_form_fields', array( $wc, 'edit_category_fields' ), 10 );
+		}
+	}
+);
+add_filter(
+	'manage_edit-product_cat_columns',
+	static function ( $columns ) {
+		unset( $columns['thumb'], $columns['handle'] );
+		return $columns;
+	},
+	20
+);
+add_action(
+	'admin_enqueue_scripts',
+	static function () {
+		$screen = get_current_screen();
+		if ( $screen && 'edit-product_cat' === $screen->id ) {
+			wp_dequeue_script( 'woocommerce_term_ordering' );
+		}
+	},
+	20
+);
+
 /** Campos no formulário "Adicionar categoria". */
 add_action(
 	'product_cat_add_form_fields',
