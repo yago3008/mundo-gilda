@@ -553,10 +553,11 @@ body.gilda-has-hero .gilda-hero {
 .gilda-arrow:hover { background: var(--gilda-terracotta-900); border-color: var(--gilda-terracotta-900); color: var(--gilda-cream); }
 
 /* Featured on home: grid on desktop, carousel below 768 */
+/* Até 3 destaques não há o que passar: sem setas em nenhuma tela (no celular a lista ainda rola com o dedo). */
+.gilda-featured:not(.gilda-featured--many) .gilda-carousel__controls { display: none; }
 @media (min-width: 768px) {
 	/* Até 3 destaques: grade fixa, sem setas. Mais de 3 (--many): continua carrossel, 3 por vez, com as setas. */
 	.gilda-featured.gilda-carousel:not(.gilda-featured--many) .wc-block-product-template { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; overflow: visible; }
-	.gilda-featured:not(.gilda-featured--many) .gilda-carousel__controls { display: none; }
 	/* 1 ou 2 destaques: centralizados, cada card com a largura de um terço (igual a quando são 3). */
 	.gilda-featured.gilda-featured--n1.gilda-carousel .wc-block-product-template { grid-template-columns: minmax(0, calc((100% - 2 * var(--wp--preset--spacing--60)) / 3)) !important; justify-content: center; }
 	.gilda-featured.gilda-featured--n2.gilda-carousel .wc-block-product-template { grid-template-columns: repeat(2, minmax(0, calc((100% - 2 * var(--wp--preset--spacing--60)) / 3))) !important; justify-content: center; }
