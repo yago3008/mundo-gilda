@@ -903,3 +903,22 @@ body.gilda-owner .gilda-emails__toggle input[type="checkbox"] { height: 22px; mi
 
 /* Barra fixa e vazia do rodapé do WooCommerce: passava da largura da tela e riscava as listas */
 body.gilda-owner .woocommerce-layout__footer { display: none; }
+
+/* Reembolso no computador: rótulos numa linha só (a coluna estreita quebrava "Total disponível para reembolso" em 4) */
+@media screen and (min-width: 783px) {
+	body.gilda-owner #woocommerce-order-items .wc-order-refund-items table.wc-order-totals td.label { line-height: 1.35; min-width: 240px; }
+}
+
+/* Reembolso no celular: rótulo em cima, valor/campo embaixo, botões na largura toda (a tabela de duas
+   colunas passava da borda e cortava os valores e o botão "Preencher tudo") */
+@media screen and (max-width: 782px) {
+	body.gilda-owner #woocommerce-order-items .wc-order-refund-items { box-sizing: border-box; padding-left: 16px; padding-right: 16px; }
+	body.gilda-owner #woocommerce-order-items .wc-order-refund-items table.wc-order-totals { float: none; width: 100%; }
+	body.gilda-owner #woocommerce-order-items .wc-order-refund-items table.wc-order-totals tr { display: flex; flex-direction: column; gap: 4px; padding: 8px 0; }
+	body.gilda-owner #woocommerce-order-items .wc-order-refund-items table.wc-order-totals :is(td.label, td.total) { padding: 0; text-align: left; width: auto; }
+	body.gilda-owner #woocommerce-order-items .wc-order-refund-items table.wc-order-totals tr:has(#restock_refunded_items) { align-items: center; flex-direction: row; gap: 12px; }
+	body.gilda-owner #woocommerce-order-items .wc-order-refund-items table.wc-order-totals :is(input[type="text"], .button) { box-sizing: border-box; width: 100%; }
+	body.gilda-owner #woocommerce-order-items .wc-order-refund-items .gilda-refund-all-row small { text-align: left; }
+	body.gilda-owner #woocommerce-order-items .wc-order-refund-items .refund-actions { display: flex; flex-direction: column-reverse; gap: 8px; }
+	body.gilda-owner #woocommerce-order-items .wc-order-refund-items .refund-actions .button { float: none; margin: 0; width: 100%; }
+}

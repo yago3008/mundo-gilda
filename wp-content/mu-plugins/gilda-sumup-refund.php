@@ -112,6 +112,16 @@ add_action(
 					var btn = opener || document.querySelector( 'button.refund-items' );
 					if ( btn ) { btn.click(); }
 					allow = false;
+					// Depois da animação do WooCommerce (~0,3 s): o formulário de reembolso na tela, com o foco
+					// no "Preencher tudo" (ou no valor), para a dona não ver a troca de caixas pela metade.
+					setTimeout( function () {
+						var form = document.querySelector( '#woocommerce-order-items .wc-order-refund-items' );
+						if ( ! form ) { return; }
+						var reduce = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+						form.scrollIntoView( { block: 'nearest', behavior: reduce ? 'auto' : 'smooth' } );
+						var target = form.querySelector( '.gilda-refund-all' ) || form.querySelector( '#refund_amount' );
+						if ( target ) { target.focus( { preventScroll: true } ); }
+					}, 450 );
 				}
 			} );
 			document.addEventListener( 'keydown', function ( e ) {
