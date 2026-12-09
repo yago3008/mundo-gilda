@@ -229,6 +229,21 @@ A loja recebe pela **SumUp**, a mesma conta que vocês já usam. No checkout a c
 - A conta é conectada uma vez, com vocês entrando na SumUp pelo botão **Concluir configuração** do plugin (e depois **Conectar**, na SumUp). Não mandem senha nem chave por WhatsApp ou e-mail.
 - Se um dia precisarem trocar, o **Mercado Pago** já está instalado e só aparece se receber as credenciais.
 
+## Cancelamentos e devoluções
+
+A cliente pede pela própria conta (Minha conta → Pedidos), e o pedido aparece em **Pedidos → Cancelamentos e devoluções**. O número ao lado de **Pedidos** (com a setinha ↩) mostra quantos esperam resposta. Vocês recebem o e-mail "cancelamento pedido;" ou "devolução pedido;" com o botão **Responder no painel**, e a tela do pedido mostra uma faixa amarela com **Responder**.
+
+**Cancelamento (antes do envio).** O botão **Pedir cancelamento** só aparece para a cliente enquanto o pedido está **Processando**, sem etiqueta e sem código de rastreio. Ela pode contar o motivo (é opcional) e recebe um e-mail dizendo que o pedido chegou para vocês.
+- **Aprovar:** se o pacote ainda não saiu, abram o pedido na fila. No **cartão**, o botão **Aprovar e estornar R$ …** devolve o dinheiro pela SumUp; se a SumUp recusar, nada é registrado e a tela mostra o motivo. No **Pix**, estornem primeiro no app ou no site da SumUp, depois marquem **Já estornei o Pix na SumUp** e aprovem. Nos dois casos as peças voltam ao estoque, o pedido fica **Reembolsado** e a cliente recebe o e-mail de reembolso.
+- **Recusar:** escrevam o porquê (por exemplo, "o pedido já tinha sido postado"). A cliente recebe esse texto por e-mail e também o vê na conta. O pedido continua como estava.
+
+**Devolução (direito de arrependimento).** Pelo Código de Defesa do Consumidor, a cliente pode desistir em até **7 dias corridos depois de receber**, sem dar motivo. O botão **Desistir da compra / devolver** aparece no pedido enquanto o prazo não acaba e mostra quantos dias faltam. O prazo conta da entrega confirmada pelos Correios; sem essa confirmação, do dia em que vocês marcaram o pedido **Concluído**. Ela escolhe as peças e recebe na hora as **instruções de devolução**. O texto dessas instruções fica no fim da tela **Cancelamentos e devoluções**, assim como o prazo, que pode passar de 7 dias, mas nunca ficar abaixo.
+1. **Código de postagem:** quando tiverem o código de postagem reversa dos Correios, ponham no campo **Código de postagem** e cliquem em **Mandar para a cliente**. Ela recebe o e-mail de novo, agora com o código. **No arrependimento, o frete da devolução é da loja.**
+2. **A peça chegou?** Confiram a peça e cliquem em **Marcar como recebida**.
+3. **Reembolso:** cliquem em **Abrir o pedido para reembolsar** e usem o botão **Reembolso**. Ponham a quantidade das peças devolvidas e deixem **Repor os itens** marcado. Se ela devolveu o pedido todo, incluam também o frete da entrega (ou usem **Preencher tudo**), porque a lei manda devolver o valor total pago. Feito o reembolso, a devolução sai da fila sozinha e a cliente recebe o e-mail.
+
+Os quatro e-mails novos (cancelamento recebido, devolução: como enviar, recusada e o de vocês) ficam na tela **E-mails** e são editados como os outros.
+
 ## Se algo der errado
 
 - **Uma foto não aparece no capítulo**: confira se ela está na lista certa (abertura, narrativa ou galeria) e se o capítulo foi atualizado.

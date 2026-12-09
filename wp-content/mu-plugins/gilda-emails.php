@@ -29,7 +29,8 @@ require_once __DIR__ . '/gilda-emails/textos.php';
 function gilda_emails_catalog(): array {
 	$c = 'cliente';
 	$l = 'loja';
-	return array(
+	// Outros plugins da loja acrescentam os seus pelo filtro (ex.: cancelamento e devolução, gilda-solicitacoes).
+	return (array) apply_filters( 'gilda_emails_catalog', array(
 		'customer_processing_order'                   => array( $c, 'Pedido confirmado', 'Quando o pagamento é aprovado e o pedido entra em preparação.' ),
 		'customer_on_hold_order'                      => array( $c, 'Pedido aguardando pagamento', 'Quando o pedido foi feito, mas o pagamento ainda não caiu (ex.: Pix não pago).' ),
 		'customer_completed_order'                    => array( $c, 'Pedido concluído', 'Quando vocês marcam o pedido como concluído.' ),
@@ -53,7 +54,7 @@ function gilda_emails_catalog(): array {
 		'new_order'                                   => array( $l, 'Nova venda', 'Para vocês, a cada pedido novo: total, se já foi pago, o que foi vendido, para quem enviar e o botão para abrir o pedido no painel.' ),
 		'cancelled_order'                             => array( $l, 'Pedido cancelado', 'Para vocês, quando um pedido é cancelado.' ),
 		'failed_order'                                => array( $l, 'Pagamento não aprovado', 'Para vocês, quando um pagamento é recusado.' ),
-	);
+	) );
 }
 
 /** E-mail do WooCommerce pelo id, ou null. */

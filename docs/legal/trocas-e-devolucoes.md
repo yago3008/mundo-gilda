@@ -12,13 +12,23 @@ opcao_wp: woocommerce_refund_returns_page_id
 
 Cada peça da GILDA; é feita com cuidado, mas sabemos que comprar roupa pela internet tem os seus riscos: o tamanho pode não servir, a cor pode parecer diferente na tela. Aqui explicamos como trocar, devolver ou resolver um problema com o seu pedido.
 
-Para qualquer um dos casos abaixo, fale com a gente pelo e-mail [PREENCHER: e-mail] ou pelo WhatsApp [PREENCHER: número], informando o **número do pedido** e o motivo.
+O **cancelamento antes do envio** e a **desistência da compra** você pede direto na sua conta, em **Minha conta → Pedidos**. Para os outros casos, ou se preferir, fale com a gente pelo e-mail [gilda_loja campo=email link=1] ou pelo WhatsApp [gilda_loja campo=whatsapp link=1], informando o **número do pedido** e o motivo.
+
+## Cancelamento antes do envio
+
+Mudou de ideia logo depois de comprar? Enquanto o pedido estiver pago e **ainda não tiver sido enviado**, o botão **Pedir cancelamento** aparece em Minha conta → Pedidos e na página do pedido. Contar o motivo é opcional.
+
+- Você recebe um e-mail confirmando que o pedido chegou para nós.
+- Se o pacote ainda não saiu do ateliê, cancelamos e devolvemos **o valor total pago, incluindo o frete**, pela mesma forma de pagamento (veja a seção 5). Você recebe um e-mail quando o reembolso for feito.
+- Se o pacote já tiver sido postado, avisamos por e-mail. Nesse caso, quando receber o pedido, você pode desistir da compra pelo direito de arrependimento (seção 1).
 
 ## 1. Desistência da compra (direito de arrependimento)
 
 Você pode desistir da compra em até **7 (sete) dias corridos a contar do dia em que recebeu o pedido**, sem precisar explicar o motivo (CDC, art. 49).
 
-- Nesse caso, devolvemos **o valor total pago, incluindo o frete** da entrega.
+**Como pedir:** em Minha conta → Pedidos, abra o pedido e clique em **Desistir da compra / devolver**. O botão mostra até que dia você pode desistir. Escolha as peças que quer devolver (pode ser só uma parte do pedido) e, se quiser, conte o motivo. Na hora você vê as instruções de envio e recebe uma cópia delas por e-mail. Se o prazo já tiver passado, ou se tiver qualquer dúvida, fale com a gente pelos contatos acima.
+
+- Nesse caso, devolvemos **o valor total pago, incluindo o frete** da entrega. Se você devolver só parte do pedido, devolvemos o valor das peças devolvidas.
 - O **frete da devolução é por nossa conta**: enviamos um código de postagem dos Correios para você levar o pacote a uma agência, sem pagar nada. [PREENCHER: confirmar como será feito: código de logística reversa dos Correios (precisa de contrato) ou reembolso do valor que a cliente pagou na postagem.]
 - Pedimos que a peça volte como foi recebida, sem sinais de uso e com as etiquetas, para podermos conferir. Experimentar a peça, como você faria numa loja, não impede a devolução. [PREENCHER/REVISAR com advogado: redação sobre peças com sinais de uso.]
 - O reembolso é feito pela mesma forma de pagamento usada na compra (veja a seção 5).
@@ -61,8 +71,8 @@ O reembolso acontece depois que a peça chega e é conferida, em até [PREENCHER
 
 ## 6. Como enviar a peça
 
-1. Fale com a gente e informe o número do pedido e o motivo.
-2. Vamos responder com as instruções e, quando o frete for por nossa conta, com o código de postagem dos Correios.
+1. Na desistência da compra, peça a devolução em Minha conta → Pedidos. Nos outros casos, fale com a gente e informe o número do pedido e o motivo.
+2. Você recebe as instruções e, quando o frete for por nossa conta (como na desistência), o código de postagem dos Correios por e-mail.
 3. Embale a peça com cuidado (de preferência na embalagem original) e coloque dentro um bilhete com seu nome e o número do pedido.
 4. Leve o pacote a uma agência dos Correios dentro do prazo indicado e guarde o comprovante.
 

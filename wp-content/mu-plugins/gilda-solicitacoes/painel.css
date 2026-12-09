@@ -1,0 +1,36 @@
+/* Fila "Cancelamentos e devoluções" (painel.php). Usa as variáveis e peças do painel (gilda-painel/assets/painel.css). */
+.gilda-sol-admin .gilda-card { margin-bottom: 24px; }
+.gilda-sol-admin__n { display: inline-block; min-width: 1.6em; margin-left: 6px; padding: 2px 8px; background: var(--g-cream, #F7F5E9); border: 1px solid var(--g-sand, #D9D3C2); font-size: 15px; text-align: center; vertical-align: middle; }
+.gilda-sol-admin__list { list-style: none; margin: 0; padding: 0; }
+.gilda-sol-admin__row + .gilda-sol-admin__row { border-top: 1px solid var(--g-sand, #D9D3C2); }
+.gilda-sol-admin__link { display: grid; grid-template-columns: 80px 1fr auto auto; gap: 6px 18px; align-items: center; padding: 16px 4px; color: inherit; text-decoration: none; }
+.gilda-sol-admin__link:hover, .gilda-sol-admin__link:focus-visible { background: var(--g-cream, #F7F5E9); }
+.gilda-sol-admin__num { font: 400 22px/1 var(--g-serif, Georgia, serif); color: var(--g-terra, #77270C); }
+.gilda-sol-admin__who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.gilda-sol-admin__who span { color: #555; font-size: 14px; }
+.gilda-sol-admin__who em { color: #3D322D; font-size: 14px; }
+.gilda-sol-admin__tipo { white-space: nowrap; }
+.gilda-sol-admin__tipo--cancelamento { background: #F6EBD3; color: #7A4E00; }
+.gilda-sol-admin__tipo--devolucao { background: #EDE3F0; color: #5A2E66; }
+.gilda-sol-admin__list--done .gilda-sol-admin__tipo { background: #ECE8DC; color: #555; }
+.gilda-sol-admin__go { color: var(--g-terra, #77270C); font-weight: 600; white-space: nowrap; }
+.gilda-sol-admin__facts { display: grid; grid-template-columns: max-content 1fr; gap: 10px 24px; margin: 0; font-size: 16px; }
+.gilda-sol-admin__facts dt { color: #555; }
+.gilda-sol-admin__facts dd { margin: 0; }
+.gilda-sol-admin__pieces { margin: 0; padding: 0; list-style: none; }
+.gilda-sol-admin__decide { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 0 24px; align-items: start; }
+.gilda-sol-admin__steps { margin: 0 0 16px 20px; line-height: 1.55; }
+.gilda-sol-admin__steps li { margin-bottom: 6px; }
+.gilda-sol-admin .gilda-check { display: flex; gap: 10px; align-items: center; margin: 8px 0 4px; font-weight: 600; }
+.gilda-sol-admin .gilda-check input { width: 20px; height: 20px; margin: 0; }
+.gilda-sol-admin textarea.gilda-input { width: 100%; min-height: 96px; }
+.gilda-sol-admin__days { max-width: 120px; }
+.gilda-sol-admin__decline { border-top: 3px solid var(--g-err, #A11F1F); }
+.gilda-sol-admin__approve { border-top: 3px solid var(--g-ok, #3E4519); }
+@media (max-width: 782px) {
+	.gilda-sol-admin__link { grid-template-columns: 1fr auto; }
+	.gilda-sol-admin__num { grid-column: 1 / -1; }
+	.gilda-sol-admin__go { display: none; }
+	.gilda-sol-admin__facts { grid-template-columns: 1fr; gap: 2px; }
+	.gilda-sol-admin__facts dd { margin-bottom: 10px; }
+}

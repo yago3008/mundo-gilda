@@ -5,7 +5,7 @@ Rascunhos das páginas exigidas pela LGPD e pelo Código de Defesa do Consumidor
 | Arquivo | Página no site | Observação |
 |---|---|---|
 | [politica-de-privacidade.md](politica-de-privacidade.md) | `/politica-de-privacidade/` | dados do checkout, Correios/Infixs, consulta de CEP, pagamento, Meta Pixel, e-mail (SMTP), cookies, direitos LGPD |
-| [trocas-e-devolucoes.md](trocas-e-devolucoes.md) | `/trocas-e-devolucoes/` | arrependimento de 7 dias (CDC art. 49), troca por tamanho, defeito (90 dias), reembolso |
+| [trocas-e-devolucoes.md](trocas-e-devolucoes.md) | `/trocas-e-devolucoes/` | cancelamento antes do envio e arrependimento de 7 dias (CDC art. 49), pedidos pela Minha conta, troca por tamanho, defeito (90 dias), reembolso |
 | [termos-de-uso.md](termos-de-uso.md) | `/termos-de-uso/` | condições de venda, cupom, estoque e **entrega** (faz o papel da política de frete) |
 | [cuidados-com-as-pecas.md](cuidados-com-as-pecas.md) | `/cuidados-com-as-pecas/` | institucional, publicada (link no rodapé) |
 | [duvidas-frequentes.md](duvidas-frequentes.md) | `/duvidas-frequentes/` | institucional, publicada (link no rodapé) |
