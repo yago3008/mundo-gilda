@@ -136,7 +136,32 @@
 		if ( ! $list.length ) {
 			return;
 		}
-		$list.sortable( { handle: '.gilda-paragraph__handle', items: '> .gilda-paragraph', axis: 'y', update: renumber } );
+		// A alça é um <button> (dá foco pelo teclado) e o jQuery UI, por padrão, ignora o clique em botões
+		// (opção "cancel"): sem tirar "button" de lá o arraste nunca começa.
+		$list.sortable( {
+			handle: '.gilda-paragraph__handle',
+			items: '> .gilda-paragraph',
+			axis: 'y',
+			cancel: 'input,textarea,select,option',
+			forcePlaceholderSize: true,
+			tolerance: 'pointer',
+			update: renumber,
+		} );
+		// Teclado: setas para cima/baixo na alça trocam o parágrafo de lugar.
+		$list.on( 'keydown', '.gilda-paragraph__handle', function ( e ) {
+			if ( e.key !== 'ArrowUp' && e.key !== 'ArrowDown' ) {
+				return;
+			}
+			e.preventDefault();
+			var $row = $( this ).closest( '.gilda-paragraph' );
+			if ( e.key === 'ArrowUp' ) {
+				$row.prev( '.gilda-paragraph' ).before( $row );
+			} else {
+				$row.next( '.gilda-paragraph' ).after( $row );
+			}
+			renumber();
+			this.focus();
+		} );
 		$( '.gilda-paragraphs__add' ).on( 'click', function () {
 			var $row = $( document.getElementById( 'gilda-paragraph-template' ).innerHTML );
 			$list.append( $row );
@@ -207,10 +232,73 @@
 		}
 	}
 
+	/*
+	 * Capítulo, "Fotos da abertura": a principal e as 6 da colagem são duas listas, ligadas aqui para
+	 * arrastar de uma para a outra. Soltar uma foto da colagem na principal troca as duas de lugar; soltar
+	 * a principal na colagem faz a foto vizinha de onde ela caiu virar a principal.
+	 */
+	function connectOpening() {
+		var $mainBox = $( '#gilda-chapter-opening .gilda-opening__main [data-gilda-photos]' );
+		var $othersBox = $( '#gilda-chapter-opening .gilda-opening__others [data-gilda-photos]' );
+		var $main = $mainBox.find( '.gilda-photos__list' );
+		var $others = $othersBox.find( '.gilda-photos__list' );
+		if ( ! $main.length || ! $others.length || ! $main.sortable( 'instance' ) || ! $others.sortable( 'instance' ) ) {
+			return;
+		}
+		var from = -1; // posição, na colagem, da foto que começou a ser arrastada
+
+		function rename( $box ) {
+			$box.find( '.gilda-photos__list > .gilda-photo > input[type="hidden"]' ).attr( 'name', $box.data( 'name' ) );
+		}
+		function done() {
+			rename( $mainBox );
+			rename( $othersBox );
+			refresh( $mainBox );
+			refresh( $othersBox );
+		}
+
+		$main.sortable( 'option', 'connectWith', $others );
+		$others.sortable( 'option', 'connectWith', $main );
+		$others.on( 'sortstart', function ( e, ui ) {
+			from = ui.item.parent().children( '.gilda-photo' ).not( ui.placeholder ).index( ui.item );
+		} );
+		// Enquanto arrasta, as duas listas ganham um contorno: dá para ver que se pode soltar na outra.
+		$main.add( $others ).on( 'sortstart', function () {
+			$main.add( $others ).addClass( 'gilda-is-dragging' );
+		} ).on( 'sortstop', function () {
+			$main.add( $others ).removeClass( 'gilda-is-dragging' );
+		} );
+		$main.on( 'sortreceive', function ( e, ui ) {
+			var $old = $main.children( '.gilda-photo' ).not( ui.item );
+			$main.prepend( ui.item );
+			if ( $old.length ) {
+				var $at = $others.children( '.gilda-photo' ).eq( from );
+				if ( $at.length ) {
+					$at.before( $old );
+				} else {
+					var $slot = $others.children( '.gilda-photo-slot' ).first();
+					$slot.length ? $slot.before( $old ) : $others.append( $old );
+				}
+			}
+			done();
+		} );
+		$others.on( 'sortreceive', function ( e, ui ) {
+			var $next = ui.item.nextAll( '.gilda-photo' ).first();
+			if ( ! $next.length ) {
+				$next = ui.item.prevAll( '.gilda-photo' ).first();
+			}
+			if ( $next.length && ! $main.children( '.gilda-photo' ).length ) {
+				$main.prepend( $next );
+			}
+			done();
+		} );
+	}
+
 	$( function () {
 		$( '[data-gilda-photos]' ).each( function () {
 			initPhotos( this );
 		} );
+		connectOpening();
 		initParagraphs();
 		if ( document.body.classList.contains( 'gilda-chapter-screen' ) ) {
 			$( '#title' ).attr( 'placeholder', 'Ex.: Ritual Brasileiro' );

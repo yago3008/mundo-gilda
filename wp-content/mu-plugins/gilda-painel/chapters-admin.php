@@ -109,7 +109,7 @@ add_action(
 		wp_enqueue_style( 'gilda-chapter-edit', GILDA_PAINEL_URL . 'assets/chapter-edit.css', array( 'gilda-painel-ui' ), gilda_painel_ver( 'assets/chapter-edit.css' ) );
 		if ( 'edit.php' !== $hook ) {
 			wp_enqueue_media();
-			wp_enqueue_script( 'gilda-painel-media', GILDA_PAINEL_URL . 'assets/painel-media.js', array( 'jquery', 'jquery-ui-sortable' ), gilda_painel_ver( 'assets/painel-media.js' ), true );
+			wp_enqueue_script( 'gilda-painel-media', GILDA_PAINEL_URL . 'assets/painel-media.js', array( 'jquery', 'jquery-ui-sortable', 'jquery-touch-punch' ), gilda_painel_ver( 'assets/painel-media.js' ), true );
 		}
 	}
 );
@@ -215,7 +215,7 @@ function gilda_paragraph_row( string $paragraph, int $n ): void {
 	$text   = preg_replace( '~<em>(.*?)</em>~s', '*$1*', $text );
 	?>
 	<li class="gilda-paragraph<?php echo $italic ? ' is-italic' : ''; ?>">
-		<button type="button" class="gilda-paragraph__handle" aria-label="Arrastar parágrafo"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button>
+		<button type="button" class="gilda-paragraph__handle" aria-label="Arrastar parágrafo (ou setas para cima e para baixo)"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button>
 		<label class="gilda-paragraph__body"><span class="gilda-label gilda-paragraph__n">Parágrafo <?php echo (int) $n; ?></span>
 			<textarea name="gilda_textos[]" rows="3"><?php echo esc_textarea( $text ); ?></textarea>
 		</label>
@@ -240,7 +240,7 @@ function gilda_chapter_box_opening( WP_Post $post ): void {
 	</div>
 	<div class="gilda-opening">
 		<div class="gilda-opening__main">
-			<?php gilda_photo_field( 'gilda_foto_principal', $main, 1, array( 'title' => 'Foto principal do capítulo', 'button' => 'Usar esta foto', 'style' => 'main', 'captions' => array( 'Principal' ), 'add' => '+ Foto principal' ) ); ?>
+			<?php gilda_photo_field( 'gilda_foto_principal', $main, 1, array( 'title' => 'Foto principal do capítulo', 'button' => 'Usar esta foto', 'style' => 'main', 'captions' => array( 'Foto principal' ), 'add' => '+ Foto principal' ) ); ?>
 		</div>
 		<div class="gilda-opening__others">
 			<?php gilda_photo_field( 'gilda_fotos_abertura', $opening, GILDA_CHAPTER_OPENING, array( 'title' => 'Fotos da colagem (escolha 6)', 'button' => 'Usar estas fotos', 'style' => 'grid', 'slots' => true, 'add' => '+ Foto %d' ) ); ?>
