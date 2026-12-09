@@ -471,6 +471,103 @@ body.woocommerce-account .woocommerce-MyAccount-content .gilda-account-card__foo
 	body.woocommerce-account .woocommerce-MyAccount-content .gilda-account-card__foot .woocommerce-Button { min-width: 0; width: 100%; }
 	body.woocommerce-account .gilda-account-card__group > legend:not(.screen-reader-text) { font-size: 20px; }
 }
+
+/* ----- Endereços e Pedidos no mesmo padrão de cartão (12/2026: "ainda chapadas, sem contraste") ----- */
+/* Endereços: o formulário de entrega/cobrança vira cartão; título em cima, campos em pares, botão no rodapé */
+body.woocommerce-edit-address .woocommerce-MyAccount-content > form {
+	background: var(--gilda-acc-white);
+	border: 1px solid var(--gilda-sand, #d9d3c2);
+	border-radius: 2px;
+	box-shadow: 0 1px 0 rgba(36, 26, 22, .03), 0 18px 40px -28px rgba(36, 26, 22, .22);
+	box-sizing: border-box;
+	padding: clamp(24px, 3.4vw, 44px) clamp(20px, 3.4vw, 48px) 0;
+}
+body.woocommerce-edit-address .woocommerce-MyAccount-content > form > h2,
+body.woocommerce-edit-address .woocommerce-MyAccount-content > form > h3 {
+	border-bottom: 1px solid var(--gilda-acc-linen);
+	font-size: clamp(24px, 2.4vw, 30px) !important;
+	margin: 0 0 28px !important;
+	padding: 0 0 20px;
+}
+body.woocommerce-edit-address .woocommerce-MyAccount-content > form > h2::before,
+body.woocommerce-edit-address .woocommerce-MyAccount-content > form > h3::before {
+	color: var(--gilda-acc-terracotta);
+	content: "Seus endereços";
+	display: block;
+	font: 500 13px/1.2 var(--gilda-acc-sans);
+	letter-spacing: .18em;
+	margin-bottom: 10px;
+	text-transform: uppercase;
+}
+body.woocommerce-edit-address .woocommerce-address-fields__field-wrapper { column-gap: 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+body.woocommerce-edit-address .woocommerce-address-fields__field-wrapper > * { float: none !important; grid-column: 1 / -1; margin-bottom: 22px; width: auto !important; }
+body.woocommerce-edit-address .woocommerce-address-fields__field-wrapper > :is([id$="_first_name_field"], [id$="_last_name_field"], [id$="_number_field"], [id$="_address_2_field"], [id$="_neighborhood_field"], [id$="_city_field"]) { grid-column: auto; }
+body.woocommerce-edit-address .woocommerce-address-fields__field-wrapper > [id$="_address_2_field"] { align-self: end; } /* sem rótulo: alinha pela base com o Número */
+body.woocommerce-edit-address .woocommerce-MyAccount-content > form .input-text,
+body.woocommerce-edit-address .woocommerce-MyAccount-content > form select,
+body.woocommerce-edit-address .woocommerce-MyAccount-content > form .select2-selection { background: #FFFFFF !important; border: 1px solid var(--gilda-sand, #d9d3c2) !important; border-radius: 2px; }
+body.woocommerce-edit-address .woocommerce-MyAccount-content > form .input-text:focus { border-color: var(--gilda-acc-terracotta) !important; box-shadow: 0 0 0 3px rgba(119, 39, 12, .12); outline: none; }
+body.woocommerce-edit-address .woocommerce-MyAccount-content > form label { color: var(--gilda-acc-ink); font-weight: 500; }
+body.woocommerce-edit-address .woocommerce-MyAccount-content > form > p:has(> button[name="save_address"]),
+body.woocommerce-edit-address .woocommerce-MyAccount-content > form .woocommerce-address-fields > p:has(> button[name="save_address"]) {
+	align-items: center;
+	background: var(--gilda-acc-cream);
+	border-top: 1px solid var(--gilda-acc-linen);
+	display: flex;
+	justify-content: flex-end;
+	margin: 8px calc(-1 * clamp(20px, 3.4vw, 48px)) 0;
+	padding: 20px clamp(20px, 3.4vw, 48px);
+}
+body.woocommerce-edit-address .woocommerce-MyAccount-content button[name="save_address"] { background: var(--gilda-acc-terracotta) !important; border-color: var(--gilda-acc-terracotta) !important; color: var(--gilda-acc-cream) !important; margin: 0 !important; min-width: 260px; width: auto; }
+body.woocommerce-edit-address .woocommerce-MyAccount-content button[name="save_address"]:hover { background: var(--gilda-acc-terracotta-900) !important; border-color: var(--gilda-acc-terracotta-900) !important; }
+@media (max-width: 782px) {
+	body.woocommerce-edit-address .woocommerce-address-fields__field-wrapper { grid-template-columns: minmax(0, 1fr); }
+	body.woocommerce-edit-address .woocommerce-MyAccount-content button[name="save_address"] { min-width: 0; width: 100%; }
+}
+
+/* Pedidos: tabela num cartão claro; cabeçalho em tom creme; linha realçada ao passar o mouse */
+body.woocommerce-account .woocommerce-MyAccount-content table.woocommerce-orders-table {
+	background: var(--gilda-acc-white);
+	border: 1px solid var(--gilda-sand, #d9d3c2);
+	border-collapse: separate;
+	border-radius: 2px;
+	border-spacing: 0;
+	box-shadow: 0 1px 0 rgba(36, 26, 22, .03), 0 18px 40px -28px rgba(36, 26, 22, .22);
+	overflow: hidden;
+}
+body.woocommerce-account .woocommerce-MyAccount-content table.woocommerce-orders-table thead th { background: color-mix(in srgb, var(--gilda-acc-linen) 45%, var(--gilda-acc-cream)); color: var(--gilda-acc-ink-soft); font-size: 12.5px; padding-bottom: 16px; padding-top: 16px; }
+body.woocommerce-account .woocommerce-MyAccount-content table.woocommerce-orders-table tbody tr { transition: background .15s; }
+body.woocommerce-account .woocommerce-MyAccount-content table.woocommerce-orders-table tbody tr:hover { background: color-mix(in srgb, var(--gilda-acc-cream) 70%, #fff); }
+body.woocommerce-account .woocommerce-MyAccount-content table.woocommerce-orders-table .woocommerce-orders-table__cell-order-number a { font: 500 17px/1.2 var(--gilda-acc-sans); }
+body.woocommerce-account .woocommerce-MyAccount-content table.woocommerce-orders-table .woocommerce-orders-table__cell-order-status { color: var(--gilda-acc-ink); font-family: var(--gilda-acc-sans); font-weight: 500; }
+@media (max-width: 768px) {
+	/* No celular a tabela vira lista: cada pedido é um cartão */
+	body.woocommerce-account .woocommerce-MyAccount-content table.woocommerce-orders-table { background: transparent; border: 0; box-shadow: none; overflow: visible; }
+	body.woocommerce-account .woocommerce-MyAccount-content table.woocommerce-orders-table tbody tr { background: var(--gilda-acc-white); border: 1px solid var(--gilda-sand, #d9d3c2); border-radius: 2px; box-shadow: 0 12px 30px -24px rgba(36, 26, 22, .3); display: block; margin: 0 0 14px; padding: 6px 14px; }
+	body.woocommerce-account .woocommerce-MyAccount-content table.woocommerce-orders-table tbody tr:hover { background: var(--gilda-acc-white); }
+}
+
+/* Avisos da conta (ex.: "Nenhum pedido foi feito ainda", "Confirme seu e-mail") como cartões */
+body.woocommerce-account .woocommerce-MyAccount-content > .wc-block-components-notice-banner,
+body.woocommerce-account .woocommerce-MyAccount-content > .woocommerce-info,
+body.woocommerce-account .woocommerce-MyAccount-content > .woocommerce-message {
+	align-items: center;
+	background: var(--gilda-acc-white) !important;
+	border: 1px solid var(--gilda-sand, #d9d3c2) !important;
+	border-left: 4px solid var(--gilda-acc-terracotta) !important;
+	border-radius: 2px;
+	box-shadow: 0 12px 30px -24px rgba(36, 26, 22, .28);
+	box-sizing: border-box;
+	color: var(--gilda-acc-ink);
+	display: flex;
+	flex-wrap: wrap;
+	gap: 14px 20px;
+	margin: 0 0 16px !important;
+	padding: 22px 24px !important;
+}
+body.woocommerce-account .woocommerce-MyAccount-content > .wc-block-components-notice-banner > svg { display: none; }
+body.woocommerce-account .woocommerce-MyAccount-content > .wc-block-components-notice-banner .wc-block-components-notice-banner__content { align-items: center; display: flex; flex: 1; flex-wrap: wrap; font: 400 18px/1.5 var(--gilda-acc-serif); gap: 14px 20px; justify-content: space-between; }
+body.woocommerce-account .woocommerce-MyAccount-content > .wc-block-components-notice-banner .button { margin: 0 !important; order: 2; }
 </style>
 	<?php
 }

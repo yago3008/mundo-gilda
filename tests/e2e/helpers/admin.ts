@@ -121,9 +121,10 @@ export class AdminApi {
   }
 
   /** Pedido feito "como se fosse pela loja": nasce pendente e depois é pago (dispara o e-mail de nova venda). */
-  async createPaidOrder(data: { productId: number; email: string; firstName: string }) {
+  async createPaidOrder(data: { productId: number; email: string; firstName: string; customerId?: number }) {
     const order = await this.call<{ id: number; number: string }>('POST', '/wc/v3/orders', {
       status: 'pending',
+      ...(data.customerId ? { customer_id: data.customerId } : {}),
       payment_method: 'cheque',
       payment_method_title: 'Pagamento de teste',
       billing: { first_name: data.firstName, last_name: 'Teste', email: data.email, phone: '41984662066', address_1: 'Rua Lothario Boutin, 171', city: 'Curitiba', state: 'PR', postcode: '81110-522', country: 'BR' },
