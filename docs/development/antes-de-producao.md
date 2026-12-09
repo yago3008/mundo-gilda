@@ -14,7 +14,7 @@ O passo a passo técnico está em [deploy.md](deploy.md); o que depende das dona
 - [x] **Postagem** em 3 dias úteis, já no cálculo do frete. **Entrega em mãos grátis** para CEP de Curitiba.
 - [ ] **Correios:** elas têm contrato. Faltam usuário do Meu Correios, um **código de acesso à API novo** (gerar outro no CWS: o antigo foi exposto), cartão de postagem e número do contrato. E aceitar os termos do plugin dos Correios no painel (elas aceitam, não nós).
 - [x] **Caixa de envio:** 30 × 22 × 13 cm, 0,564 kg (09/12/2026). Já no frete: o pacote é cotado no mínimo com o tamanho da caixa, e o peso dela entra uma vez por pedido.
-- [ ] **Peso de cada peça** (sem a caixa): a resposta foi "bem leve"; o frete ainda usa valores provisórios por categoria.
+- [x] **Peso de cada peça:** não vai ter peso individual (09/12/2026). Fica o peso estimado por tipo (camisa 0,35 kg, calça 0,55, bermuda 0,40, lenço 0,10) mais a caixa real (30×22×13 cm, 0,564 kg).
 - [x] **Remetente da etiqueta:** CEP e telefone confirmados (09/12/2026). Digitar no plugin dos Correios, nunca no repositório.
 - [ ] **Data de lançamento:** ainda sem data. O Wix já saiu do ar no domínio (09/12/2026); falta só a data para abrir a loja nova.
 - [x] **Nota fiscal:** não emitem. O envio sai com a declaração de conteúdo eletrônica (DC-e), já ligada no plugin dos Correios.
@@ -32,7 +32,7 @@ O passo a passo técnico está em [deploy.md](deploy.md); o que depende das dona
 - [x] **Hostinger no ar** (endereço temporário): tema, mu-plugins, 5 plugins fixos, peças, páginas e capítulos carregados; bateria de segurança com 77 PASS (as 2 falhas são do modo staging). Atualizações por `./scripts/deploy-hostinger.sh` (só o que está commitado). Tela de manutenção ligada para visitantes (08/12/2026).
 - [x] **SumUp conectada na Hostinger** (08/12/2026): Cartão ou Pix ligado, até 4x, Pix e desconto de 5%.
 - [x] **Contas do painel na Hostinger:** Clara, Giulia e Yago como "Dona da loja", com senha aleatória que ninguém viu (08/12/2026). O administrador recupera a senha pelo e-mail do Yago.
-- [ ] Cada conta definir a própria senha: "Esqueci minha senha" em `/wp-login.php`, ou o administrador gera em Usuários → editar → "Definir nova senha" e passa por canal privado.
+- [x] Senhas das contas yago, clara e giulia geradas no servidor e mostradas só para o Yago (09/12/2026); o admin antigo foi removido e a conta yago é a administradora.
 - [ ] **Compra de teste na Hostinger** com a peça de teste oculta (SKU `TESTE-SUMUP`, R$ 5): Pix, cartão em 4x e estorno. Conferir que a tela segue para "obrigada;" e que o aviso da SumUp chega ao servidor. Apagar a peça depois.
 - [ ] hPanel: desligar as **atualizações automáticas de plugins** (as versões são fixas de propósito).
 - [x] Hostinger: avisos de nova venda, pedido cancelado, pedido com falha e estoque baixo para a Clara e a Giulia (09/12/2026).
@@ -47,7 +47,7 @@ O passo a passo técnico está em [deploy.md](deploy.md); o que depende das dona
 
 ## 3. Dia da virada
 
-- [ ] Remetente dos Correios: preencher `STORE_SENDER_*` no servidor (ou digitar no painel do plugin). **Nunca** num arquivo versionado.
+- [ ] Remetente dos Correios digitado no plugin (mesmo item da seção 2).
 - [x] Avisos de pedido (nova venda, cancelado, com falha) para os e-mails da Clara e da Giulia (feito na Hostinger em 09/12/2026).
 - [x] Contas da Clara e da Giulia como "Dona da loja", sem senha definida por nós (criadas na Hostinger em 08/12/2026; falta cada uma definir a senha, seção 2).
 - [ ] WordPress da Hostinger em `production`, endereço oficial `https://www.mundogilda.com.br` e **desligar a manutenção** (Dados da loja → Site em manutenção).
@@ -56,10 +56,10 @@ O passo a passo técnico está em [deploy.md](deploy.md); o que depende das dona
 Detalhes de cada passo em [deploy.md, seção 8](deploy.md#8-virada-dia-d).
 
 - [ ] Congelar o Wix e importar o estoque do dia, os clientes e os pedidos em aberto.
-- [ ] Conectar a SumUp no domínio de produção (a conexão é presa ao endereço do site).
+- [x] SumUp conectada na Hostinger e conferida depois da troca para https://www.mundogilda.com.br (09/12/2026).
 - [ ] Fazer uma compra real de valor baixo no cartão e estornar pelo botão Reembolso do pedido (e, se definido, testar a devolução de Pix).
 - [ ] Conferir que os e-mails chegam fora do spam, o frete, o cupom e o Pixel.
-- [ ] Baixar o TTL do DNS um dia antes, apontar o domínio e conferir os redirecionamentos das URLs antigas do Wix.
-- [ ] No Registro.br, no mesmo dia: provedor de serviços → "Nenhum" e DNS apontando para a hospedagem (trocar o provedor antes pode tirar o Wix do ar).
+- [x] Domínio apontado para a Hostinger e redirecionamentos do Wix conferidos (09/12/2026; no domínio valem ao desligar a manutenção).
+- [x] Registro.br: provedor HSTDOMAINS (Hostinger) no domínio e no titular, DNS da Hostinger (09/12/2026).
 - [ ] Enviar o sitemap ao Search Console e manter o Wix ativo por alguns dias.
 - [ ] Depois: manter a conta do Wix Payments até as últimas parcelas (por volta de março/2027), desligar a renovação automática do domínio no Wix e só então cancelar o plano do site.
