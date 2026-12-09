@@ -3493,3 +3493,29 @@ dialog.gilda-guide[open] { animation: gilda-guide-in 0.28s cubic-bezier(0.2, 0.8
 	.gilda-guide__table th,
 	.gilda-guide__table td { padding: 11px 4px; }
 }
+
+/* Entrar / Cadastre-se / Esqueci a senha enviando: ícone girando no botão (gilda.js initAuthLoading e
+   category-zoom.js marcam form.is-loading). Mantém a cor do botão (não fica cinza de "desativado"). */
+.woocommerce form.is-loading [type="submit"],
+.woocommerce form.is-loading [type="submit"]:disabled {
+	background: var(--gilda-terracotta) !important;
+	color: var(--gilda-cream) !important;
+	cursor: progress;
+	pointer-events: none;
+}
+.woocommerce form.is-loading [type="submit"]::before {
+	animation: gilda-spin 0.7s linear infinite;
+	border: 2px solid currentColor;
+	border-radius: 50%;
+	border-right-color: transparent;
+	content: "";
+	display: inline-block;
+	height: 14px;
+	margin-right: 12px;
+	vertical-align: -2px;
+	width: 14px;
+}
+@keyframes gilda-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+	.woocommerce form.is-loading [type="submit"]::before { animation-duration: 1.6s; }
+}

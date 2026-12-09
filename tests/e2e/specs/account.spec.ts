@@ -49,6 +49,41 @@ test('cadastro recusa senhas diferentes', async ({ page }) => {
   await expect(page.locator('body')).not.toHaveClass(/\blogged-in\b/);
 });
 
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+  test(`cadastro mostra que está carregando enquanto envia (${reducedMotion === 'reduce' ? 'sem' : 'com'} animação)`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion });
+    await page.goto('/minha-conta/');
+    const form = await openRegisterForm(page);
+    await form.getByRole('textbox', { name: /^nome\b/i }).fill(name);
+    await form.getByRole('textbox', { name: /e-?mail/i }).fill(uniqueEmail('carregando'));
+    await form.getByRole('textbox', { name: /^senha/i }).fill(password);
+    await form.getByRole('textbox', { name: /confirmar senha/i }).fill(`${password}x`); // volta com erro: não cria conta
+    if (reducedMotion === 'reduce') {
+      // Sem animação o envio troca de página (o Playwright não lê a página no meio da troca): segura o
+      // envio depois que o gilda.js já marcou o formulário e confere o botão.
+      await page.evaluate(() => document.addEventListener('submit', (e) => e.preventDefault()));
+      await form.getByRole('button', { name: /cadastr/i }).click();
+    } else {
+      // Com a animação o envio é por fetch (fica na página): segura a resposta para ver o botão carregando.
+      let release: () => void = () => undefined;
+      const held = new Promise<void>((resolve) => { release = resolve; });
+      await page.route('**/minha-conta/**', async (route) => {
+        if (route.request().method() === 'POST') await held;
+        await route.continue();
+      });
+      await form.getByRole('button', { name: /cadastr/i }).click();
+      await expect(form).toHaveClass(/\bis-loading\b/);
+      expect(await form.getByRole('button', { name: /cadastr/i }).evaluate((b) => getComputedStyle(b, '::before').animationName)).toBe('gilda-spin');
+      release();
+      await expect(page.getByText('As senhas não coincidem.')).toBeVisible();
+      await expect(page.locator('form.is-loading')).toHaveCount(0); // o erro volta e o botão também
+      return;
+    }
+    await expect(form).toHaveClass(/\bis-loading\b/);
+    expect(await form.getByRole('button', { name: /cadastr/i }).evaluate((b) => getComputedStyle(b, '::before').animationName)).toBe('gilda-spin');
+  });
+}
+
 test('cadastro cria a conta, entra e manda o e-mail de boas-vindas', async ({ page }) => {
   await page.goto('/minha-conta/');
   const form = await openRegisterForm(page);

@@ -1625,7 +1625,45 @@
 		dialog.addEventListener( 'close', () => open.focus() );
 	}
 
+	/*
+	 * Entrar / Cadastre-se / Esqueci a senha: o botão mostra que está carregando (ícone girando) até a
+	 * próxima página chegar. Com a animação de login (category-zoom.js), quem marca o formulário é ela
+	 * (form.is-loading); no envio normal, marca aqui. O botão não é desativado: o WooCommerce precisa do
+	 * name="login"/"register" dele no envio. Um segundo clique é ignorado.
+	 */
+	function initAuthLoading() {
+		const FORMS = 'form.woocommerce-form-login, form.woocommerce-form-register, form.woocommerce-ResetPassword, form.lost_reset_password';
+		document.addEventListener( 'submit', ( e ) => {
+			const form = e.target.closest && e.target.closest( FORMS );
+			if ( ! form ) {
+				return;
+			}
+			if ( form.dataset.sending ) {
+				e.preventDefault(); // já está enviando
+				return;
+			}
+			if ( e.defaultPrevented ) {
+				return; // a animação de login cuida (ela marca o formulário)
+			}
+			form.dataset.sending = '1';
+			form.classList.add( 'is-loading' );
+			form.setAttribute( 'aria-busy', 'true' );
+		} );
+		// Voltar pelo navegador (página guardada na memória): o botão volta ao normal.
+		window.addEventListener( 'pageshow', ( e ) => {
+			if ( ! e.persisted ) {
+				return;
+			}
+			$$( FORMS ).forEach( ( form ) => {
+				delete form.dataset.sending;
+				form.classList.remove( 'is-loading' );
+				form.removeAttribute( 'aria-busy' );
+			} );
+		} );
+	}
+
 	function boot() {
+		initAuthLoading();
 		initStickyHeader();
 		initAccountTabs();
 		initCheckoutStepper();
