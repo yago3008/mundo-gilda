@@ -393,6 +393,16 @@ body.gilda-has-hero .gilda-hero {
 @media (max-width: 1023px) {
 	.gilda-account-text { display: none; }
 }
+/* Celular: sem o padding lateral, perfil e sacola (44px cada, área de toque) cabem na coluna da direita.
+   Com 8px de cada lado eles somavam 120px, passavam da coluna e o perfil encostava na logo. */
+@media (max-width: 767px) {
+	.gilda-header__actions { gap: 0; }
+	.gilda-account-link,
+	.gilda-cart-link { padding: 0; }
+}
+@media (max-width: 374px) {
+	.gilda-header .gilda-logo .gilda-logo__img { width: 104px; } /* celulares estreitos (320px): sobra espaço entre a logo e o perfil */
+}
 
 .gilda-cart-count {
 	align-items: center;
