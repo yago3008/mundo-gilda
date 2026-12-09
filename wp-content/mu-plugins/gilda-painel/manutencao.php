@@ -257,13 +257,11 @@ add_action(
 		?>
 		<section class="gilda-card gilda-maintenance<?php echo $config['on'] ? ' is-on' : ''; ?>" id="gilda-maintenance" aria-labelledby="gilda-maintenance-t">
 			<h2 id="gilda-maintenance-t" class="gilda-h2">Site em manutenção</h2>
-			<p class="gilda-maintenance__status" role="status">
-				<?php if ( $config['on'] ) : ?>
+			<?php if ( $config['on'] ) : // desligada, o interruptor já diz tudo ?>
+				<p class="gilda-maintenance__status" role="status">
 					<span class="gilda-tag gilda-tag--err">Ligado</span> As clientes veem a tela de manutenção. Vocês, logadas, continuam vendo o site.
-				<?php else : ?>
-					<span class="gilda-tag gilda-tag--ok">Desligado</span> O site está aberto para as clientes.
-				<?php endif; ?>
-			</p>
+				</p>
+			<?php endif; ?>
 			<?php if ( 'on' === $state || 'off' === $state ) : ?>
 				<p class="gilda-notice gilda-notice--ok"><?php echo 'on' === $state ? 'Manutenção ligada.' : 'Manutenção desligada: o site voltou para as clientes.'; ?></p>
 			<?php endif; ?>
