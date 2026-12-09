@@ -17,23 +17,14 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Announcement marquee (barra de avisos rolando no topo).
- * Mensagens editáveis pelo filtro `gilda_announcement_messages`.
+ * Mostra só o que as donas cadastraram em Dados da loja → Faixa de avisos (gilda_faixa_messages(),
+ * no mu-plugin gilda-painel). Sem o painel, a faixa fica vazia e some.
  *
  * @return string
  */
 function gilda_shortcode_announcement() {
-	$instagram = gilda_store_value( 'instagram', 'gildapontoevirgula' );
-	$instagram = function_exists( 'gilda_store_instagram_handle' ) ? gilda_store_instagram_handle( $instagram ) : ltrim( $instagram, '@' );
-	$messages  = apply_filters(
-		'gilda_announcement_messages',
-		array(
-			// Cupom da "Promoção em destaque" do painel (código e desconto lidos do cupom; sem promoção, nada).
-			function_exists( 'gilda_promo_message' ) ? gilda_promo_message() : __( '10% OFF na primeira compra com o cupom primeiracompra', 'gilda' ),
-			__( 'Alfaiataria criativa — feito à mão em Curitiba/PR', 'gilda' ),
-			__( 'Novas peças a cada capítulo', 'gilda' ),
-			$instagram ? '@' . $instagram : '', // Dados da loja
-		)
-	);
+	$messages = function_exists( 'gilda_faixa_messages' ) ? gilda_faixa_messages() : array();
+	$messages = apply_filters( 'gilda_announcement_messages', $messages );
 	$messages = array_values( array_filter( array_map( 'trim', (array) $messages ) ) );
 	if ( ! $messages ) {
 		return '';

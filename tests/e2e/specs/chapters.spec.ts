@@ -214,7 +214,7 @@ test('a dona cria o próximo capítulo e ele aparece em todo o site; tirado do s
   await v.close();
 });
 
-test('a dona edita os Dados da loja e o rodapé, a faixa e os textos das páginas acompanham', async ({ page, browser }) => {
+test('a dona edita os Dados da loja e o rodapé e os textos das páginas acompanham (a faixa não)', async ({ page, browser }) => {
   await loginAsOwner(page);
   await page.goto('/wp-admin/admin.php?page=gilda-dados-da-loja');
   const instagram = page.locator('#gilda-store-instagram');
@@ -234,7 +234,8 @@ test('a dona edita os Dados da loja e o rodapé, a faixa e os textos das página
     const footer = v.page.locator('footer.gilda-footer');
     await expect(footer.getByRole('link', { name: `@gilda_teste_${stamp}` })).toHaveAttribute('href', `https://www.instagram.com/gilda_teste_${stamp}/`);
     await expect(v.page.locator('.gilda-footer__copyright')).toContainText(`© ${new Date().getFullYear()}`);
-    await expect(v.page.locator('.gilda-marquee__track > .gilda-marquee__item', { hasText: `@gilda_teste_${stamp}` })).toHaveCount(1);
+    // A faixa do topo só mostra o que está em Dados da loja → Faixa de avisos: o Instagram não entra sozinho.
+    await expect(v.page.locator('.gilda-marquee__track > .gilda-marquee__item', { hasText: `@gilda_teste_${stamp}` })).toHaveCount(0);
 
     // Textos das páginas ([gilda_loja …] em vez do número e do e-mail escritos à mão).
     await v.page.goto('/duvidas-frequentes/');

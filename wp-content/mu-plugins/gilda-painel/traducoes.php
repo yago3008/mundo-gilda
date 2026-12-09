@@ -155,6 +155,73 @@ add_filter(
 );
 
 /*
+ * "Mover para a lixeira", "Colocar na lixeira" e variantes viram "Apagar" no painel (pedido das donas:
+ * uma palavra só para tirar algo). Continua indo para a Lixeira, de onde dá para restaurar; "Lixeira",
+ * "Restaurar da lixeira", "Esvaziar a lixeira" e "Excluir permanentemente" não mudam.
+ */
+function gilda_trash_to_apagar( string $text ): string {
+	if ( false === stripos( $text, 'lixeira' ) ) {
+		return $text;
+	}
+	$verb = '(Mover|Colocar|Enviar|mover|colocar|enviar)';
+	$bin  = '(?:para a|para|na) [Ll]ixeira';
+	// Botão inteiro: "Mover para a lixeira" → "Apagar".
+	$text = (string) preg_replace( '/^' . $verb . ' ' . $bin . '$/u', 'Apagar', $text );
+	// "Mover “%s” para a lixeira" → "Apagar “%s”".
+	$text = (string) preg_replace_callback(
+		'/' . $verb . ' (&#8220;%s&#8221;|“%s”|"%s") ' . $bin . '/u',
+		static fn( $m ) => ( ctype_upper( $m[1][0] ) ? 'Apagar ' : 'apagar ' ) . $m[2],
+		$text
+	);
+	// No meio da frase: "deseja mover para a lixeira?" → "deseja apagar?".
+	$text = (string) preg_replace_callback( '/' . $verb . ' ' . $bin . '/u', static fn( $m ) => ctype_upper( $m[1][0] ) ? 'Apagar' : 'apagar', $text );
+	// Avisos de resultado: "movido para a lixeira" → "apagado".
+	return (string) preg_replace( '/(?:movid|enviad|colocad)(o|a|os|as) (?:para a|para|na) [Ll]ixeira/u', 'apagad$1', $text );
+}
+
+if ( is_admin() ) {
+	add_filter( 'gettext', static fn( $translation ) => gilda_trash_to_apagar( (string) $translation ), 30 );
+	// O link "Lixeira" das linhas das listas é o verbo ("Trash", contexto "verb"): vira "Apagar". O
+	// filtro "Lixeira (3)" no alto da lista é o substantivo e continua "Lixeira".
+	add_filter(
+		'gettext_with_context',
+		static fn( $translation, $text, $context ) => ( 'Trash' === $text && 'verb' === $context ) ? 'Apagar' : gilda_trash_to_apagar( (string) $translation ),
+		30,
+		3
+	);
+	// O WooCommerce escreve o link das peças com o próprio "Trash" (sem contexto): troca o texto do link.
+	add_filter(
+		'post_row_actions',
+		static function ( $actions ) {
+			if ( isset( $actions['trash'] ) ) {
+				$actions['trash'] = (string) preg_replace( '~>\s*Lixeira\s*<~u', '>Apagar<', (string) $actions['trash'] );
+			}
+			return $actions;
+		},
+		100
+	);
+	add_filter( 'ngettext', static fn( $translation ) => gilda_trash_to_apagar( (string) $translation ), 30 );
+	add_filter( 'ngettext_with_context', static fn( $translation ) => gilda_trash_to_apagar( (string) $translation ), 30 );
+
+	// Telas em JavaScript (editor de páginas, WooCommerce): a mesma troca nas traduções do navegador.
+	add_action(
+		'admin_enqueue_scripts',
+		static function () {
+			$js = '(function(){if(!window.wp||!wp.hooks)return;'
+				. 'var V="(Mover|Colocar|Enviar|mover|colocar|enviar)",B="(?:para a|para|na) [Ll]ixeira";'
+				. 'function up(s){return s.charAt(0)===s.charAt(0).toUpperCase();}'
+				. 'function fix(t){if(typeof t!=="string"||!/lixeira/i.test(t))return t;'
+				. 't=t.replace(new RegExp("^"+V+" "+B+"$"),"Apagar");'
+				. 't=t.replace(new RegExp(V+" (“%s”|\\"%s\\") "+B,"g"),function(m,v,s){return (up(v)?"Apagar ":"apagar ")+s;});'
+				. 't=t.replace(new RegExp(V+" "+B,"g"),function(m,v){return up(v)?"Apagar":"apagar";});'
+				. 'return t.replace(/(?:movid|enviad|colocad)(o|a|os|as) (?:para a|para|na) [Ll]ixeira/g,"apagad$1");}'
+				. '["i18n.gettext","i18n.gettext_with_context","i18n.ngettext","i18n.ngettext_with_context"].forEach(function(h){wp.hooks.addFilter(h,"gilda/apagar",fix);});})();';
+			wp_add_inline_script( 'wp-hooks', $js );
+		}
+	);
+}
+
+/*
  * WooCommerce 11.3: textos do mini-carrinho (o carrinho que abre no cabeçalho) sem tradução pt_BR.
  */
 const GILDA_TRADUCOES_VERSION = '1';

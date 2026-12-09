@@ -1,7 +1,7 @@
 <?php
 /**
  * "Dados da loja": empresa, contatos, redes e logo, numa opção só (`gilda_store`).
- * O rodapé, a faixa de avisos e o logo do tema leem daqui (gilda_store()).
+ * O rodapé e o logo do tema leem daqui (gilda_store()); a faixa de avisos tem cartão próprio (faixa.php).
  *
  * Os valores padrão são os que estavam escritos no rodapé (semente): enquanto as donas não salvarem
  * a tela, o site mostra exatamente o que mostrava antes.
@@ -176,6 +176,7 @@ function gilda_store_screen_load(): void {
 			wp_die( 'Sem permissão.' );
 		}
 		update_option( GILDA_STORE_OPTION, gilda_store_sanitize( (array) ( $_POST['gilda_store'] ?? array() ) ), false ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		do_action( 'gilda_store_save', $_POST ); // faixa de avisos (faixa.php) // phpcs:ignore WordPress.Security.NonceVerification
 		wp_safe_redirect( add_query_arg( 'saved', '1', menu_page_url( 'gilda-dados-da-loja', false ) ) );
 		exit;
 	}
@@ -202,7 +203,7 @@ function gilda_store_screen(): void {
 	<div class="wrap gilda-panel">
 		<header class="gilda-page-head">
 			<h1 class="gilda-display">dados da loja;</h1>
-			<p class="gilda-lead">Aparecem no rodapé de todas as páginas, na faixa de avisos (Instagram) e no cabeçalho (logo). Mudou aqui, muda no site inteiro.</p>
+			<p class="gilda-lead">Aparecem no rodapé de todas as páginas, na faixa de avisos do topo e no cabeçalho (logo). Mudou aqui, muda no site inteiro.</p>
 		</header>
 		<?php if ( isset( $_GET['saved'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification ?>
 			<div class="gilda-notice gilda-notice--ok notice-success" role="status"><p>Dados salvos. O site já mostra as informações novas.</p></div>
@@ -253,6 +254,7 @@ function gilda_store_screen(): void {
 					<?php endforeach; ?>
 					</div>
 				</section>
+				<?php do_action( 'gilda_store_main' ); // cartão "Faixa de avisos" (faixa.php) ?>
 			</div>
 			<aside class="gilda-edit__side">
 				<section class="gilda-card gilda-publish" aria-labelledby="gilda-store-save-t">

@@ -55,7 +55,7 @@
 			return 'Sim, reembolsar';
 		}
 		if ( /lixeira/i.test( message ) ) {
-			return 'Mover para a lixeira';
+			return 'Sim, apagar';
 		}
 		if ( 'danger' === tone ) {
 			return 'Sim, apagar';

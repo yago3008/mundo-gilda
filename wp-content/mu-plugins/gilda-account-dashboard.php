@@ -769,7 +769,14 @@ function gilda_account_default_endpoint() {
 
 	// Raiz da conta -> Detalhes da conta.
 	if ( function_exists( 'is_wc_endpoint_url' ) && ! is_wc_endpoint_url() && function_exists( 'wc_get_account_endpoint_url' ) ) {
-		wp_safe_redirect( wc_get_account_endpoint_url( 'edit-account' ) );
+		// O link "Confirmar e-mail" do WooCommerce (?wc_verify_email_key=…&wc_verify_email_user=…) abre na raiz
+		// e mostra ali o formulário de senha que confirma o e-mail. Redirecionar perdia a chave e nada era confirmado.
+		if ( isset( $_GET['wc_verify_email_key'] ) || isset( $_GET['wc_verify_email_user'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			return;
+		}
+		// Leva junto os avisos de resultado (ex.: ?wc_verify_notice=confirmed depois de confirmar o e-mail).
+		$args = array_map( 'rawurlencode', array_map( 'sanitize_text_field', wp_unslash( $_GET ) ) ); // phpcs:ignore WordPress.Security.NonceVerification
+		wp_safe_redirect( add_query_arg( $args, wc_get_account_endpoint_url( 'edit-account' ) ) );
 		exit;
 	}
 
