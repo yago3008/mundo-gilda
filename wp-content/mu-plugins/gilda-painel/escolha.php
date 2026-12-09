@@ -6,6 +6,8 @@
  *   Marcando "Lembrar minha escolha", da próxima vez vai direto (meta gilda_admin_destino).
  * - A barra de cima ganha "Trocar de painel", que volta a essa tela a qualquer hora (e ali dá para
  *   desmarcar o lembrar).
+ * - Escolher "Painel GILDA;" liga o modo dona (meta gilda_admin_modo): o administrador vê exatamente o
+ *   que as donas veem (menu, visual e telas, role.php/admin-skin.php) até escolher o painel do WordPress.
  * - As donas da loja não passam por aqui: continuam indo direto ao Painel GILDA; (role.php).
  *
  * @package gilda-painel
@@ -15,6 +17,7 @@ defined( 'ABSPATH' ) || exit;
 
 const GILDA_ESCOLHA_PAGE = 'gilda-escolha';
 const GILDA_ESCOLHA_META = 'gilda_admin_destino';
+const GILDA_ESCOLHA_MODO = 'gilda_admin_modo'; // 'dona' = administrador vendo o Painel GILDA; como as donas
 
 /** URL de cada destino. */
 function gilda_admin_destino_url( string $destino ): string {
@@ -76,6 +79,11 @@ add_action(
 		}
 		check_admin_referer( 'gilda_escolha' );
 		$destino = isset( $_POST['destino'] ) && 'painel' === $_POST['destino'] ? 'painel' : 'wp';
+		if ( 'painel' === $destino ) {
+			update_user_meta( get_current_user_id(), GILDA_ESCOLHA_MODO, 'dona' );
+		} else {
+			delete_user_meta( get_current_user_id(), GILDA_ESCOLHA_MODO );
+		}
 		if ( ! empty( $_POST['lembrar'] ) ) {
 			update_user_meta( get_current_user_id(), GILDA_ESCOLHA_META, $destino );
 		} else {

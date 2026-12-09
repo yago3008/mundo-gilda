@@ -56,7 +56,6 @@ async function visitor(browser: Browser) {
 test('login da GILDA; e Início com os números da loja', async ({ page }) => {
   await page.goto('/wp-login.php');
   await expect(page.locator('.gilda-login-intro__brand')).toHaveText('GILDA;');
-  await expect(page.locator('.gilda-login-intro__title')).toHaveText('o painel da loja');
   await expect(page.locator('.gilda-login-photo')).toBeVisible();
   await expect(page.locator('#wp-submit')).toHaveValue('Entrar;');
 

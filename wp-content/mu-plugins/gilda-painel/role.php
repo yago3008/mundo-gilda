@@ -83,7 +83,7 @@ add_filter(
 );
 add_filter(
 	'editable_roles',
-	static fn( $roles ) => gilda_is_owner() ? array_intersect_key( $roles, array( 'customer' => true ) ) : $roles
+	static fn( $roles ) => gilda_is_owner_role() ? array_intersect_key( $roles, array( 'customer' => true ) ) : $roles
 );
 add_filter(
 	'map_meta_cap',
@@ -92,7 +92,7 @@ add_filter(
 			return $caps;
 		}
 		$user = get_userdata( $user_id );
-		if ( ! $user || ! gilda_is_owner( $user ) || (int) $args[0] === (int) $user_id ) {
+		if ( ! $user || ! gilda_is_owner_role( $user ) || (int) $args[0] === (int) $user_id ) {
 			return $caps;
 		}
 		$target = get_userdata( (int) $args[0] );
@@ -105,8 +105,24 @@ add_filter(
 	4
 );
 
-/** A pessoa logada é dona da loja (e não administradora)? */
+/**
+ * A pessoa logada vê o painel como as donas? A dona (e não administradora), ou o administrador que escolheu
+ * "Painel GILDA;" na tela de escolha (escolha.php): menu enxuto, visual e telas das donas, até ele trocar de
+ * painel. Só tira coisas da vista: o administrador continua com todas as permissões.
+ */
 function gilda_is_owner( $user = null ): bool {
+	$user = $user ? $user : wp_get_current_user();
+	if ( ! $user instanceof WP_User || ! $user->exists() ) {
+		return false;
+	}
+	if ( user_can( $user, 'manage_options' ) ) {
+		return 'dona' === get_user_meta( $user->ID, 'gilda_admin_modo', true ) && user_can( $user, 'gilda_painel' );
+	}
+	return in_array( GILDA_OWNER_ROLE, (array) $user->roles, true );
+}
+
+/** Tem a função de dona (e não é administradora)? Para limites de permissão, que o modo dona não muda. */
+function gilda_is_owner_role( $user = null ): bool {
 	$user = $user ? $user : wp_get_current_user();
 	return $user instanceof WP_User && in_array( GILDA_OWNER_ROLE, (array) $user->roles, true ) && ! user_can( $user, 'manage_options' );
 }
