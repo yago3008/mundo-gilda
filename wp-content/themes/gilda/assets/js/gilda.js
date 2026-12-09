@@ -140,12 +140,45 @@
 		const behavior = reduceMotion ? 'auto' : 'smooth';
 		const max = () => track.scrollWidth - track.clientWidth - 2;
 
+		// Infinito: no fim, a primeira peça passa para o final (e no começo, a última para o início) sem a
+		// lista pular, e a rolagem segue para o mesmo lado em vez de voltar ao começo.
+		// Salto sem animação (o CSS da lista tem rolagem suave e "encaixe", que desfariam o salto).
+		const jump = ( left ) => {
+			track.style.scrollSnapType = 'none';
+			track.style.scrollBehavior = 'auto';
+			track.scrollLeft = left;
+		};
+		const glide = ( delta ) => {
+			const from = track.scrollLeft;
+			requestAnimationFrame( () => {
+				track.style.scrollSnapType = '';
+				track.style.scrollBehavior = '';
+				track.scrollTo( { left: from + delta, behavior } );
+			} );
+		};
 		$( '.gilda-arrow--next', controls ).addEventListener( 'click', () => {
-			// Cyclic: from the end go back to the start.
-			track.scrollTo( { left: track.scrollLeft >= max() ? 0 : track.scrollLeft + step(), behavior } );
+			if ( max() <= 0 ) {
+				return;
+			}
+			const size = step();
+			if ( track.scrollLeft >= max() ) {
+				const from = track.scrollLeft;
+				track.appendChild( track.firstElementChild );
+				jump( from - size );
+			}
+			glide( size );
 		} );
 		$( '.gilda-arrow--prev', controls ).addEventListener( 'click', () => {
-			track.scrollTo( { left: track.scrollLeft <= 2 ? track.scrollWidth : track.scrollLeft - step(), behavior } );
+			if ( max() <= 0 ) {
+				return;
+			}
+			const size = step();
+			if ( track.scrollLeft <= 2 ) {
+				const from = track.scrollLeft;
+				track.prepend( track.lastElementChild );
+				jump( from + size );
+			}
+			glide( -size );
 		} );
 		track.addEventListener( 'keydown', ( e ) => {
 			if ( 'ArrowRight' === e.key ) {
