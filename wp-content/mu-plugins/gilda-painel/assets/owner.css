@@ -432,6 +432,8 @@ body.gilda-owner #woocommerce-order-actions button.save_order { font-size: 16px;
 body.gilda-owner #woocommerce-order-notes .note_content,
 body.gilda-owner #woocommerce-order-notes .note_content p,
 body.gilda-owner #woocommerce-order-notes .meta { font-size: 15px; }
+/* Histórico de observações com altura fixa e rolagem própria (pedido com muitas notas não estica a tela sem fim) */
+body.gilda-owner #woocommerce-order-notes ul.order_notes { max-height: min(460px, 55vh); overflow-y: auto; overscroll-behavior: contain; padding-right: 6px; scrollbar-gutter: stable; }
 
 /* ---------- Peças (lista) ---------- */
 body.gilda-owner #filter-by-created-via,
