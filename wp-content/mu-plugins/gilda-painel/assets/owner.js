@@ -992,3 +992,29 @@
 		setTimeout( function () { target.classList.remove( 'gilda-flash' ); }, 2400 );
 	} );
 }() );
+
+/*
+ * Menu lateral no celular: o WordPress (common.js, modo "responsivo" até 782px) usa o primeiro toque em
+ * um item com submenu (Pedidos, Peças, Categorias e cores) para abrir o submenu, e cancela a navegação.
+ * No painel da GILDA; os submenus dos outros itens ficam escondidos de propósito (owner.css), então o
+ * toque parecia não fazer nada. Aqui o toque vai direto para a página, como no computador; lá, o
+ * submenu do item atual aparece aberto embaixo dele.
+ */
+( function () {
+	'use strict';
+
+	document.addEventListener(
+		'click',
+		function ( e ) {
+			if ( window.innerWidth > 782 || ! e.target.closest ) {
+				return;
+			}
+			var link = e.target.closest( '#adminmenu li.wp-has-submenu > a.menu-top' );
+			if ( link && link.getAttribute( 'href' ) ) {
+				// Para antes de chegar ao #adminmenu (onde o WordPress cancela o clique); o link segue normal.
+				e.stopPropagation();
+			}
+		},
+		true
+	);
+}() );
