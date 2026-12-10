@@ -25,15 +25,18 @@ function gilda_painel_kpis(): array {
 		$kpis['to_ship'] = (int) wc_orders_count( 'processing' );
 	}
 	if ( function_exists( 'wc_get_orders' ) ) {
+		// Só pedidos: o estorno também é gravado como "concluído" e entrava aqui com valor negativo.
+		// O que já foi estornado de um pedido que continua pago sai do total.
 		$orders = wc_get_orders(
 			array(
+				'type'         => 'shop_order',
 				'status'       => gilda_paid_statuses(),
 				'date_created' => '>' . ( time() - 7 * DAY_IN_SECONDS ),
 				'limit'        => -1,
 			)
 		);
 		foreach ( $orders as $order ) {
-			$kpis['week_total'] += (float) $order->get_total();
+			$kpis['week_total'] += max( 0, (float) $order->get_total() - (float) $order->get_total_refunded() );
 		}
 		$kpis['week_count'] = count( $orders );
 	}
@@ -178,7 +181,7 @@ function gilda_painel_screen(): void {
 	$user     = wp_get_current_user();
 	$name     = $user->first_name ? $user->first_name : $user->display_name;
 	$kpis     = gilda_painel_kpis();
-	$orders   = function_exists( 'wc_get_orders' ) ? wc_get_orders( array( 'status' => 'processing', 'limit' => 6, 'orderby' => 'date', 'order' => 'DESC' ) ) : array();
+	$orders   = function_exists( 'wc_get_orders' ) ? wc_get_orders( array( 'type' => 'shop_order', 'status' => 'processing', 'limit' => 6, 'orderby' => 'date', 'order' => 'DESC' ) ) : array();
 	$low_all  = gilda_low_stock_items();
 	$low      = array_slice( $low_all, 0, 10 );
 	$chapters = function_exists( 'gilda_chapters' ) ? count( gilda_chapters() ) : 0;
@@ -203,19 +206,19 @@ function gilda_painel_screen(): void {
 				<span class="gilda-eyebrow">Para separar e enviar</span>
 				<span class="gilda-kpi__value"><?php echo (int) $kpis['to_ship']; ?></span>
 				<span class="gilda-kpi__note">pedidos pagos esperando envio</span>
-				<span class="gilda-kpi__go" aria-hidden="true">Ver pedidos →</span>
+				<span class="gilda-kpi__go" aria-hidden="true">Ver pedidos&nbsp;→</span>
 			</a>
 			<a class="gilda-kpi" href="<?php echo esc_url( admin_url( gilda_orders_menu_slug() ) ); ?>" data-kpi="week">
 				<span class="gilda-eyebrow">Vendas da semana</span>
-				<span class="gilda-kpi__value"><?php echo esc_html( gilda_money( $kpis['week_total'] ) ); ?></span>
+				<span class="gilda-kpi__value gilda-kpi__value--money"><?php echo esc_html( gilda_money( $kpis['week_total'] ) ); ?></span>
 				<span class="gilda-kpi__note"><?php echo esc_html( sprintf( _n( '%d pedido', '%d pedidos', $kpis['week_count'], 'gilda' ), $kpis['week_count'] ) ); ?> nos últimos 7 dias</span>
-				<span class="gilda-kpi__go" aria-hidden="true">Todos os pedidos →</span>
+				<span class="gilda-kpi__go" aria-hidden="true">Todos os pedidos&nbsp;→</span>
 			</a>
 			<a class="gilda-kpi" href="#gilda-lowstock" data-kpi="low-stock">
 				<span class="gilda-eyebrow">Acabando</span>
 				<span class="gilda-kpi__value"><?php echo (int) $kpis['low_stock']; ?></span>
 				<span class="gilda-kpi__note">combinações com 1 ou 2 peças</span>
-				<span class="gilda-kpi__go" aria-hidden="true">Ver quais →</span>
+				<span class="gilda-kpi__go" aria-hidden="true">Ver quais&nbsp;→</span>
 			</a>
 			<?php if ( $alerts ) : ?>
 				<a class="gilda-kpi" href="<?php echo esc_url( $alerts ); ?>" data-kpi="alerts">
@@ -226,7 +229,7 @@ function gilda_painel_screen(): void {
 				<span class="gilda-kpi__value"><?php echo (int) $kpis['alerts']; ?></span>
 				<span class="gilda-kpi__note">clientes esperando peças voltarem</span>
 				<?php if ( $alerts ) : ?>
-					<span class="gilda-kpi__go" aria-hidden="true">Ver quem pediu →</span>
+					<span class="gilda-kpi__go" aria-hidden="true">Ver quem pediu&nbsp;→</span>
 				</a>
 			<?php else : ?>
 				</div>

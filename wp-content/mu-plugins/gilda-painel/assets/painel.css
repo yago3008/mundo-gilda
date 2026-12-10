@@ -341,10 +341,12 @@ button.gilda-link { background: none; border: 0; cursor: pointer; padding: 0; }
 .gilda-orders__main strong { overflow-wrap: anywhere; }
 @media (max-width: 600px) {
 	.gilda-home .gilda-page-head--split .gilda-actions { flex-direction: row; width: 100%; }
-	.gilda-home .gilda-page-head--split .gilda-actions .gilda-btn { flex: 1 1 140px; padding: 0 12px; }
+	.gilda-home .gilda-page-head--split .gilda-actions .gilda-btn { flex: 1 1 140px; padding: 0 10px; white-space: nowrap; }
 	.gilda-kpis { gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.gilda-kpi { padding: 16px; }
 	.gilda-kpi__value { font-size: 34px; white-space: nowrap; }
+	/* Valor em reais é mais comprido que os números: diminui com a tela para caber no cartão (antes vazava). */
+	.gilda-kpi__value--money { font-size: clamp(18px, 5.6vw, 34px); }
 
 	.gilda-kpi__note { font-size: 15px; }
 	.gilda-kpis .gilda-eyebrow { font-size: 13px; letter-spacing: 1px; }
@@ -360,4 +362,9 @@ button.gilda-link { background: none; border: 0; cursor: pointer; padding: 0; }
 	.gilda-orders__list .gilda-tag { grid-column: 3; justify-self: end; }
 	.gilda-orders .gilda-card__head { flex-wrap: wrap; gap: 8px; }
 	.gilda-orders__list { margin: 0 -28px; }
+}
+
+/* Celular estreito (360px): "Novo capítulo" e "+ Nova peça" numa linha só, sem quebrar o texto. */
+@media (max-width: 400px) {
+	.gilda-home .gilda-page-head--split .gilda-actions .gilda-btn { font-size: 13px; letter-spacing: .06em; }
 }
