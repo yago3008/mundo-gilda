@@ -1088,11 +1088,7 @@
 		summary.setAttribute( 'aria-label', 'Resumo do pedido e pagamento' );
 		orderHeading.before( summary );
 		summary.append( orderHeading, orderReview );
-		const itemCount = $$( '.cart_item .product-quantity', orderReview ).reduce( ( total, quantity ) => {
-			const match = quantity.textContent.match( /[×x]\s*(\d+)/i );
-			return total + ( match ? Number( match[ 1 ] ) : 1 );
-		}, 0 );
-		orderHeading.textContent = `Resumo do pedido (${ itemCount } ${ 1 === itemCount ? 'item' : 'itens' })`;
+		orderHeading.textContent = 'Resumo do pedido';
 		// Celular, etapa Pagamento: as peças ficam recolhidas (o frete e o pagamento sobem); "Ver peças" abre.
 		const itemsToggle = document.createElement( 'button' );
 		itemsToggle.type = 'button';
@@ -1357,8 +1353,7 @@
 		paymentSection.dataset.checkoutStep = '2';
 		paymentSection.innerHTML = '<h2>Pagamento</h2>'
 			+ '<div class="gilda-checkout-review__item"><h3 class="gilda-checkout-review__label">Cliente</h3><p class="gilda-checkout-review__text" data-review="cliente"></p><button type="button" class="gilda-checkout-review__edit" data-review-step="0">Alterar<span class="screen-reader-text"> dados do cliente</span></button></div>'
-			+ '<div class="gilda-checkout-review__item"><h3 class="gilda-checkout-review__label">Entrega</h3><p class="gilda-checkout-review__text" data-review="entrega"></p><button type="button" class="gilda-checkout-review__edit" data-review-step="1">Alterar<span class="screen-reader-text"> endereço de entrega</span></button></div>'
-			+ '<p class="gilda-checkout-review__hint">Confira o frete e escolha como pagar.</p>';
+			+ '<div class="gilda-checkout-review__item"><h3 class="gilda-checkout-review__label">Entrega</h3><p class="gilda-checkout-review__text" data-review="entrega"></p><button type="button" class="gilda-checkout-review__edit" data-review-step="1">Alterar<span class="screen-reader-text"> endereço de entrega</span></button></div>';
 		const reviewValue = ( name ) => String( $( `[name="billing_${ name }"]`, form )?.value || '' ).trim();
 		const fillReview = () => {
 			// Primeira linha sempre; o resto (telefone, e-mail, bairro…) some no celular para o pagamento subir.

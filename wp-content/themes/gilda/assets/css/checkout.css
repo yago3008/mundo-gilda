@@ -37,7 +37,6 @@
 	text-decoration: underline;
 	text-underline-offset: 3px;
 }
-.woocommerce-checkout .gilda-checkout-review__hint { color: var(--gilda-ink-soft); font-size: 14px; grid-column: 1 / -1; margin: 4px 0 0; }
 
 /* Celular/tablet (resumo embaixo): resumo, frete, pagamento e "Finalizar" só na etapa Pagamento.
  * Assim cada etapa cabe na tela e ninguém precisa rolar até o fim para finalizar. */
@@ -47,7 +46,6 @@
 	.woocommerce-checkout form.checkout[data-checkout-step="2"] #customer_details { padding-bottom: 8px !important; }
 }
 @media (min-width: 1024px) {
-	.woocommerce-checkout .gilda-checkout-review__hint::after { content: " (ao lado)"; }
 	.woocommerce-checkout .gilda-checkout-items-toggle { display: none; }
 }
 
@@ -102,10 +100,9 @@
 	/* A barra não cobre o fim da página. */
 	.woocommerce-checkout form.checkout[data-checkout-step="2"] { padding-bottom: 76px; }
 
-	/* Etapa Pagamento mais curta: só a primeira linha de cada item, sem "Voltar" (cada item tem "Alterar"),
-	   sem a frase de dica e com o cupom recolhido atrás de "Tem cupom?". */
+	/* Etapa Pagamento mais curta: só a primeira linha de cada item, sem "Voltar" (cada item tem "Alterar")
+	   e com o cupom recolhido atrás de "Tem cupom?". */
 	.woocommerce-checkout .gilda-checkout-review__more,
-	.woocommerce-checkout .gilda-checkout-review__hint { display: none; }
 	.woocommerce-checkout .gilda-checkout-review__item { padding: 10px 14px; }
 	.woocommerce-checkout .gilda-checkout-review > h2 { margin-bottom: 4px !important; }
 	.woocommerce-checkout form.checkout[data-checkout-step="2"] .gilda-checkout-step-actions { display: none; }
