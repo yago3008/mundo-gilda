@@ -40,8 +40,7 @@ do_action( 'woocommerce_before_edit_account_form' );
 	</p>
 	<p class="woocommerce-form-row woocommerce-form-row--first form-row form-row-first">
 		<label for="account_cpf"><?php esc_html_e( 'CPF', 'gilda' ); ?></label>
-		<input type="text" class="woocommerce-Input woocommerce-Input--text input-text gilda-cpf-input" name="account_cpf" id="account_cpf" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="000.000.000-00" value="<?php echo esc_attr( function_exists( 'gilda_cpf_do_usuario' ) ? gilda_cpf_do_usuario( $user->ID ) : '' ); ?>" aria-describedby="account_cpf_description" />
-		<span id="account_cpf_description"><em><?php esc_html_e( 'Vai na nota da entrega dos Correios. Com ele aqui, o checkout já vem preenchido.', 'gilda' ); ?></em></span>
+		<input type="text" class="woocommerce-Input woocommerce-Input--text input-text gilda-cpf-input" name="account_cpf" id="account_cpf" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="000.000.000-00" value="<?php echo esc_attr( function_exists( 'gilda_cpf_do_usuario' ) ? gilda_cpf_do_usuario( $user->ID ) : '' ); ?>" />
 	</p>
 	<div class="clear"></div>
 	</fieldset>
@@ -55,8 +54,7 @@ do_action( 'woocommerce_before_edit_account_form' );
 
 	<p class="woocommerce-form-row woocommerce-form-row--last form-row form-row-last">
 		<label for="account_phone"><?php esc_html_e( 'Telefone para contato', 'gilda' ); ?></label>
-		<input type="tel" class="woocommerce-Input woocommerce-Input--text input-text gilda-phone-input" name="account_phone" id="account_phone" autocomplete="tel-national" inputmode="tel" placeholder="(41) 99999-9999" maxlength="16" value="<?php echo esc_attr( gilda_account_format_phone( $gilda_phone ) ); ?>" aria-describedby="account_phone_description" />
-		<span id="account_phone_description"><em><?php esc_html_e( 'Usamos só para falar com você sobre os seus pedidos.', 'gilda' ); ?></em></span>
+		<input type="tel" class="woocommerce-Input woocommerce-Input--text input-text gilda-phone-input" name="account_phone" id="account_phone" autocomplete="tel-national" inputmode="tel" placeholder="(41) 99999-9999" maxlength="16" value="<?php echo esc_attr( gilda_account_format_phone( $gilda_phone ) ); ?>" />
 	</p>
 	<div class="clear"></div>
 	</fieldset>
