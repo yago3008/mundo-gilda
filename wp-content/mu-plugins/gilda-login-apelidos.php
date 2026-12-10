@@ -29,7 +29,9 @@ function gilda_login_apelido_usuario( string $login ): ?WP_User {
 }
 
 // Entrar (painel, wp-login e Minha conta): o e-mail extra vira o usuário da conta e segue o caminho normal
-// da senha. Roda antes do login por e-mail do WordPress (20) e da trava de tentativas (30, gilda-hardening).
+// da senha. Roda depois do login por e-mail do WordPress (20), que não conhece o e-mail extra e responde
+// "e-mail desconhecido" (antes, com a senha errada, era essa a mensagem que ficava), e antes da trava de
+// tentativas (30, gilda-hardening). Com a senha errada a mensagem agora é a de senha incorreta.
 add_filter(
 	'authenticate',
 	static function ( $user, $username, $password ) {
@@ -42,7 +44,7 @@ add_filter(
 		}
 		return wp_authenticate_username_password( null, $dono->user_login, $password );
 	},
-	19,
+	21,
 	3
 );
 
