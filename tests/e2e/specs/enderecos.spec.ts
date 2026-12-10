@@ -2,7 +2,7 @@ import { test, expect, type Locator, type Page } from '@playwright/test';
 import { AdminApi } from '../helpers/admin';
 import { checkoutData, strongPassword, uniqueEmail } from '../helpers/env';
 import { deleteMessagesTo } from '../helpers/mailpit';
-import { PRODUCT_SLUG, PRODUCT_URL, buyNowByUrl, choosePaymentAndPlaceOrder, pickInStockVariation, waitForCheckout, type Variation } from '../helpers/shop';
+import { CUSTOMER_PASSWORD, PRODUCT_SLUG, PRODUCT_URL, buyNowByUrl, choosePaymentAndPlaceOrder, pickInStockVariation, waitForCheckout, type Variation } from '../helpers/shop';
 
 // Checkout o mais simples possível para quem tem conta:
 // - cadastro com CPF (gilda-account-fields), telefone em Detalhes da conta;
@@ -334,6 +334,9 @@ test('visitante: CPF com dígitos errados não passa da etapa Cliente', async ({
   await cpf.fill('');
   await cpf.pressSequentially(checkoutData.cpf.replace(/\D/g, ''));
   await expect(page.getByText('Confira o CPF: os números não batem.')).toBeHidden();
+  // Sem login, a conta nasce aqui: senha e confirmação também são da etapa Cliente.
+  await page.locator('#account_password').fill(CUSTOMER_PASSWORD);
+  await page.locator('#account_password_confirm').fill(CUSTOMER_PASSWORD);
   await page.getByRole('button', { name: /^continuar$/i }).click();
   await expect(page.getByRole('heading', { name: 'Endereço de entrega' })).toBeVisible();
 });

@@ -121,6 +121,24 @@ export interface AddressCheck {
   city: string;
 }
 
+/** Senha da conta que o checkout cria para cada compradora de teste (só existe no ambiente local). */
+export const CUSTOMER_PASSWORD = 'compra-teste-123';
+
+/**
+ * Entra pelo "Já é cliente? Entrar" do topo do checkout com a conta criada numa compra anterior
+ * (a mesma senha que fillCheckout usa) e volta ao checkout já logada.
+ */
+export async function loginAtCheckout(page: Page, email: string): Promise<void> {
+  await page.locator('a.showlogin').first().click();
+  const login = page.locator('form.login');
+  await expect(login).toBeVisible();
+  await login.locator('#username').fill(email);
+  await login.locator('#password').fill(CUSTOMER_PASSWORD);
+  await Promise.all([page.waitForLoadState('load'), login.getByRole('button', { name: /entrar/i }).click()]);
+  await waitForCheckout(page);
+  await expect(page.locator('#account_password')).toHaveCount(0);
+}
+
 /**
  * Preenche o checkout. O tema divide em etapas ("Cliente" → Continuar → "Entrega"); campos da etapa
  * escondida somem da árvore de acessibilidade, então cada etapa é preenchida e conferida antes de seguir.
@@ -138,6 +156,12 @@ export async function fillCheckout(page: Page, email: string): Promise<AddressCh
   await waitIdle(page);
   for (const [input, value, masked] of customerFields) {
     await fillVerified(input, value, { masked });
+  }
+  // Sem login, a conta é criada no checkout: senha e confirmação na etapa Cliente.
+  const password = page.locator('#account_password');
+  if (await password.isVisible()) {
+    await password.fill(CUSTOMER_PASSWORD);
+    await page.locator('#account_password_confirm').fill(CUSTOMER_PASSWORD);
   }
   const next = page.getByRole('button', { name: /^continuar$/i });
   if (await next.isVisible()) {

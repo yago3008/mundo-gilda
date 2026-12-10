@@ -13,6 +13,8 @@ import {
   cartItems,
   choosePaymentAndPlaceOrder,
   fillCheckout,
+  loginAtCheckout,
+  goToPaymentStep,
   pickInStockVariation,
   selectVariation,
   shippingOptions,
@@ -126,7 +128,9 @@ test('cupom de primeira compra é recusado na segunda compra do mesmo e-mail', a
   test.skip(!orderNumbers.length, 'depende da primeira compra');
   await buyNowByUrl(page, variation.variation_id);
   await waitForCheckout(page);
-  await fillCheckout(page, email);
+  // A primeira compra criou a conta: a segunda entra com ela.
+  await loginAtCheckout(page, email);
+  await goToPaymentStep(page); // logada com tudo da conta, o checkout já abre no Pagamento
   await shippingOptions(page);
 
   // O WooCommerce também escreve o texto no formulário de cupom original (escondido): só o visível conta.

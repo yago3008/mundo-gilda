@@ -62,3 +62,20 @@ add_filter(
 	10,
 	3
 );
+
+/*
+ * Cliente logada (toda compra agora cria conta, gilda-checkout-senha.php): o limite de 1 uso por pessoa do
+ * próprio WooCommerce recusa antes, com "Limite de uso do cupom foi alcançado". Mesma recusa, mesmo texto.
+ */
+add_filter(
+	'woocommerce_coupon_error',
+	static function ( $err, $err_code, $coupon ) {
+		$limite = array( WC_Coupon::E_WC_COUPON_USAGE_LIMIT_REACHED, WC_Coupon::E_WC_COUPON_USAGE_LIMIT_COUPON_STUCK, WC_Coupon::E_WC_COUPON_USAGE_LIMIT_COUPON_STUCK_GUEST );
+		if ( $coupon instanceof WC_Coupon && in_array( (int) $err_code, $limite, true ) && 'yes' === $coupon->get_meta( '_gilda_first_purchase_only' ) ) {
+			return esc_html__( 'Este cupom é válido apenas na primeira compra.', 'gilda' );
+		}
+		return $err;
+	},
+	10,
+	3
+);

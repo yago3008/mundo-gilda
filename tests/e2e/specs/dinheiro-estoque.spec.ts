@@ -4,7 +4,7 @@ import { test, expect, type Browser, type Page } from '@playwright/test';
 import { AdminApi } from '../helpers/admin';
 import { admin, strongPassword, uniqueEmail } from '../helpers/env';
 import { deleteMessages, deleteMessagesTo, searchMessages, waitForMessage } from '../helpers/mailpit';
-import { applyCoupon, brl, buyNowByUrl, choosePaymentAndPlaceOrder, fillCheckout, readVariations, selectVariation, shippingOptions, waitForCheckout } from '../helpers/shop';
+import { applyCoupon, brl, buyNowByUrl, choosePaymentAndPlaceOrder, fillCheckout, loginAtCheckout, goToPaymentStep, readVariations, selectVariation, shippingOptions, waitForCheckout } from '../helpers/shop';
 import { createPiece, loginAsOwner, runCron } from '../helpers/painel';
 
 /**
@@ -357,7 +357,8 @@ test('cupom novo da dona: "só na primeira compra", Promoção em destaque na fa
   const second = await visitor(browser);
   await buyNowByUrl(second.page, inStock.variation_id);
   await waitForCheckout(second.page);
-  await fillCheckout(second.page, couponBuyer);
+  await loginAtCheckout(second.page, couponBuyer); // a primeira compra criou a conta
+  await goToPaymentStep(second.page); // logada, os dados vêm da conta
   await shippingOptions(second.page);
   const refusal = second.page.getByText(/v[áa]lido apenas na primeira compra/i).filter({ visible: true }).first();
   await applyCoupon(second.page, couponCode);

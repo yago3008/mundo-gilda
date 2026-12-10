@@ -114,3 +114,9 @@
 @media (min-width: 1024px) {
 	.woocommerce-checkout .gilda-checkout-coupon-toggle { display: none; }
 }
+
+/* Conta nova no checkout (gilda-checkout-senha.php): título, dica e erro ocupam a linha inteira; as duas senhas lado a lado. */
+.woocommerce-checkout .gilda-checkout-fields-section .gilda-checkout-account-heading { border-top: 1px solid var(--gilda-line, rgba(0,0,0,.12)); color: var(--gilda-ink) !important; font: 500 17px/1.3 var(--gilda-sans) !important; grid-column: 1 / -1; letter-spacing: 0 !important; margin: 8px 0 0 !important; padding-top: 18px; text-transform: none !important; }
+.woocommerce-checkout .gilda-checkout-fields-section .gilda-checkout-account-hint { color: var(--gilda-ink-soft); font: 400 14px/1.5 var(--gilda-sans); grid-column: 1 / -1; margin: -6px 0 0; }
+.woocommerce-checkout .gilda-checkout-fields-section .gilda-checkout-account-hint a { color: inherit; text-decoration: underline; }
+.woocommerce-checkout .gilda-checkout-fields-section > .gilda-checkout-field-error { grid-column: 1 / -1; margin-top: -6px; }

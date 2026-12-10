@@ -1154,6 +1154,28 @@
 		addField( customerSection, 'billing_last_name_field', 'half' );
 		addField( customerSection, 'billing_phone_field' );
 		addMatchingField( customerSection, /cpf|documento/i );
+		/*
+		 * Quem não está logada cria a conta aqui (gilda-checkout-senha.php): senha e confirmação entram na
+		 * etapa Cliente. Fora daqui eles sumiam no replaceChildren lá embaixo.
+		 */
+		const accountRows = $$( '.woocommerce-account-fields .form-row', customer );
+		if ( accountRows.length ) {
+			const accountHeading = document.createElement( 'h3' );
+			accountHeading.className = 'gilda-checkout-account-heading';
+			accountHeading.textContent = 'Sua conta na GILDA;';
+			const accountHint = document.createElement( 'p' );
+			accountHint.className = 'gilda-checkout-account-hint';
+			accountHint.innerHTML = 'Crie uma senha (pelo menos 6 caracteres) para acompanhar o pedido e comprar de novo sem digitar tudo. Já tem conta? <a href="#" class="showlogin">Entre aqui</a>.';
+			customerSection.append( accountHeading, accountHint );
+			// O formulário de login abre lá no topo: leva a tela até ele.
+			$( '.showlogin', accountHint ).addEventListener( 'click', () => {
+				window.setTimeout( () => $( 'form.login' )?.scrollIntoView( { behavior: 'smooth', block: 'start' } ), 450 );
+			} );
+			accountRows.forEach( ( row ) => {
+				row.classList.add( 'gilda-checkout-field--half' );
+				customerSection.append( row );
+			} );
+		}
 		addField( deliverySection, 'billing_country_field' );
 		addField( deliverySection, 'billing_postcode_field' );
 		addField( deliverySection, 'billing_address_1_field', 'half' );
@@ -1464,10 +1486,56 @@
 			cpfInput.addEventListener( 'blur', () => checkCpf( true ) );
 			checkCpf( false );
 		}
+		/*
+		 * Senha da conta nova: mínimo de caracteres e as duas iguais, conferidos no "Continuar" (o servidor
+		 * confere de novo). Mesmo esquema do CPF: setCustomValidity + mensagem embaixo do campo.
+		 */
+		const passInput = $( 'input[name="account_password"]', form );
+		const passConfirm = $( 'input[name="account_password_confirm"]', form );
+		const passError = document.createElement( 'p' );
+		passError.className = 'gilda-checkout-field-error';
+		passError.id = 'gilda-checkout-pass-error';
+		passError.hidden = true;
+		const checkPass = ( show ) => {
+			if ( ! passInput || ! passConfirm ) {
+				return true;
+			}
+			const min = Number( passInput.getAttribute( 'minlength' ) ) || 6;
+			let message = '';
+			if ( passInput.value && passInput.value.length < min ) {
+				message = `A senha precisa ter pelo menos ${ min } caracteres.`;
+				passInput.setCustomValidity( message );
+			} else {
+				passInput.setCustomValidity( '' );
+			}
+			const mismatch = !! passConfirm.value && passConfirm.value !== passInput.value;
+			passConfirm.setCustomValidity( mismatch ? 'As duas senhas não estão iguais.' : '' );
+			if ( ! message && mismatch ) {
+				message = 'As duas senhas não estão iguais.';
+			}
+			if ( show || ! message ) {
+				passError.hidden = ! message;
+				passError.textContent = message;
+				passInput.closest( '.form-row' )?.classList.toggle( 'woocommerce-invalid', !! passInput.validationMessage );
+				passConfirm.closest( '.form-row' )?.classList.toggle( 'woocommerce-invalid', mismatch );
+			}
+			return ! message;
+		};
+		if ( passInput && passConfirm ) {
+			passConfirm.closest( '.form-row' )?.after( passError );
+			passConfirm.setAttribute( 'aria-describedby', passError.id );
+			[ passInput, passConfirm ].forEach( ( input ) => {
+				input.addEventListener( 'input', () => checkPass( ! passError.hidden ) );
+				input.addEventListener( 'blur', () => checkPass( true ) );
+			} );
+		}
 		const showMissing = ( missingRow ) => {
 			missingRow.classList.add( 'woocommerce-invalid' );
 			if ( cpfInput && missingRow.contains( cpfInput ) ) {
 				checkCpf( true );
+			}
+			if ( passInput && ( missingRow.contains( passInput ) || missingRow.contains( passConfirm ) ) ) {
+				checkPass( true );
 			}
 			const select2 = $( '.select2-selection', missingRow );
 			( $( 'input:not([type="hidden"]), select, textarea', missingRow ) || select2 )?.focus();
