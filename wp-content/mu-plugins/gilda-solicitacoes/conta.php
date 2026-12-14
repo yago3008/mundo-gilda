@@ -35,6 +35,14 @@ add_filter(
 	2
 );
 
+/** Nome da situação para a cliente: o cancelamento pedido aparece "em análise". */
+function gilda_sol_estado_label_cliente( array $sol ): string {
+	if ( 'cancelamento' === $sol['tipo'] && 'pendente' === ( $sol['estado'] ?? '' ) ) {
+		return __( 'Cancelamento em análise', 'gilda' );
+	}
+	return gilda_sol_estado_label( $sol );
+}
+
 // Lista de pedidos: a situação da solicitação embaixo do status.
 add_action(
 	'woocommerce_my_account_my_orders_column_order-status',
@@ -45,7 +53,7 @@ add_action(
 		echo esc_html( wc_get_order_status_name( $order->get_status() ) );
 		$sol = gilda_sol_get( $order );
 		if ( $sol && in_array( $sol['estado'], array( 'pendente', 'recebida', 'recusada' ), true ) ) {
-			echo '<span class="gilda-sol-tag gilda-sol-tag--' . esc_attr( $sol['estado'] ) . '">' . esc_html( gilda_sol_estado_label( $sol ) ) . '</span>';
+			echo '<span class="gilda-sol-tag gilda-sol-tag--' . esc_attr( $sol['estado'] ) . '">' . esc_html( gilda_sol_estado_label_cliente( $sol ) ) . '</span>';
 		}
 	}
 );
@@ -80,7 +88,7 @@ add_action(
 		wc_add_notice(
 			'devolucao' === $tipo
 				? __( 'Pedido de devolução enviado. As instruções para enviar a peça estão abaixo e no seu e-mail.', 'gilda' )
-				: __( 'Pedido de cancelamento enviado. A gente responde por e-mail.', 'gilda' )
+				: __( 'Pedido de cancelamento enviado: ele está em análise e a gente responde por e-mail.', 'gilda' )
 		);
 		wp_safe_redirect( $order->get_view_order_url() . '#gilda-solicitar' );
 		exit;
@@ -113,12 +121,12 @@ function gilda_sol_render_situacao( WC_Order $order, array $sol ): void {
 	$dev = 'devolucao' === $sol['tipo'];
 	?>
 	<section class="gilda-sol gilda-sol--<?php echo esc_attr( $sol['estado'] ); ?>" id="gilda-solicitar" aria-labelledby="gilda-sol-title">
-		<h2 class="gilda-sol__title" id="gilda-sol-title"><?php echo esc_html( gilda_sol_estado_label( $sol ) ); ?></h2>
+		<h2 class="gilda-sol__title" id="gilda-sol-title"><?php echo esc_html( gilda_sol_estado_label_cliente( $sol ) ); ?></h2>
 		<?php
 		switch ( $sol['estado'] ) {
 			case 'pendente':
 				if ( ! $dev ) {
-					echo '<p>' . esc_html( sprintf( 'Você pediu o cancelamento em %s. A gente confere se o pacote ainda não saiu e responde por e-mail.', gilda_sol_data( (int) $sol['criada'] ) ) ) . '</p>';
+					echo '<p>' . esc_html( sprintf( 'Você pediu o cancelamento em %s e ele está em análise. A gente confere se o pacote ainda não saiu do ateliê: aprovado, devolvemos o valor inteiro (peças e frete) pela mesma forma de pagamento e avisamos por e-mail.', gilda_sol_data( (int) $sol['criada'] ) ) ) . '</p>';
 					break;
 				}
 				echo '<p>' . esc_html( sprintf( 'Você pediu a devolução em %s de:', gilda_sol_data( (int) $sol['criada'] ) ) ) . '</p>';

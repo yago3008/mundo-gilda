@@ -138,9 +138,10 @@ test('cliente pede cancelamento de pedido Processando e a dona aprova: reembolso
   await form.getByLabel(/motivo/i).fill('Comprei o tamanho errado.');
   await c.page.screenshot({ path: testInfo.outputPath('cliente-cancelar.png'), fullPage: true });
   await form.getByRole('button', { name: 'Pedir cancelamento' }).click();
-  await expect(c.page.locator('.gilda-sol__title')).toHaveText(/cancelamento solicitado/i);
+  await expect(c.page.locator('.gilda-sol__title')).toHaveText(/cancelamento em análise/i);
+  await expect(c.page.locator('#gilda-solicitar')).toContainText('devolvemos o valor inteiro');
   await expect(c.page.locator('details.gilda-sol--form')).toHaveCount(0); // não pede de novo
-  await expect((await orderRow(c.page, id)).locator('.gilda-sol-tag')).toHaveText('Cancelamento solicitado');
+  await expect((await orderRow(c.page, id)).locator('.gilda-sol-tag')).toHaveText('Cancelamento em análise');
   await c.close();
 
   await waitForMessage(customer.email, new RegExp(`Recebemos seu pedido de cancelamento #${id}`));
@@ -203,7 +204,7 @@ test('a dona recusa o cancelamento com justificativa e a cliente é avisada', as
   const c = await asCustomer(browser);
   await (await orderRow(c.page, id)).getByRole('link', { name: 'Pedir cancelamento' }).click();
   await c.page.locator('details.gilda-sol--form').getByRole('button', { name: 'Pedir cancelamento' }).click(); // sem motivo: é opcional
-  await expect(c.page.locator('.gilda-sol__title')).toHaveText(/cancelamento solicitado/i);
+  await expect(c.page.locator('.gilda-sol__title')).toHaveText(/cancelamento em análise/i);
   await c.close();
 
   const o = await asOwner(browser);
@@ -300,5 +301,30 @@ test('fora do prazo do arrependimento o botão de devolver some', async ({ brows
   await row.locator(`a[href*="/${id}/"]`).first().click();
   await expect(c.page.locator('.woocommerce-order-details, .woocommerce-customer-details').first()).toBeVisible();
   await expect(c.page.locator('details.gilda-sol--form')).toHaveCount(0);
+  await c.close();
+});
+
+test('pedido com pagamento pendente: a cliente não tem botão de cancelar direto', async ({ browser }) => {
+  // No cartão da SumUp o pedido fica pendente até a confirmação chegar; o "Cancelar" do WooCommerce cancelava
+  // um pedido já pago sem passar pela fila. Agora todo cancelamento é pedido às donas.
+  const id = await withApi(async (api) => {
+    const order = await raw(api).call<{ id: number }>('POST', '/wc/v3/orders', {
+      status: 'pending',
+      customer_id: created.customerId,
+      payment_method: 'cheque',
+      billing: { first_name: 'Bia', email: customer.email },
+      line_items: [{ product_id: created.productId, quantity: 1 }],
+    });
+    created.orders.push(order.id);
+    return order.id;
+  });
+  const c = await asCustomer(browser);
+  const row = await orderRow(c.page, id);
+  await expect(row).toBeVisible();
+  await expect(row.getByRole('link', { name: /^cancelar$/i })).toHaveCount(0);
+  await expect(row.getByRole('link', { name: 'Pedir cancelamento' })).toHaveCount(0); // não pago: nada a estornar
+  await row.locator(`a[href*="/${id}/"]`).first().click();
+  await expect(c.page.locator('.woocommerce-order-details').first()).toBeVisible();
+  await expect(c.page.getByRole('link', { name: /^cancelar$/i })).toHaveCount(0);
   await c.close();
 });

@@ -692,20 +692,6 @@ add_filter( 'woocommerce_account_menu_items', 'gilda_account_menu_items' );
  * Lista de pedidos da cliente: coluna "Peças" com as fotos do que foi comprado (até 3; com mais, 2 e "+N").
  * Cada foto leva ao pedido. Peça apagada da loja: imagem padrão do WooCommerce.
  */
-// "Cancelar" (lista de pedidos e página do pedido) volta para a lista de pedidos. O WooCommerce mandava para a
-// página inicial da conta, que aqui redireciona para "Detalhes da conta".
-add_filter(
-	'woocommerce_my_account_my_orders_actions',
-	static function ( $actions, $order ) {
-		if ( isset( $actions['cancel'] ) && $order instanceof WC_Order ) {
-			$actions['cancel']['url'] = $order->get_cancel_order_url( wc_get_account_endpoint_url( 'orders' ) );
-		}
-		return $actions;
-	},
-	10,
-	2
-);
-
 add_filter(
 	'woocommerce_account_orders_columns',
 	static function ( $columns ) {

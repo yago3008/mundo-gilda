@@ -14,8 +14,10 @@
  *   marcado Concluído; sem isso, da postagem. O número de dias é configurável na fila (mínimo 7, o da lei).
  * - Um reembolso feito pelo botão "Reembolso" do pedido, ou o pedido marcado Cancelado/Reembolsado, fecha a
  *   solicitação aberta.
+ * - A cliente não cancela nada direto (o "Cancelar" do WooCommerce foi tirado): pedido da SumUp pendente é
+ *   conferido na SumUp antes de Minha conta abrir e antes do cancelamento automático por falta de pagamento.
  *
- * Arquivos: gilda-solicitacoes/nucleo.php (regras), conta.php (Minha conta), painel.php (fila e tela do pedido),
+ * Arquivos: gilda-solicitacoes/nucleo.php (regras), conta.php (Minha conta), pagamento-pendente.php (sem cancelamento direto), painel.php (fila e tela do pedido),
  * emails.php + class-gilda-email-solicitacao.php + templates/ (e-mails, editáveis na tela "E-mails").
  */
 
@@ -30,6 +32,7 @@ const GILDA_SOL_OPEN = '_gilda_solicitacao_aberta';
 require GILDA_SOL_DIR . 'nucleo.php';
 require GILDA_SOL_DIR . 'emails.php';
 require GILDA_SOL_DIR . 'conta.php';
+require GILDA_SOL_DIR . 'pagamento-pendente.php';
 
 if ( is_admin() ) {
 	require GILDA_SOL_DIR . 'painel.php';
