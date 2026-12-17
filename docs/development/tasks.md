@@ -184,6 +184,29 @@ Data: 2026-11-26
 
 ---
 
+### TASK 2.6 — Popup da Pagina Inicial (Liga/Desliga no Painel)
+
+**Prioridade:** C
+**Descricao:** Popup na pagina inicial com uma mensagem escrita pelas donas (ex.: lancamento de capitulo, promocao, aviso de ferias ou de prazo de envio), que elas ligam e desligam no painel, sem depender de programador.
+**Criterios de Aceitacao:**
+
+- [ ] Cartao "Popup da pagina inicial" em Dados da loja, ao lado da "Faixa de avisos" (`gilda-painel/faixa.php`), com chave **Ligado/Desligado**
+- [ ] Mensagem personalizada: titulo, texto e, opcional, um botao com texto e link (ex.: "Ver capitulo")
+- [ ] Opcional: imagem do popup (escolhida na biblioteca de midia) e o cupom da "Promocao em destaque"
+- [ ] Opcional: periodo de exibicao (data de inicio e de fim): fora dele, o popup nao aparece mesmo ligado
+- [ ] Aparece so na pagina inicial, uma vez por visitante: fechou, nao volta ate a mensagem mudar (ou depois de X dias)
+- [ ] Facil de fechar: "×", tecla Esc e clique fora; nao bloqueia a navegacao nem aparece por cima do banner de cookies
+- [ ] Acessivel (foco preso no popup enquanto aberto, volta ao lugar ao fechar) e bom no celular
+- [ ] Pre-visualizacao no painel antes de ligar
+- [ ] Desligado ou sem mensagem: nada e carregado na pagina
+
+**Notas:**
+
+- Guardar "ja vi" no navegador (localStorage) e funcional, nao rastreamento; se o popup tiver formulario (ex.: e-mail para novidades), entra consentimento e a politica de privacidade (LGPD).
+- O cache do catalogo (`gilda-catalog-cache.php`) precisa ser limpo ao salvar, para a mudanca aparecer na hora.
+
+---
+
 ## EPIC 3 — CATALOGO DE PRODUTOS (PRODUTOS;)
 
 ### TASK 3.1 — Carrossel de Produtos
@@ -839,7 +862,7 @@ Data: 2026-11-26
 | Epic      | Modulo                | Total de Tasks | Must   | Should | Could |
 | --------- | --------------------- | -------------- | ------ | ------ | ----- | --- |
 | 1         | Navegacao & Estrutura | 7              | 3      | 1      | 3     |
-| 2         | Home Page             | 5              | 1      | 3      | 1     |
+| 2         | Home Page             | 6              | 1      | 3      | 2     |
 | 3         | Catalogo de Produtos  | 3              | 2      | 0      | 1     |
 | 4         | Todos os Produtos     | 6              | 2      | 4      | 0     |
 | 5         | Detalhe do Produto    | 12             | 9      | 1      | 2     |
@@ -849,4 +872,4 @@ Data: 2026-11-26
 | 9         | Capitulos             | 4              | 0      | 4      | 0     |
 | 10        | Footer                | 3              | 2      | 0      | 1     |
 | 11        | Transversais          | 7              | 3      | 3      | 0     | 1   |
-| **TOTAL** |                       | **55**         | **26** | **20** | **8** |
+| **TOTAL** |                       | **56**         | **26** | **20** | **9** |
