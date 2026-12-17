@@ -809,6 +809,31 @@ Data: 2026-11-26
 
 ---
 
+### TASK 11.7 — Tracking de Visitas, Funil e Carrinhos Abandonados
+
+**Prioridade:** S
+**Descricao:** Dar as donas uma visao de quantas pessoas entram no site, de onde vieram e onde desistem da compra: visita → peca → carrinho → checkout → compra. Incluir quem colocou no carrinho (ou comecou o checkout) e nao comprou.
+**Criterios de Aceitacao:**
+
+- [ ] Visitantes e visitas por dia/semana/mes
+- [ ] Origem das visitas: Instagram, Google (busca), anuncios da Meta, direto, outros sites e campanhas com UTM (`utm_source`, `utm_medium`, `utm_campaign`)
+- [ ] Funil com o numero de pessoas em cada etapa e a taxa de conversao
+- [ ] Pecas mais vistas x mais compradas
+- [ ] Carrinhos abandonados: o que estava no carrinho, valor, data e, quando houver (cliente logada ou e-mail ja digitado no checkout), quem era
+- [ ] Pedidos que ficaram em "Pagamento pendente" e foram cancelados sem pagar entram como abandono no checkout
+- [ ] Tela simples no painel das donas (ou um link direto para o relatorio), sem precisar abrir ferramenta tecnica
+- [ ] LGPD: nada de rastreamento antes do consentimento. Criar a categoria `analytics` ("Estatisticas") no banner (`gilda_consent_categories`, `gilda-consent.php`), subir a versao do consentimento e atualizar a politica de privacidade (`docs/legal/politica-de-privacidade.md`)
+- [ ] So conta dados em producao (mesma regra do Meta Pixel), para os testes nao sujarem os numeros
+
+**Notas:**
+
+- Ja existe: o Meta Pixel (`gilda-meta-pixel.php`) manda PageView, ViewContent, AddToCart, InitiateCheckout e Purchase, so com consentimento de marketing. Os dados ficam na Meta, nao com as donas.
+- Opcoes a decidir: Google Analytics 4 (gratuito, funil e origem prontos, precisa de consentimento), contagem propria no WordPress sem cookies, exibida no painel, ou as duas coisas.
+- O WooCommerce nao guarda carrinho de visitante depois que a sessao expira: carrinho abandonado precisa ser gravado por nos (ou por um plugin).
+- Depois, se quiserem: e-mail automatico lembrando do carrinho, so para quem aceitou receber.
+
+---
+
 ## RESUMO QUANTITATIVO
 
 | Epic      | Modulo                | Total de Tasks | Must   | Should | Could |
@@ -823,5 +848,5 @@ Data: 2026-11-26
 | 8         | Quem Cria             | 1              | 0      | 1      | 0     |
 | 9         | Capitulos             | 4              | 0      | 4      | 0     |
 | 10        | Footer                | 3              | 2      | 0      | 1     |
-| 11        | Transversais          | 6              | 3      | 2      | 0     | 1   |
-| **TOTAL** |                       | **54**         | **26** | **19** | **8** |
+| 11        | Transversais          | 7              | 3      | 3      | 0     | 1   |
+| **TOTAL** |                       | **55**         | **26** | **20** | **8** |
