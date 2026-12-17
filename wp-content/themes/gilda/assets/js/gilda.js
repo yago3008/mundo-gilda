@@ -114,7 +114,8 @@
 	/* ------------------------------------------------------------------ */
 
 	function initCarousel( root ) {
-		const track = $( '.wc-block-product-template, .wp-block-post-template', root );
+		// Listas de peças (blocos do WooCommerce) ou qualquer lista marcada com data-carousel-track (Capítulos da home).
+		const track = $( '.wc-block-product-template, .wp-block-post-template, [data-carousel-track]', root );
 		if ( ! track || root.dataset.carousel ) {
 			return;
 		}

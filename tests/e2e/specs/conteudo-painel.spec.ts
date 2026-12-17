@@ -95,6 +95,12 @@ test('capítulos: números permanentes, home com os 5 mais recentes, peças sem 
   const newest = mine[mine.length - 1].number;
   const cards = await homeCards(v.page);
   expect(cards, 'home: os 5 mais recentes, do mais antigo ao mais novo').toEqual([newest - 4, newest - 3, newest - 2, newest - 1, newest]);
+  // Mais de 3: carrossel com as setas dos Destaques; a seta anda um card.
+  const showcase = v.page.locator('.gilda-chapter-showcase');
+  const track = showcase.locator('[data-carousel-track]');
+  await expect(showcase.locator('.gilda-arrow--next')).toBeVisible();
+  await showcase.locator('.gilda-arrow--next').click();
+  await expect.poll(() => track.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
 
   // Tira o capítulo 2 do site: ninguém é renumerado.
   const ch2 = await chapterIdByName(page, 'Os filetes da borboleta');

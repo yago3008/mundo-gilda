@@ -1170,11 +1170,25 @@ select.gilda-select,
 	margin-inline: auto;
 	max-width: 1170px;
 }
-@media (min-width: 721px) and (max-width: 1100px) {
-	.gilda-chapter-showcase__grid[data-count="4"],
-	.gilda-chapter-showcase__grid[data-count="5"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* Mais de 3 capítulos: carrossel com 3 por vez e as setas dos Destaques (shop-section.php, gilda.js → initCarousel).
+   No celular, um card por vez com a ponta do próximo aparecendo. */
+.gilda-chapter-showcase__carousel { margin-inline: auto; max-width: 1170px; }
+.gilda-chapter-showcase__grid[data-carousel-track] {
+	--gilda-chapter-gap: clamp(18px, 3.5vw, 48px);
+	display: flex;
+	gap: var(--gilda-chapter-gap);
+	max-width: none;
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	scroll-behavior: smooth;
+	scroll-snap-type: x mandatory;
+	scrollbar-width: none;
 }
-.gilda-chapter-showcase__grid[data-count="5"] .gilda-chapter-card__title { font-size: clamp(16px, 1.6vw, 24px); }
+.gilda-chapter-showcase__grid[data-carousel-track]::-webkit-scrollbar { display: none; }
+.gilda-chapter-showcase__grid[data-carousel-track] > .gilda-chapter-card {
+	flex: 0 0 calc((100% - 2 * var(--gilda-chapter-gap)) / 3);
+	scroll-snap-align: start;
+}
 .gilda-chapter-card {
 	aspect-ratio: 3 / 4;
 	background: var(--gilda-linen);
@@ -1215,6 +1229,8 @@ select.gilda-select,
 .gilda-chapter-card:focus-visible { outline: 3px solid var(--gilda-terracotta); outline-offset: 4px; }
 @media (max-width: 720px) {
 	.gilda-chapter-showcase__grid { gap: 16px; grid-template-columns: 1fr; max-width: 420px; }
+	.gilda-chapter-showcase__grid[data-carousel-track] { --gilda-chapter-gap: 16px; max-width: none; }
+	.gilda-chapter-showcase__grid[data-carousel-track] > .gilda-chapter-card { flex-basis: 82%; }
 }
 @media (prefers-reduced-motion: reduce) {
 	.gilda-chapter-card__image { transition: none; }
