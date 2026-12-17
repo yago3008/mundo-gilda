@@ -857,6 +857,25 @@ Data: 2026-11-26
 
 ---
 
+### TASK 11.8 — Motivos Prontos no Cancelamento e na Devolucao
+
+**Prioridade:** C
+**Descricao:** No formulario de "Pedir cancelamento" e de "Desistir da compra / devolver" (Minha conta, `gilda-solicitacoes/conta.php`), a cliente escolhe o motivo numa lista de frases prontas, em vez de so escrever. Assim fica mais rapido para ela e as donas conseguem ver quais motivos se repetem.
+**Criterios de Aceitacao:**
+
+- [ ] Lista de motivos para escolher (botoes de opcao), separada por tipo. Sugestoes:
+  - Cancelamento: "Comprei o tamanho errado", "Comprei a cor errada", "Mudei de ideia", "Encontrei mais barato", "O prazo de entrega ficou longo", "Comprei por engano / em duplicidade", "Outro motivo"
+  - Devolucao: "O tamanho nao serviu", "A cor ou o tecido e diferente do que eu esperava", "A peca veio com defeito", "Chegou a peca errada", "Mudei de ideia", "Outro motivo"
+- [ ] "Outro motivo" abre o campo de texto livre; o campo de comentario continua disponivel para todos os motivos
+- [ ] **Devolucao no prazo do arrependimento (CDC art. 49): motivo continua opcional**, a cliente pode enviar sem escolher nada (o texto do formulario ja diz "sem precisar explicar o motivo")
+- [ ] O motivo escolhido aparece na fila "Cancelamentos e devolucoes", na tela do pedido, na nota do pedido e nos e-mails para a loja e para a cliente (hoje todos mostram o `motivo` em texto)
+- [ ] Guardar o motivo escolhido separado do comentario (ex.: `motivo_codigo` + `motivo` na meta `_gilda_solicitacao`), para dar contagem por motivo
+- [ ] As donas editam a lista de frases no painel (cartao na tela da fila, junto do prazo e das instrucoes de devolucao), com as sugestoes acima como semente
+- [ ] Opcional: contagem de motivos na fila (ex.: "Tamanho nao serviu: 5 nos ultimos 90 dias")
+- [ ] "Peca veio com defeito" / "Chegou a peca errada" avisam na fila que e caso de troca ou defeito (frete por conta da loja, sem prazo de 7 dias), nao arrependimento
+
+---
+
 ## RESUMO QUANTITATIVO
 
 | Epic      | Modulo                | Total de Tasks | Must   | Should | Could |
@@ -871,5 +890,5 @@ Data: 2026-11-26
 | 8         | Quem Cria             | 1              | 0      | 1      | 0     |
 | 9         | Capitulos             | 4              | 0      | 4      | 0     |
 | 10        | Footer                | 3              | 2      | 0      | 1     |
-| 11        | Transversais          | 7              | 3      | 3      | 0     | 1   |
-| **TOTAL** |                       | **56**         | **26** | **20** | **9** |
+| 11        | Transversais          | 8              | 3      | 3      | 1     | 1   |
+| **TOTAL** |                       | **57**         | **26** | **20** | **10** |
