@@ -3,6 +3,7 @@
  * Site em manutenção: tela da GILDA; na frente da loja.
  *
  * - Liga/desliga em Dados da loja → "Site em manutenção" (opção gilda_maintenance; desligado por padrão).
+ *   Mensagem para as clientes (opcional, ex.: férias coletivas) no lugar do texto padrão, e previsão de volta.
  * - Ligado: visitantes veem só a tela de manutenção (HTTP 503 + Retry-After, sem cache, sem indexar).
  *   As donas e o administrador logados (permissão gilda_painel) continuam vendo o site, com um selo
  *   "Modo manutenção ligado". O painel, o login, a REST, o wc-api (pagamentos/avisos da SumUp), o AJAX e
@@ -19,14 +20,23 @@ const GILDA_MAINTENANCE_OPTION = 'gilda_maintenance';
 /**
  * Configuração da manutenção.
  *
- * @return array{on:bool,back:string}
+ * @return array{on:bool,back:string,msg:string}
  */
 function gilda_maintenance(): array {
 	$value = (array) get_option( GILDA_MAINTENANCE_OPTION, array() );
 	return array(
 		'on'   => ! empty( $value['on'] ),
 		'back' => (string) ( $value['back'] ?? '' ),
+		'msg'  => (string) ( $value['msg'] ?? '' ),
 	);
+}
+
+/** Limite da mensagem para as clientes (cabe na tela sem empurrar os botões para longe). */
+const GILDA_MAINTENANCE_MSG_CHARS = 400;
+
+/** Texto da tela quando as donas não escrevem uma mensagem. */
+function gilda_maintenance_default_msg(): string {
+	return 'O site da GILDA; está passando por um ajuste e volta em breve. Enquanto isso, a gente segue atendendo pelo WhatsApp e pelo Instagram.';
 }
 
 /* ---------- Na frente do site ---------- */
@@ -187,8 +197,10 @@ h1 span { color: var(--terra); font-style: normal; font-weight: 400; }
 		</span>
 		<p class="m__eyebrow">Site em manutenção</p>
 		<h1 id="m-title">estamos ajustando a costura<span>;</span></h1>
-		<p class="m__lead">O site da GILDA; está passando por um ajuste e volta em breve. Enquanto isso, a gente segue atendendo pelo WhatsApp e pelo Instagram.<?php if ( $config['back'] ) : ?></p>
-		<p class="m__back">Previsão de volta: <strong><?php echo esc_html( $config['back'] ); ?></strong><?php endif; ?></p>
+		<p class="m__lead"><?php echo nl2br( esc_html( '' !== trim( $config['msg'] ) ? $config['msg'] : gilda_maintenance_default_msg() ) ); ?></p>
+		<?php if ( $config['back'] ) : ?>
+			<p class="m__back">Previsão de volta: <strong><?php echo esc_html( $config['back'] ); ?></strong></p>
+		<?php endif; ?>
 		<div class="m__stitch" aria-hidden="true">
 			<svg viewBox="0 0 460 36" preserveAspectRatio="none">
 				<defs><mask id="sewn"><path class="mask" d="M2 20 C 80 2, 150 34, 230 18 S 380 4, 458 18"/></mask></defs>
@@ -240,6 +252,7 @@ add_action(
 			array(
 				'on'   => ! empty( $_POST['gilda_maintenance_on'] ),
 				'back' => sanitize_text_field( wp_unslash( $_POST['gilda_maintenance_back'] ?? '' ) ),
+				'msg'  => trim( mb_substr( sanitize_textarea_field( wp_unslash( $_POST['gilda_maintenance_msg'] ?? '' ) ), 0, GILDA_MAINTENANCE_MSG_CHARS ) ),
 			),
 			true
 		);
@@ -270,6 +283,10 @@ add_action(
 				<span class="gilda-switch__track" aria-hidden="true"></span>
 				<span>Mostrar a tela de manutenção para as clientes</span>
 			</label>
+			<label class="gilda-label">Mensagem para as clientes (opcional)
+				<textarea class="gilda-input" name="gilda_maintenance_msg" form="gilda-maintenance-form" rows="4" maxlength="<?php echo (int) GILDA_MAINTENANCE_MSG_CHARS; ?>" placeholder="Ex.: Estamos em férias coletivas até 10/01. Os pedidos feitos até 20/12 seguem saindo normalmente."><?php echo esc_textarea( $config['msg'] ); ?></textarea>
+			</label>
+			<p class="gilda-help">Aparece no lugar do texto padrão: “<?php echo esc_html( gilda_maintenance_default_msg() ); ?>” Em branco, fica o texto padrão.</p>
 			<label class="gilda-label">Previsão de volta (opcional)
 				<input type="text" class="gilda-input" name="gilda_maintenance_back" form="gilda-maintenance-form" value="<?php echo esc_attr( $config['back'] ); ?>" placeholder="Ex.: segunda, às 10h">
 			</label>

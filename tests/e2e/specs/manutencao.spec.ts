@@ -53,6 +53,28 @@ test('prévia da tela de manutenção para a dona (sem fechar a loja)', async ({
   await expect(page.getByText('Site em manutenção')).toBeVisible();
 });
 
+test('mensagem das donas na tela de manutenção (no lugar do texto padrão)', async ({ page }) => {
+  await loginAsOwner(page, owner);
+  const msg = `Férias coletivas até 10/01 (${stamp}). Pedidos feitos até 20/12 seguem saindo.`;
+  const save = async (text: string) => {
+    await page.goto('/wp-admin/admin.php?page=gilda-dados-da-loja');
+    await expect(page.locator('input[name="gilda_maintenance_on"]')).not.toBeChecked(); // a loja continua aberta
+    await page.locator('textarea[name="gilda_maintenance_msg"]').fill(text);
+    await page.locator('button[form="gilda-maintenance-form"]').click();
+    await page.waitForURL(/maintenance=off/);
+  };
+  try {
+    await save(msg);
+    await expect(page.locator('textarea[name="gilda_maintenance_msg"]')).toHaveValue(msg);
+    await page.goto('/?gilda-manutencao=ver');
+    await expect(page.locator('.m__lead')).toHaveText(msg);
+  } finally {
+    await save('');
+  }
+  await page.goto('/?gilda-manutencao=ver');
+  await expect(page.locator('.m__lead')).toContainText('está passando por um ajuste');
+});
+
 test('ligada: visitante vê a tela (503) e a dona vê o site; desligada: loja de volta', async ({ page, browser }) => {
   await loginAsOwner(page, owner);
   try {
